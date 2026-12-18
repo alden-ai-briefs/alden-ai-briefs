@@ -1,0 +1,8 @@
+# Cloudflare Pages project for The Agent Brief (Alden AI Briefs).
+# Repo root is ai-briefs/ because blog/build.py imports ../tools/frontmatter.py.
+name = "alden-ai-briefs"
+compatibility_date = "2026-12-17"
+pages_build_output_dir = "blog/dist"
+
+[vars]
+BLOG_BASE_URL = "https://alden-ai-briefs.pages.dev"
