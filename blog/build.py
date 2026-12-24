@@ -184,8 +184,19 @@ LANE_GLYPH = {
 }
 
 
+# Optical centring (pass11, measured ink bbox+centroid): glyphs are
+# normalised to one visual weight/centre in the 64x64 seal space.
+LANE_GLYPH_T = {
+    "claude-code-agents": "translate(-0.67 1.42) scale(0.96)",
+    "skills-plugins-mcp": "translate(1.92 0.57) scale(0.94)",
+    "design-ui-agents": "translate(0 -3.1)",
+    "workflow-optimization": "translate(-2.31 1.33) scale(1.04)",
+}
+
+
 def lane_glyph(lane, fill="#F3E7CE"):
-    return LANE_GLYPH[lane].format(fill=fill)
+    return (f'<g transform="{LANE_GLYPH_T[lane]}">'
+            f'{LANE_GLYPH[lane].format(fill=fill)}</g>')
 
 
 def lane_seal(lane, cls="seal-letter"):
@@ -1222,6 +1233,171 @@ article.prose{max-width:68ch}
 @keyframes rv-failsafe{to{opacity:1}}
 @media(max-width:640px){.nav::after{bottom:8px}.nav.nav-end nav{padding-right:0}}
 @media(max-width:640px){.card .vpill{padding:3px 6px;font-size:10px;gap:3px}.card .foot-chips{padding:0 10px 14px;gap:4px}}
+
+/* ===== pass11: scroll-compact bar, title-case chips, icon OCD, motion ===== */
+:root{--ease-io:cubic-bezier(.77,0,.175,1);--t-press:130ms;--t-pop:220ms}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vt-out 140ms var(--ease-io) both}
+::view-transition-new(root){animation:vt-in 200ms var(--ease-out) both}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0;transform:translateY(6px)}}
+/* --- top bar scroll states (full <-> compact) --- */
+.nav{transition:transform 180ms var(--ease-out),padding 180ms var(--ease-out),border-radius 180ms var(--ease-out),background-color 180ms var(--ease-out)}
+.nav.is-compact{transition-duration:220ms;transition-timing-function:var(--ease-io)}
+@media(min-width:641px){
+.nav.is-compact{transform:translateY(-6px);padding-top:4px;padding-bottom:4px}
+.nav .brand,.nav .search-btn{transition:transform 180ms var(--ease-out)}
+.nav.is-compact .brand{transform:scale(.92);transform-origin:left center}
+.nav.is-compact .search-btn{transform:scale(.96);transform-origin:right center}
+}
+@media(max-width:1020px) and (min-width:641px){
+.nav nav{overflow-x:auto;min-width:0;scrollbar-width:none;margin-left:auto}
+.nav nav::-webkit-scrollbar{display:none}
+.nav nav a{white-space:nowrap}
+}
+@media(max-width:640px){
+.nav{inset:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) auto calc(8px + env(safe-area-inset-left));transition:padding 180ms var(--ease-out),border-radius 180ms var(--ease-out),row-gap 180ms var(--ease-out)}
+.nav nav{max-height:51px;transition:max-height 180ms var(--ease-out),opacity 160ms var(--ease-out) 60ms,padding-top 180ms var(--ease-out),border-top-color 180ms var(--ease-out),visibility 0s}
+.nav.is-compact{padding-top:5px;padding-bottom:5px;border-radius:28px;row-gap:0}
+.nav.is-compact nav{max-height:0;padding-top:0;border-top-color:transparent;opacity:0;visibility:hidden;transition:max-height 220ms var(--ease-io),opacity 140ms var(--ease-out),padding-top 220ms var(--ease-io),border-top-color 220ms var(--ease-io),visibility 0s linear 220ms}
+.nav::after{transition:opacity 140ms var(--ease-out),transform 140ms var(--ease-out)}
+.nav.is-compact::after{opacity:0;transform:translateY(-6px)}
+.nav:focus-within nav{max-height:51px;padding-top:6px;opacity:1;visibility:visible}
+.nav nav{gap:6px;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.nav nav a{scroll-snap-align:start}
+footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.overlay{padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.skip-link:focus{top:calc(14px + env(safe-area-inset-top))}
+}
+/* --- chips: one typography, title case, equal fit --- */
+.chip,.vpill,.pill,.tq-chip,.tag-list a,.browse a{line-height:1;letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip b,.foot-stats b{font-family:var(--disp);color:var(--rust-tx);font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.foot-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.foot-stats span{justify-content:center;align-items:baseline;min-height:44px;padding:8px 6px;font-size:12.5px;white-space:nowrap;line-height:1}
+.foot-stats b{font-size:16px;margin-right:5px}
+@media(max-width:380px){.foot-stats span{font-size:11.5px;padding:6px 4px}.foot-stats b{font-size:15px}}
+.card .foot-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:0 10px 14px}
+.card .vpill{justify-content:center;padding:3px 4px;min-width:0}
+.meta-bar .vpill,.counts .vpill{font-size:13px}
+.stat-rail div,.stat-row div{height:100%}
+.stat-row span{color:var(--ash)}
+.ever-card .n,.chapter-foot b{font-variant-numeric:tabular-nums}
+.tag-list .n{font-family:var(--disp);color:var(--rust-tx);font-size:15px;min-width:2ch;text-align:right}
+.tag-list a{align-items:baseline}
+.tq-chip .n{min-width:2ch;text-align:right}
+.browse a{font-size:14px;font-weight:600}
+@media(max-width:640px){
+.stat-rail b,.stat-row b{font-size:24px}
+.stat-rail span,.stat-row span{font-size:11.5px;line-height:1.25;letter-spacing:.02em;overflow-wrap:normal}
+.chapter-foot span{letter-spacing:.06em}
+}
+/* --- icons OCD: one ratio, one rotation, exact centring --- */
+.chrome-seal svg,.seal-letter svg{width:84%;height:84%}
+.tile .chrome-seal,.lane-banner .chrome-seal{transform:rotate(-3deg);top:17px;right:17px}
+.foot-panel .foot-lanes a{padding:10px 12px;min-height:52px;font-size:14px;color:var(--bone);gap:10px;line-height:1.15}
+.foot-lanes small{line-height:1.2;margin-top:2px}
+.foot-lanes .seal-letter{width:32px;height:32px;border-radius:5px}
+.sec-head .seal,.rail-head .seal,.util-seal{line-height:1;border-radius:6px}
+.sec-head{align-items:center}
+.sec-head .brush{align-self:flex-end}
+.brand b{margin-right:-.14em}.brand small{margin-right:-.32em}
+.foot-brand b{margin-right:-.14em}.foot-brand small{margin-right:-.34em}
+/* footer density mobile */
+@media(max-width:640px){
+.foot .blurb{display:none}
+.foot-panel .foot-group nav{display:flex;flex-wrap:wrap;gap:7px}
+.foot-panel .foot-group.open nav{display:flex;flex-wrap:wrap}
+.foot-group nav a{padding:9px 13px}
+}
+/* --- motion: press/hover unified, dropdown, overlay, reveal --- */
+.fbar button,.tq-btn,.tq-chip,.dd-btn,.search-btn,.nav nav a,.browse a,.tag-list a,.pill,.vpill,.chip,.foot-group nav a,.sheet-close,.foot-lanes a{transition:transform var(--t-press) var(--ease-out),background-color var(--t-fast) var(--ease-out),color var(--t-fast) var(--ease-out),border-color var(--t-fast) var(--ease-out)}
+button:active,.chip:active{transform:scale(.97)}
+.card:active,.tile:active{transform:translateY(-1px) scale(.99)}
+.ledger .lt,.try-row h3 a,.mini b,.chapter h3 a,.watch-item b{transition:color var(--t-fast) var(--ease-out)}
+.dd-menu li,.sheet li a,.toc a{transition:background-color 100ms var(--ease-out),color 100ms var(--ease-out)}
+.dd-chev{transition:transform 180ms var(--ease-out)}
+.dd-menu{transform-origin:top center;opacity:0;transform:translateY(-4px) scale(.98);transition:opacity 160ms var(--ease-out),transform 160ms var(--ease-out);backdrop-filter:none;-webkit-backdrop-filter:none}
+.dd.open .dd-menu{opacity:1;transform:none}
+.dd.closing .dd-menu{opacity:0;transform:translateY(-3px) scale(.985);transition-duration:120ms;transition-timing-function:var(--ease-io)}
+.overlay{display:flex;visibility:hidden;opacity:0;pointer-events:none;transition:opacity 180ms var(--ease-out),visibility 0s linear 180ms}
+.overlay.open{visibility:visible;opacity:1;pointer-events:auto;transition:opacity 180ms var(--ease-out)}
+.sheet{opacity:0;transform:translateY(10px) scale(.985);transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out)}
+.overlay.open .sheet{opacity:1;transform:none}
+.overlay:not(.open) .sheet{transition-duration:140ms}
+.js .rv{transform:translateY(10px);transition:opacity 280ms var(--ease-out),transform 280ms var(--ease-out)}
+.js .card.rv{transition:opacity 280ms var(--ease-out),transform 280ms var(--ease-out),border-color var(--t-fast) var(--ease-out)}
+.js .card.rv.in{transition:transform var(--t) var(--ease-out),border-color var(--t-fast) var(--ease-out)}
+@keyframes rv-failsafe{to{opacity:1;transform:none}}
+.card .cover-art,.tile .cover-art{transition:transform 240ms var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.card:hover .cover-art,.tile:hover .cover-art{transform:scale(1.02)}.foot-lanes a:hover{transform:translateY(-2px)}}
+@media(hover:none){.foot-lanes a:hover{transform:none}}
+.skip-link{top:14px;transform:translateY(-90px);transition:transform var(--t) var(--ease-out)}
+.skip-link:focus{top:14px;transform:none}
+.js .sec-head .brush{transform:scaleX(0);transform-origin:left center;transition:transform 600ms var(--ease-out) 120ms}
+.js .sec-head.in .brush{transform:scaleX(1)}
+.hero-in>*{animation:hero-in 500ms var(--ease-out) both}
+.hero-in>*:nth-child(2){animation-delay:60ms}
+@keyframes hero-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.toc a.on{color:var(--rust-tx);background:rgba(237,230,218,.07)}
+article.prose h2:target{animation:target-fade 900ms var(--ease-out)}
+@keyframes target-fade{from{background:rgba(178,62,30,.35)}}
+@media(max-width:640px){.nav{backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){
+::view-transition-old(root),::view-transition-new(root){animation:none!important}
+.hero-in>*{animation:none}
+.sec-head .brush{transform:none;transition:none}
+button:active,.chip:active,.card:active,.tile:active,.foot-lanes a:hover{transform:none!important}
+.overlay,.sheet,.dd-menu{transition:none}
+}
+
+/* pass11 critic fixes */
+html{scrollbar-gutter:stable}
+.js-ready .rv{animation:none}
+.js .card.rv.in{transition:opacity 280ms var(--ease-out),transform 280ms var(--ease-out),border-color var(--t-fast) var(--ease-out)}
+.nav{view-transition-name:site-nav}
+::view-transition-group(site-nav){animation:none}
+::view-transition-old(site-nav),::view-transition-new(site-nav){animation:none}
+::view-transition-old(root){animation:vt-out 100ms ease-in both}
+::view-transition-new(root){animation:vt-in 180ms var(--ease-out) both}
+@keyframes vt-in{from{opacity:0}}
+.nav,.nav.is-compact{transition:transform 200ms var(--ease-out),padding 200ms var(--ease-out),background-color 200ms var(--ease-out)}
+.nav.is-compact{background-color:rgba(16,12,9,.94)}
+@media(min-width:641px){
+.nav nav{margin-inline:auto}
+.nav.is-compact{transform:translateY(-4px);padding-top:6px;padding-bottom:6px;backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4)}
+.nav .brand,.nav .search-btn{transition:transform 200ms var(--ease-out)}
+.nav.is-compact .brand{transform:scale(.95)}
+.hero-stats{padding-right:64px}
+}
+@media(max-width:640px){
+.nav{background-color:rgba(16,12,9,.93)}
+.nav nav{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+.nav::after{right:10px}
+.hero .eyebrow{letter-spacing:.14em}
+}
+.scroll-cue{transition:opacity 240ms var(--ease-out)}
+body.scrolled .scroll-cue{opacity:0}
+.card .vpill{width:100%}
+.card>time.sr-only{display:block;padding:12px 14px 0;font-size:13.5px;color:var(--dim)}
+.hero-stats .chip{justify-content:center;align-items:center}
+.foot-stats span{align-items:center}
+.stat-rail div,.stat-row div{height:auto}
+.stat-rail{align-content:center}
+.sheet{padding-top:68px;transform-origin:top center}
+.sheet-close{top:16px;right:16px}
+.overlay:not(.open){transition:opacity 140ms var(--ease-out),visibility 0s linear 140ms}
+.hero-in>*{animation-duration:360ms}
+.hero-in>*:nth-child(2){animation-delay:40ms}
+@keyframes hero-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.sec-head .brush{transition:transform 450ms var(--ease-out) 40ms}
+article.prose h2:target{animation-duration:500ms}
+.nav nav a:active,.browse a:active,.tag-list a:active,.pill:active,.foot-group nav a:active{transform:scale(.97)}
+.card:active,.tile:active{transform:translateY(-3px) scale(.995)}
+@media(prefers-reduced-motion:reduce){
+.js .sec-head .brush,.js .rv{transform:none}
+.js .rv{opacity:1}
+::view-transition-group(root),::view-transition-group(site-nav){animation:none!important}
+}
 """
 
 # ---------------------------------------------------------------- URLs
@@ -1618,7 +1794,7 @@ def article_og_png(a):
     rect(84, 76, 90, 176, _OG_CREAM); rect(178, 76, 184, 176, _OG_CREAM)
     _glyph_shapes = {
         "claude-code-agents": (
-            [((44, 6), (52, 6), (30, 44), (22, 44)),
+            [((42, 6), (54, 6), (32, 44), (20, 44)),
              ((14, 42), (38, 42), (36, 49), (16, 49)),
              ((23, 51), (31, 51), (28, 59), (26, 59))], ()),
         "skills-plugins-mcp": (
@@ -1638,9 +1814,18 @@ def article_og_png(a):
             ((52, 16, 4),)),
     }
     _polys, _circles = _glyph_shapes[lane]
+    _gt = {"claude-code-agents": (-0.67, 1.42, 0.96),
+           "skills-plugins-mcp": (1.92, 0.57, 0.94),
+           "design-ui-agents": (0, -3.1, 1.0),
+           "workflow-optimization": (-2.31, 1.33, 1.04)}[lane]
+    _polys = [tuple((x * _gt[2] + _gt[0], y * _gt[2] + _gt[1])
+                    for x, y in poly) for poly in _polys]
+    _circles = tuple((cx * _gt[2] + _gt[0], cy * _gt[2] + _gt[1],
+                      r * _gt[2]) for cx, cy, r in _circles)
     for _py in range(124):
         for _pxx in range(124):
-            _gx, _gy = _pxx * 64 / 124, _py * 64 / 124
+            _gx = (_pxx - 9.92) * 64 / 104.16
+            _gy = (_py - 9.92) * 64 / 104.16
             _inside = any(
                 (_gx - cx) ** 2 + (_gy - cy) ** 2 <= r * r
                 for cx, cy, r in _circles)
@@ -3385,6 +3570,7 @@ _SEAL_PATHS = (
     '<rect x="2" y="2" width="60" height="60" rx="9" fill="#9E2A1B"/>'
     '<rect x="6.5" y="6.5" width="51" height="51" rx="6" fill="none" '
     'stroke="#F3E7CE" stroke-opacity=".45" stroke-width="1.4"/>'
+    '<g transform="translate(-1.5 0)">'
     '<path d="M46 14.5 A18.5 18.5 0 1 0 50.5 40 L46.4 38.2 '
     'A14.6 14.6 0 1 1 43 18.8 Z" fill="#F3E7CE"/>'
     '<path d="M18 45 C24 36 28.5 28.5 32.5 21.5 C33.4 20 34.8 20 '
@@ -3394,7 +3580,7 @@ _SEAL_PATHS = (
     '<path d="M19 50.6 C28 48.9 38 48.7 46.5 49.8 C47.2 51.8 46 '
     '52.9 43.6 53 C34.5 53.2 26.5 53.1 20.4 53.4 C18.9 52.7 18.7 '
     '51.4 19 50.6 Z" fill="#F3E7CE"/>'
-    '<circle cx="51" cy="13.5" r="2.1" fill="#F3E7CE" opacity=".85"/>')
+    '<circle cx="51" cy="13.5" r="2.1" fill="#F3E7CE" opacity=".85"/></g>')
 
 
 def logo_svg(size=44):
@@ -3430,12 +3616,21 @@ def sec_head(title, meta="", seal=""):
 
 APP_JS = r"""(function(){
 "use strict";
+document.documentElement.classList.add("js-ready");
 /* reveal (gated by .js on <html>; no-JS keeps everything visible) */
 var rvs=document.querySelectorAll(".rv");
 if("IntersectionObserver" in window){
   var io=new IntersectionObserver(function(es){
-    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}});
-  },{threshold:0,rootMargin:"0px 0px 15% 0px"});
+    var batch=es.filter(function(e){return e.isIntersecting});
+    batch.sort(function(a,b){var ra=a.target.getBoundingClientRect(),
+      rb=b.target.getBoundingClientRect();
+      return ra.top-rb.top||ra.left-rb.left});
+    batch.forEach(function(e,i){
+      if(batch.length>1)e.target.style.transitionDelay=Math.min(i,5)*30+"ms";
+      e.target.classList.add("in");io.unobserve(e.target);
+      setTimeout(function(){e.target.style.transitionDelay=""},520);
+    });
+  },{threshold:0,rootMargin:"0px 0px -8% 0px"});
   rvs.forEach(function(el){io.observe(el)});
 }else{rvs.forEach(function(el){el.classList.add("in")})}
 setTimeout(function(){rvs.forEach(function(el){var r=el.getBoundingClientRect();if(r.top<window.innerHeight*1.3)el.classList.add("in")})},1500);
@@ -3462,13 +3657,22 @@ document.querySelectorAll("[data-filterbar]").forEach(function(bar){
   var empty=bar.parentElement.querySelector("[data-fbar-empty]");
   var count=bar.querySelector("[data-fbar-count]");
   var cur="all",query="";
-  function apply(){
+  function apply(anim){
     var shown=0;
     items.forEach(function(it){
+      var wasHidden=it.hidden;
       var ok=(cur==="all"||it.dataset.lane===cur||
         (it.dataset.v||"").split(" ").indexOf(cur)>-1)&&
         (!query||(it.dataset.t||"").toLowerCase().indexOf(query)>-1);
-      it.hidden=!ok; if(ok){shown++;it.classList.add("in")}
+      it.hidden=!ok; if(ok){shown++;it.classList.add("in");
+        if(anim&&wasHidden&&shown<=12&&it.animate&&
+           it.getBoundingClientRect().top<innerHeight&&
+           !matchMedia("(prefers-reduced-motion: reduce)").matches){
+          it.getAnimations().forEach(function(a){a.cancel()});
+          it.animate([{opacity:0,transform:"translateY(6px)"},
+                      {opacity:1,transform:"none"}],
+                     {duration:220,delay:Math.min(shown-1,6)*20,
+                      easing:"cubic-bezier(.23,1,.32,1)",fill:"backwards"});}}
     });
     if(empty)empty.hidden=shown>0;
     if(count)count.textContent=shown+" of "+items.length+" "+(count.dataset.fbarUnit||"briefs");
@@ -3479,7 +3683,7 @@ document.querySelectorAll("[data-filterbar]").forEach(function(bar){
     btn.addEventListener("click",function(){
       bar.querySelectorAll("button[data-f]").forEach(function(x){
         x.setAttribute("aria-pressed","false")});
-      btn.setAttribute("aria-pressed","true");cur=btn.dataset.f;apply();
+      btn.setAttribute("aria-pressed","true");cur=btn.dataset.f;apply(true);
     });
   });
   var inp=bar.querySelector("input[data-q]");
@@ -3497,12 +3701,12 @@ function applyFilters(root){
   var cards=root.querySelectorAll("[data-card]");
   var count=root.querySelector("[data-filter-count]");
   var empty=root.querySelector("[data-filter-empty]");
-  function run(){
+  function run(anim){
     var want={};
     selects.forEach(function(sel){want[sel.dataset.filter]=sel.value});
     var shown=0;
     cards.forEach(function(card){
-      var ok=true;
+      var wasHidden=card.hidden,ok=true;
       for(var k in want){
         if(!want[k])continue;
         var have=(card.dataset[k]||"").split(" ");
@@ -3512,7 +3716,15 @@ function applyFilters(root){
          with these selects; absent on pages without a queue */
       if(ok&&window.__tqMatch&&card.dataset.tqKey)
         ok=window.__tqMatch(card.dataset.tqKey);
-      card.hidden=!ok; if(ok){shown++;card.classList.add("in")}
+      card.hidden=!ok; if(ok){shown++;card.classList.add("in");
+        if(anim&&wasHidden&&shown<=12&&card.animate&&
+           card.getBoundingClientRect().top<innerHeight&&
+           !matchMedia("(prefers-reduced-motion: reduce)").matches){
+          card.getAnimations().forEach(function(a){a.cancel()});
+          card.animate([{opacity:0,transform:"translateY(6px)"},
+                      {opacity:1,transform:"none"}],
+                     {duration:220,delay:Math.min(shown-1,6)*20,
+                        easing:"cubic-bezier(.23,1,.32,1)",fill:"backwards"});}}
     });
     root.querySelectorAll("section.day").forEach(function(sec){
       var any=false;
@@ -3527,7 +3739,7 @@ function applyFilters(root){
     if(box)fitGrid(box,shown,cards.length);
   }
   refitters.push(run);
-  selects.forEach(function(sel){sel.addEventListener("change",run)});
+  selects.forEach(function(sel){sel.addEventListener("change",function(){run(true)})});
   var params=new URLSearchParams(location.search);
   selects.forEach(function(sel){
     var v=params.get(sel.dataset.filter);
@@ -3549,7 +3761,11 @@ document.querySelectorAll("[data-filter-root]").forEach(applyFilters);
   if(cur&&nav.scrollWidth>nav.clientWidth){
     nav.scrollLeft=Math.max(0,cur.offsetLeft-(nav.clientWidth-cur.offsetWidth)/2);
   }
-  nav.addEventListener("scroll",syncNav,{passive:true});
+  var navTick=false;
+  nav.addEventListener("scroll",function(){
+    if(navTick)return;navTick=true;
+    requestAnimationFrame(function(){navTick=false;syncNav()});
+  },{passive:true});
   window.addEventListener("resize",syncNav);
   syncNav();
 })();
@@ -3566,14 +3782,26 @@ document.querySelectorAll("[data-dd]").forEach(function(dd){
       if(on)val.textContent=li.textContent;
     });
   }
-  function close(){dd.classList.remove("open");menu.hidden=true;
-    btn.setAttribute("aria-expanded","false");}
+  var closeT=null;
+  function close(instant){
+    btn.setAttribute("aria-expanded","false");
+    if(instant||matchMedia("(prefers-reduced-motion: reduce)").matches){
+      dd.classList.remove("open","closing");menu.hidden=true;return}
+    if(!dd.classList.contains("open"))return;
+    dd.classList.remove("open");dd.classList.add("closing");
+    clearTimeout(closeT);
+    closeT=setTimeout(function(){dd.classList.remove("closing");
+      menu.hidden=true},130);
+  }
   function open(){
     document.querySelectorAll("[data-dd].open").forEach(function(o){
       if(o!==dd){o.classList.remove("open");
         o.querySelector(".dd-menu").hidden=true;
         o.querySelector(".dd-btn").setAttribute("aria-expanded","false");}});
-    dd.classList.add("open");menu.hidden=false;
+    clearTimeout(closeT);dd.classList.remove("closing");
+    menu.hidden=false;
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      dd.classList.add("open")})});
     btn.setAttribute("aria-expanded","true");
     var cur=items.filter(function(li){
       return li.dataset.value===sel.value})[0]||items[0];
@@ -3610,8 +3838,8 @@ document.querySelectorAll("[data-dd]").forEach(function(dd){
              dd.classList.contains("open")){
       e.preventDefault();if(items[idx])choose(items[idx]);
     }else if(e.key==="Escape"&&dd.classList.contains("open")){
-      e.preventDefault();close();
-    }else if(e.key==="Tab"){close();}
+      e.preventDefault();close(true);
+    }else if(e.key==="Tab"){close(true);}
   });
   document.addEventListener("click",function(e){
     if(!dd.contains(e.target))close();});
@@ -3657,7 +3885,7 @@ if(form){
   var results=document.querySelector("[data-search-results]");
   var status=document.querySelector("[data-search-status]");
   var index=null;
-  function pill(k,n){return '<span class="vpill '+k+'"><i></i>'+n+" "+k+"</span>"}
+  function pill(k,n){return '<span class="vpill '+k+'"><i></i>'+n+" "+k[0].toUpperCase()+k.slice(1)+"</span>"}
   function render(q){
     if(!index)return;
     q=q.trim();
@@ -3869,7 +4097,7 @@ if(overlay){
         var on=btn.dataset.tqSet===s;
         btn.setAttribute("aria-pressed",on?"true":"false");
         btn.textContent=on?(s==="queued"?"Queued":"Tried"):
-          (btn.dataset.tqSet==="queued"?"Queue":"Mark tried");
+          (btn.dataset.tqSet==="queued"?"Queue":"Mark Tried");
       });
       var row=bar.closest("tr[data-row],.try-row");
       if(row){
@@ -3919,10 +4147,10 @@ if(overlay){
       '<button type="button" class="tq-btn tq-tried" '+
         'data-tq-set="tried" aria-pressed="false" '+
         'aria-label="Mark '+esc(d.tqName)+' as tried">'+
-        'Mark tried</button>'+
+        'Mark Tried</button>'+
       '<button type="button" class="tq-btn" data-tq-copy '+
         'aria-label="Copy install and audit prompt for '+
-        esc(d.tqName)+'">Copy prompt</button>'+
+        esc(d.tqName)+'">Copy Prompt</button>'+
       '<a class="tq-btn" data-tq-ics download="try-'+
         esc(d.tqKey.split("::")[1]||"pick")+'.ics" href="#" '+
         'aria-label="Download calendar block to try '+
@@ -3952,7 +4180,7 @@ if(overlay){
       function done(){
         copyBtn.textContent="Copied";
         status.textContent="Install/audit prompt copied.";
-        setTimeout(function(){copyBtn.textContent="Copy prompt"},
+        setTimeout(function(){copyBtn.textContent="Copy Prompt"},
           2200);
       }
       function fallback(){
@@ -4100,7 +4328,7 @@ if(overlay){
           set.getAttribute("aria-pressed") !== "true")
         send("queue_add", slugOf(set));
       else if (set.dataset.tqSet === "tried")
-        send("try_click", slugOf(set)); /* "Mark tried" = acted on a try */
+        send("try_click", slugOf(set)); /* "Mark Tried" = acted on a try */
       return;
     }
     if (t.closest("[data-tq-copy]")) { send("copy_prompt", slugOf(t)); return; }
@@ -4122,6 +4350,78 @@ if(overlay){
   var form = document.querySelector("[data-search-form]");
   if (form) form.addEventListener("submit", onSearch);
 })();
+/* ===== pass11 top bar: full at top / scroll up, compact scroll down.
+   Hysteresis accumulator prevents flicker; focus, hover and the
+   search overlay force full; reduced motion keeps the full bar. */
+(function(){
+  var header=document.querySelector("header.nav");
+  if(!header)return;
+  var mq=matchMedia("(prefers-reduced-motion: reduce)");
+  var lastY=Math.max(0,window.scrollY),acc=0,compact=false,tick=false;
+  function setCompact(on){
+    if(on===compact)return;compact=on;
+    header.classList.toggle("is-compact",on);
+  }
+  function forcedFull(){
+    return header.contains(document.activeElement)||
+      document.body.classList.contains("overlay-open");
+  }
+  var lastT=0;
+  function update(){
+    tick=false;
+    var y=Math.max(0,window.scrollY),dy=y-lastY,now=performance.now();
+    if(now-lastT>150)acc=0;
+    lastT=now;lastY=y;
+    document.body.classList.toggle("scrolled",y>40);
+    if(mq.matches||y<=24||forcedFull()){acc=0;setCompact(false);return}
+    if((dy>0&&acc<0)||(dy<0&&acc>0))acc=0;
+    acc+=dy;
+    if(!compact&&y>96&&acc>=40){setCompact(true);acc=0}
+    else if(compact&&acc<=-24){setCompact(false);acc=0}
+  }
+  window.addEventListener("scroll",function(){
+    if(tick)return;tick=true;requestAnimationFrame(update);
+  },{passive:true});
+  window.addEventListener("resize",function(){
+    acc=0;lastY=Math.max(0,window.scrollY);
+    if(lastY<=24)setCompact(false);
+  });
+  header.addEventListener("focusin",function(){acc=0;setCompact(false)});
+  document.body.classList.toggle("scrolled",lastY>40);
+  if(lastY>160&&!mq.matches){
+    header.style.transition="none";setCompact(true);
+    requestAnimationFrame(function(){header.style.transition=""});
+  }
+  if(mq.addEventListener)mq.addEventListener("change",function(){
+    if(mq.matches)setCompact(false)});
+})();
+/* section brush draw-in */
+(function(){
+  var heads=document.querySelectorAll(".sec-head");
+  if(!("IntersectionObserver" in window)){
+    heads.forEach(function(h){h.classList.add("in")});return}
+  var io2=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){
+      e.target.classList.add("in");io2.unobserve(e.target)}});
+  },{rootMargin:"0px 0px -8% 0px"});
+  heads.forEach(function(h){io2.observe(h)});
+})();
+/* article TOC scrollspy */
+(function(){
+  var links=document.querySelectorAll(".toc a[href^='#']");
+  if(!links.length||!("IntersectionObserver" in window))return;
+  var map={};
+  links.forEach(function(a){map[a.getAttribute("href").slice(1)]=a});
+  var io3=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        links.forEach(function(a){a.classList.remove("on")});
+        if(map[e.target.id])map[e.target.id].classList.add("on");
+      }});
+  },{rootMargin:"-120px 0px -70% 0px"});
+  Object.keys(map).forEach(function(id){
+    var el=document.getElementById(id);if(el)io3.observe(el)});
+})();
 })();"""
 
 
@@ -4135,7 +4435,7 @@ def app_js_href():
 def cadence(a):
     scale = _scalar(a.get("scale") or "")
     return {"weekly": "Weekly digest",
-            "monthly": "Monthly digest"}.get(scale, "Daily")
+            "monthly": "Monthly Digest"}.get(scale, "Daily")
 
 
 def tag_slug(tag):
@@ -4264,11 +4564,11 @@ def page(title, body, accent="#CE7A52", feed="rss.xml", canonical=None,
     if _SITE_STATS["briefs"]:
         foot_right = (f'Updated {_SITE_STATS["latest"]} · Dark by design')
         foot_stats = (
-            f'<span><b>{_SITE_STATS["briefs"]}</b>briefs</span>'
-            '<span><b>4</b>lanes daily</span>'
-            '<span><b>RSS</b>full text</span>')
+            f'<span><b>{_SITE_STATS["briefs"]}</b>Briefs</span>'
+            '<span><b>4</b>Lanes Daily</span>'
+            '<span><b>RSS</b>Full Text</span>')
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0A0908">
 <script>document.documentElement.classList.add('js')</script>
 <title>{html.escape(shown_title)}</title>
@@ -4299,7 +4599,7 @@ def page(title, body, accent="#CE7A52", feed="rss.xml", canonical=None,
 <div class="foot-groups">
 <div class="foot-group"><h2>Verdicts</h2><nav aria-label="Verdicts">
 <a href="{BASE}/tries">Tries</a><a href="{BASE}/watch">Watch</a>
-<a href="{BASE}/best">Best scored</a><a href="{BASE}/compare">Compare</a></nav></div>
+<a href="{BASE}/best">Best Scored</a><a href="{BASE}/compare">Compare</a></nav></div>
 <div class="foot-group"><h2>Library</h2><nav aria-label="Library">
 <a href="{BASE}/topics">Topics</a><a href="{BASE}/digests">Digests</a>
 <a href="{BASE}/archive">Archive</a><a href="{BASE}/search">Search</a></nav></div>
@@ -4323,7 +4623,7 @@ def page(title, body, accent="#CE7A52", feed="rss.xml", canonical=None,
 def vpills(a):
     """One verdict statement per surface (A2 pill, A1 colours)."""
     return "".join(
-        f'<span class="vpill {k}"><i></i>{verdict_count(a, k)} {k}</span>'
+        f'<span class="vpill {k}"><i></i>{verdict_count(a, k)} {k.title()}</span>'
         for k in ("try", "watch", "skip"))
 
 
@@ -4334,6 +4634,18 @@ def chips(a):
 def _fmt_date(iso):
     d = datetime.date.fromisoformat(str(iso))
     return d.strftime("%a %-d %b %Y")
+
+
+_STAT_SHORT = {"with a trigger": "With Trigger",
+               "watches with a trigger": "With Trigger",
+               "sandbox-tested rows": "Sandbox Rows",
+               "try appearances": "Appearances"}
+
+
+def _stat_label(label):
+    label = _STAT_SHORT.get(label, label)
+    return " ".join(w if w.isupper() else w[:1].upper() + w[1:]
+                    for w in label.split(" "))
 
 
 def _rel_date(iso):
@@ -5492,9 +5804,9 @@ def cover_svg(a, art_only=False, comp=None, vb="0 0 600 800",
             f'<rect x="44" y="736" width="512" height="1.5" fill="{_ASH}" opacity=".4"/>'
             f'<text x="44" y="766" font-family="Oswald,\'Arial Narrow\',sans-serif" font-size="19" letter-spacing="3" fill="{_ASH}">ALDEN AI BRIEFS</text>'
             f'<text x="556" y="766" text-anchor="end" font-family="Oswald,\'Arial Narrow\',sans-serif" font-size="20" letter-spacing="2" fill="{_ASH}">№ {vol:02d}</text>'
-            f'<g transform="rotate(6 522 84)"><rect x="492" y="54" width="60" height="60" rx="7" fill="#9E2A1B"/>'
+            f'<g transform="rotate(-3 522 84)"><rect x="492" y="54" width="60" height="60" rx="7" fill="#9E2A1B"/>'
             f'<rect x="497" y="59" width="50" height="50" rx="5" fill="none" stroke="#F3E7CE" stroke-opacity=".45" stroke-width="1.4"/>'
-            f'<g transform="translate(495 57) scale(.84)">{lane_glyph(a["lane"], _BONE)}</g></g>'
+            f'<g transform="translate(496.8 58.8) scale(.7875)">{lane_glyph(a["lane"], _BONE)}</g></g>'
             f'<text transform="rotate(90 566 300)" x="566" y="300" text-anchor="middle" font-family="Oswald,\'Arial Narrow\',sans-serif" font-size="17" letter-spacing="7" fill="{_BONE}" opacity=".75">ALDEN AI BRIEFS</text>')
     if hero and comp != "moon":
         vol = _VOL.get(a["slug"], 1)
@@ -5504,7 +5816,7 @@ def cover_svg(a, art_only=False, comp=None, vb="0 0 600 800",
             hx, hy = 486, 196
         u = seal_units
         extra += (
-            f'<g transform="rotate(6 {hx} {hy-u//2})">'
+            f'<g transform="rotate(-3 {hx} {hy-u//2})">'
             f'<rect x="{hx-u/2:.0f}" y="{hy-u:.0f}" width="{u}" height="{u}" rx="5" fill="#9E2A1B"/>'
             f'<rect x="{hx-u/2+3:.0f}" y="{hy-u+3:.0f}" width="{u-6}" height="{u-6}" rx="4" fill="none" stroke="#F3E7CE" stroke-opacity=".45" stroke-width="1.2"/>'
             f'<g transform="translate({hx-u*.42:.1f} {hy-u*.92:.1f}) '
@@ -6264,17 +6576,17 @@ def filter_bar(articles, lane=True, cadence_f=True, verdict=True,
     opts = []
     if lane:
         opts.append(dropdown("lane", "Lane",
-                             [("", "All lanes")] +
+                             [("", "All Lanes")] +
                              [(k, LANE_SHORT[k]) for k in LANES]))
     if cadence_f:
         opts.append(dropdown("cadence", "Cadence", [
-            ("", "Daily + digests"), ("daily", "Daily only"),
-            ("weekly", "Weekly digests"),
-            ("monthly", "Monthly digests")]))
+            ("", "Daily + Digests"), ("daily", "Daily Only"),
+            ("weekly", "Weekly Digests"),
+            ("monthly", "Monthly Digests")]))
     if verdict:
         opts.append(dropdown("verdict", "Verdict", [
-            ("", "Any verdict"), ("try", "Has a try"),
-            ("watch", "Watch-only")]))
+            ("", "Any Verdict"), ("try", "Has a Try"),
+            ("watch", "Watch-Only")]))
     n = total if total is not None else len(articles)
     return ('<div class="fbar fbar-select glass">' + "".join(opts)
             + f'<span class="filter-count" data-filter-count '
@@ -6690,7 +7002,7 @@ def build_into(out, articles, source_hashes=None):
             f'{html.escape(tag_label(t))}</a>'
             for t in tags) + "</p>" if tags else "")
         upd = updated_datetime(a)
-        updated_html = (f' · updated <time datetime="{upd.date().isoformat()}">'
+        updated_html = (f' · Updated <time datetime="{upd.date().isoformat()}">'
                         f"{_fmt_date(upd.date().isoformat())}</time>"
                         if upd else "")
         dek = _scalar(a.get("dek") or "")
@@ -6763,7 +7075,7 @@ def build_into(out, articles, source_hashes=None):
                 f'<span><b>{html.escape(pname)}</b>'
                 f'<small>Effort: {html.escape(effort)} · '
                 f'Evidence: {html.escape(evidence)}</small></span>'
-                f'<span class="vpill {kind}"><i></i>{kind}</span></div>'
+                f'<span class="vpill {kind}"><i></i>{kind.title()}</span></div>'
                 + action_bar(a, pname, effort, evidence, kind)
                 for i, (kind, pname, effort, evidence)
                 in enumerate(picks, 1))
@@ -6800,13 +7112,13 @@ def build_into(out, articles, source_hashes=None):
                          f'<h2>Keep reading</h2>{kminis}</div>')
         tag_chips = "".join(
             f'<a class="chip" href="{BASE}/topics/{tag_slug(t)}">'
-            f'{html.escape(t)}</a>' for t in tags[:3])
+            f'{html.escape(tag_label(t))}</a>' for t in tags[:3])
         body = f"""<div class="art-hero">{cover_svg(a, art_only=True, vb="0 40 600 520", hero=True, cls="cover-art hero-d")}{cover_svg(a, art_only=True, vb="85 40 380 520", hero=True, cls="cover-art hero-m", seal_units=26)}
 <div class="wrap in">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="{BASE}/">Latest</a><span aria-hidden="true">·</span><a href="{BASE}/lanes/{a['lane']}">{LANE_SHORT[a['lane']]}</a><span aria-hidden="true">·</span><span>№ {_VOL.get(a['slug'], 1):02d}</span></nav>
 <h1>{html.escape(str(a['title']))}</h1>
 {dek_html}
-<div class="meta-bar"><span class="chip"><time datetime="{a['date']}">{_fmt_date(a['date'])}</time></span><span class="chip">By <b>Alden AI</b></span><span class="chip">{read_min} min read{updated_html}</span>{tag_chips}</div>
+<div class="meta-bar"><span class="chip"><time datetime="{a['date']}">{_fmt_date(a['date'])}</time></span><span class="chip">By <b>Alden AI</b></span><span class="chip">{read_min}-Minute Read{updated_html}</span>{tag_chips}</div>
 </div></div>
 <div class="wrap"><div class="art-layout">
 <article class="prose lane-{a['lane']}">{body_html}{tags_html}{pager}</article>
@@ -6861,14 +7173,14 @@ def build_into(out, articles, source_hashes=None):
             f'<h1>{LANE_SHORT[lane]}</h1>'
             f'<p class="dek">{LANE_DESC[lane]}</p>'
             f'<div class="meta-bar">'
-            f'<span class="chip"><b>{len(lane_arts)}</b> briefs</span>'
-            f'<span class="vpill try"><i></i>{lane_tries} tries</span>'
-            f'<span class="vpill watch"><i></i>{lane_watches} watches</span>'
+            f'<span class="chip"><b>{len(lane_arts)}</b> Briefs</span>'
+            f'<span class="vpill try"><i></i>{lane_tries} Tries</span>'
+            f'<span class="vpill watch"><i></i>{lane_watches} Watches</span>'
             f'{latest_chip}</div>'
             f'<nav class="browse" aria-label="Lane actions">'
-            f'<a href="{BASE}/tries?lane={lane}">Tries in this lane</a>'
-            f'<a href="{BASE}/feeds/{lane}.xml">RSS for this lane</a>'
-            f'<a href="{BASE}/topics">All topics</a></nav>'
+            f'<a href="{BASE}/tries?lane={lane}">Tries in This Lane</a>'
+            f'<a href="{BASE}/feeds/{lane}.xml">RSS for This Lane</a>'
+            f'<a href="{BASE}/topics">All Topics</a></nav>'
             f'</div></div>')
         sections = []
         if lane_arts:
@@ -6889,8 +7201,8 @@ def build_into(out, articles, source_hashes=None):
                                f"{LANE_SHORT[lane]} briefs, newest first.",
                                "壁")
                     + fbar(".shelf-card",
-                           [("all", "All briefs"), ("try", "With a try"),
-                            ("watch", "With a watch")],
+                           [("all", "All Briefs"), ("try", "With a Try"),
+                            ("watch", "With a Watch")],
                            count_total=len(shelf),
                            count_unit="on shelf")
                     + '<div class="shelf-grid">'
@@ -6938,7 +7250,7 @@ def build_into(out, articles, source_hashes=None):
 <div class="hero-copy"><p class="kick">Daily briefs — Agents · Extensions · Design · Workflow</p>
 <h1><span class="w-try">Try.</span> <span class="w-watch">Watch.</span><br><span class="w-skip">Skip.</span></h1></div>
 <div class="hero-side"><p class="sub">Four briefs a day on coding agents — tested in a sandbox, watched with a recheck date, or passed on in the open. Never on a README alone.</p>
-<div class="hero-stats"><span class="chip"><b>{len(articles)}</b> briefs</span><span class="chip"><b>4</b> lanes</span><span class="chip">Updated <b>{_fmt_date(latest)}</b></span><span class="chip"><b>{tries_today}</b> {"try" if tries_today == 1 else "tries"} today</span></div></div>
+<div class="hero-stats"><span class="chip"><b>{len(articles)}</b> Briefs</span><span class="chip"><b>4</b> Lanes</span><span class="chip">Updated <b>{_fmt_date(latest).split(" ", 1)[1]}</b></span><span class="chip"><b>{tries_today}</b> {"Try" if tries_today == 1 else "Tries"} Today</span></div></div>
 </div><span class="scroll-cue" aria-hidden="true">Scroll</span></div>"""
         d_latest = datetime.date.fromisoformat(latest)
         today_sec = (
@@ -7024,7 +7336,7 @@ def build_into(out, articles, source_hashes=None):
                 + fbar(".tile",
                        [("all", "All")]
                        + [(k, LANE_SHORT[k]) for k in DISPLAY_ORDER]
-                       + [("try", "With a try")],
+                       + [("try", "With a Try")],
                        count_total=len(wall_arts))
                 + '<div class="wall">'
                 + "".join(tile(a, rhythm[i])
@@ -7045,11 +7357,11 @@ def build_into(out, articles, source_hashes=None):
                 + f'<span class="in"><h3>{LANE_SHORT[lane]}</h3>'
                   f'<p>{LANE_DESC[lane]}</p>'
                   f'<span class="counts">'
-                  f'<span class="chip"><b>{len(lane_arts)}</b> briefs</span>'
+                  f'<span class="chip"><b>{len(lane_arts)}</b> Briefs</span>'
                   f'<span class="vpill try"><i></i>'
-                  f'{sum(verdict_count(x, "try") for x in lane_arts)} tries</span>'
+                  f'{sum(verdict_count(x, "try") for x in lane_arts)} Tries</span>'
                   f'<span class="vpill watch"><i></i>'
-                  f'{sum(verdict_count(x, "watch") for x in lane_arts)} watches</span>'
+                  f'{sum(verdict_count(x, "watch") for x in lane_arts)} Watches</span>'
                   f'</span></span></a>')
         lanes_sec = ('<section class="blk" id="lanes">'
                      + sec_head("Four lanes",
@@ -7062,9 +7374,9 @@ def build_into(out, articles, source_hashes=None):
                                  "scanning, not shelving.", "録")
                       + ledger(dailies)
                       + f'<nav class="browse" aria-label="Browse">'
-                        f'<a href="{BASE}/archive">All briefs in the archive</a>'
-                        f'<a href="{BASE}/digests">Weekly digests</a>'
-                        f'<a href="{BASE}/search">Search briefs</a></nav>'
+                        f'<a href="{BASE}/archive">All Briefs in the Archive</a>'
+                        f'<a href="{BASE}/digests">Weekly Digests</a>'
+                        f'<a href="{BASE}/search">Search Briefs</a></nav>'
                       + "</section>")
         index_body = (hero + '<div class="wrap">' + today_sec + rail
                       + wall_sec + lanes_sec + ledger_sec + "</div>")
@@ -7088,7 +7400,7 @@ def build_into(out, articles, source_hashes=None):
         rail = ""
         if stats:
             rail = ('<div class="stat-rail">' + "".join(
-                f'<div><b>{n}</b><span>{label}</span></div>'
+                f'<div><b>{n}</b><span>{_stat_label(label)}</span></div>'
                 for n, label in stats) + "</div>")
         return (f'<div class="util-hero">{art_html}'
                 f'<div class="util-in"><div>{crumbs}'
@@ -7187,10 +7499,10 @@ def build_into(out, articles, source_hashes=None):
                            (pick_stats["watches"], "watches"),
                            (len(articles), "briefs")])
         + f'<div class="stat-row"><div><b>{today_tries}</b>'
-          f'<span>tries in the latest briefs</span></div>'
-          f'<div><b>{week_tries}</b><span>tries in the last 7 days</span>'
+          f'<span>Tries, Latest Briefs</span></div>'
+          f'<div><b>{week_tries}</b><span>Tries, Last 7 Days</span>'
           f'</div><div><b>{pick_stats["sandbox_rows"]}</b>'
-          f'<span>sandbox-tested rows</span></div></div>'
+          f'<span>Sandbox-Tested Rows</span></div></div>'
         + '<details class="ledger-note"><summary><b>How to read this.</b></summary> Evidence '
           'is the raw string from the brief; the class under it is a '
           'documented mapping, never a score. A sandbox test bounds '
@@ -7212,7 +7524,7 @@ def build_into(out, articles, source_hashes=None):
           '<option value="watch">Watch</option>'
           '<option value="">Try + watch</option></select></label>'
         + f'<label>Lane<select name="lane">'
-          + _opts([(k, LANE_SHORT[k]) for k in LANES], "All lanes")
+          + _opts([(k, LANE_SHORT[k]) for k in LANES], "All Lanes")
           + '</select></label>'
           '<label>Evidence<select name="evidence">'
         + _opts([(c, c) for c, _m, _l in _EVIDENCE_ROWS],
@@ -7223,7 +7535,7 @@ def build_into(out, articles, source_hashes=None):
         + '</select></label>'
           '<label>Cadence<select name="cadence">'
         + _opts([("daily", "Daily"), ("weekly", "Weekly digest"),
-                 ("monthly", "Monthly digest")], "Daily + digests")
+                 ("monthly", "Monthly Digest")], "Daily + Digests")
         + '</select></label>'
           '<label>Your queue<select name="queue">'
         + _opts([("queued", "Queued"), ("tried", "Tried"),
@@ -7322,9 +7634,9 @@ def build_into(out, articles, source_hashes=None):
                            (len(articles), "briefs")])
         + f'<nav class="browse" aria-label="Ledger">'
           f'<a href="{BASE}/tries?verdict=watch">Watches in the '
-          f'tries database</a>'
+          f'Tries Database</a>'
           f'<a href="{BASE}/cheatsheets/evidence-grades">Evidence '
-          f'grades</a><a href="{BASE}/data">Dataset</a></nav>'
+          f'Grades</a><a href="{BASE}/data">Dataset</a></nav>'
         + '<section class="blk" style="padding-top:26px">'
           '<div data-filter-root>'
         + filter_bar(articles, verdict=False, unit='watches',
@@ -7711,8 +8023,8 @@ def build_into(out, articles, source_hashes=None):
               f'<tbody>{rows}</tbody></table>'
             + f'<nav class="browse" aria-label="Ledger">'
               f'<a href="{BASE}/tries?lane={lane}">'
-              f'{LANE_SHORT[lane]} in the tries database</a>'
-              f'<a href="{BASE}/watch">Watch index</a>'
+              f'{LANE_SHORT[lane]} in the Tries Database</a>'
+              f'<a href="{BASE}/watch">Watch Index</a>'
               f'<a href="{BASE}/data">Dataset</a></nav></div>')
         (out / "cheatsheets" / f"{lane}.html").write_text(page(
             f"{LANE_SHORT[lane]} try cheatsheet", lane_body,
@@ -7783,10 +8095,10 @@ def build_into(out, articles, source_hashes=None):
           f'<a class="more" href="{BASE}/data/license">Licence '
           'note</a></section></div>'
         + f'<nav class="browse" aria-label="Ledger">'
-          f'<a href="{BASE}/tries">Tries database</a>'
+          f'<a href="{BASE}/tries">Tries Database</a>'
           f'<a href="{BASE}/compare">Compare</a>'
           f'<a href="{BASE}/cheatsheets">Cheatsheets</a>'
-          f'<a href="{BASE}/mcp">MCP server</a></nav></div>')
+          f'<a href="{BASE}/mcp">MCP Server</a></nav></div>')
     (out / "data.html").write_text(page(
         "Data", data_body, canonical=f"{BASE}/data", current="data",
         app_js=True,
@@ -7989,8 +8301,8 @@ def build_into(out, articles, source_hashes=None):
           'handshake and stateless server/discover both supported.'
           '</div>'
         + f'<nav class="browse" aria-label="Ledger">'
-          f'<a href="{BASE}/tries">Tries database</a>'
-          f'<a href="{BASE}/watch">Watch index</a>'
+          f'<a href="{BASE}/tries">Tries Database</a>'
+          f'<a href="{BASE}/watch">Watch Index</a>'
           f'<a href="{BASE}/data">Dataset</a></nav></div>')
     (out / "mcp.html").write_text(page(
         "MCP", mcp_body, canonical=f"{BASE}/mcp", current="mcp",
@@ -8104,13 +8416,14 @@ def build_into(out, articles, source_hashes=None):
           '<p class="search-status" data-search-status role="status">'
           'Loading the index…</p>'
           '<nav class="browse" aria-label="Popular searches">'
-        + "".join(f'<a href="{BASE}/search?q={q}">{q}</a>'
+        + "".join(f'<a href="{BASE}/search?q={q}">'
+                  f'{"MCP" if q == "mcp" else q.title()}</a>'
                   for q in ("mcp", "checker", "cache", "permissions",
                             "skills", "agents"))
         + '</nav><nav class="browse" aria-label="Browse lanes">'
-        + "".join(f'<a href="{BASE}/lanes/{k}">{LANE_SHORT[k]} lane</a>'
+        + "".join(f'<a href="{BASE}/lanes/{k}">{LANE_SHORT[k]} Lane</a>'
                   for k in DISPLAY_ORDER)
-        + f'<a href="{BASE}/topics">All topics</a></nav>'
+        + f'<a href="{BASE}/topics">All Topics</a></nav>'
           '<section class="blk" style="padding-top:30px">'
           '<div class="grid" data-search-results></div></section>'
           '<noscript><p class="empty">Search needs JavaScript. '
