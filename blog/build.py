@@ -1085,6 +1085,23 @@ box-shadow:none;background:Canvas}
 header.site{background:Canvas;-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 
+
+/* Pass 4.1 swarm-audit leftovers */
+html{scroll-padding-top:9.5rem}
+article.prose h2,article.prose h3{scroll-margin-top:9.5rem}
+@media(min-width:1100px){.toc{top:9.5rem}}
+.pill,.tags a,.crumbs a,.page-dek a{min-height:44px}
+.lane-strip a,.theme-toggle,footer a{min-height:44px}
+.toc a{min-height:44px;display:flex;align-items:center}
+.day>h2{justify-content:flex-start}
+.day>h2 .count{margin-left:auto}
+.article-layout:not(:has(>.toc)){grid-template-columns:1fr}
+@media(min-width:1100px){.try-row:last-child:nth-child(odd){grid-column:1/-1}}
+@media(min-width:1760px){:root{--shell:112rem}}
+@media(prefers-reduced-motion:reduce){
+.card:hover,.lane-panel:hover,.pager a:hover,.pill:hover{transform:none}
+@view-transition{navigation:none}}
+
 @media print{
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;
 --bg:#fff;--surface:#fff;--surface2:#fff;--text:#000;--muted:#44403a;
@@ -1234,10 +1251,10 @@ def og_png():
     raster (not SVG) because major social scrapers ignore SVG
     og:images. Same bytes every build.
     """
-    cream, ink, cobalt, white = (249, 248, 244), (23, 21, 16), \
-        (30, 64, 216), (255, 255, 255)
-    lane_rgb = [(124, 58, 237), (15, 118, 110), (190, 18, 60),
-                (180, 83, 9)]  # LANES light accents, in order
+    cream, ink, cobalt, white = (242, 232, 213), (18, 13, 10), \
+        (156, 38, 24), (247, 239, 227)
+    lane_rgb = [(166, 43, 26), (138, 59, 18), (158, 27, 48),
+                (122, 74, 14)]  # LANES light accents, in order
     px = bytearray(bytes(cream) * OG_WIDTH * OG_HEIGHT)
 
     def rect(x0, y0, x1, y1, rgb):
@@ -2581,7 +2598,7 @@ def _cover_art(rng, tpl, acc, acc2, paper):
     return "".join(o)
 
 
-def cover_svg(a):
+def cover_svg(a, art_only=False):
     """Deterministic murim cover: 8 compositions x 4 lane palettes,
     seeded by slug+lane+verdicts. Adjacent articles differ in template,
     palette and geometry. SVG only, few KB, cached; og:image stays PNG."""
@@ -2615,6 +2632,17 @@ def cover_svg(a):
         f'<circle cx="{58 + i * 26}" cy="402" r="8" fill="{acc}"/>'
         for i in range(min(tries, 6)))
     scrim = "#f6ecd4" if paper else "#04060a"
+    if art_only:
+        return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" aria-hidden="true">
+<defs><filter id="b" x="-40%" y="-40%" width="180%" height="180%">
+<feGaussianBlur stdDeviation="42"/></filter>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="{bg2}"/><stop offset="1" stop-color="{bg1}"/>
+</linearGradient></defs>
+<rect width="800" height="450" fill="url(#g)"/>
+{_cover_art(rng, tpl, acc, acc2, paper)}
+<rect x="14" y="14" width="772" height="422" fill="none" stroke="{acc}" stroke-opacity=".4" stroke-width="3"/>
+</svg>"""
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="{html.escape(title, quote=True)}">
 <defs><filter id="b" x="-40%" y="-40%" width="180%" height="180%">
 <feGaussianBlur stdDeviation="42"/></filter>
@@ -2640,9 +2668,9 @@ def cover_svg(a):
 <path d="M11 39 C24 34 40 41 54 33" fill="none" stroke="#eec08a" stroke-width="3.5" stroke-linecap="round"/></g>
 </svg>"""
 
-def cover_url(a):
+def cover_url(a, art=False):
     root = "" if urlparse(BASE).path in ("", "/") else BASE
-    return f"{root}/covers/{a['slug']}.svg"
+    return f"{root}/covers/{a['slug']}{'-art' if art else ''}.svg"
 
 
 def card(a, heading=3, lead=False):
@@ -3055,6 +3083,8 @@ def build_into(out, articles, source_hashes=None):
     for a in articles:
         (out / "covers" / f"{a['slug']}.svg").write_text(
             cover_svg(a), encoding="utf-8")
+        (out / "covers" / f"{a['slug']}-art.svg").write_text(
+            cover_svg(a, art_only=True), encoding="utf-8")
     for idx, a in enumerate(articles):
         emoji, name, color, dark = LANES[a["lane"]]
         author = ""
@@ -3199,7 +3229,7 @@ nothing padded.</p>
 <div class="grid today">{"".join(card(a, 2, lead=True) for a in today_arts)}</div>
 <section class="lane-panels" aria-label="Lanes">{"".join(
     f'<a class="lane-panel lane-{k}" href="{BASE}/lanes/{k}">'
-    + (f'<img class="panel-art" src="{cover_url(next(x for x in articles if x["lane"] == k))}" alt="" loading="lazy" width="800" height="450">'
+    + (f'<img class="panel-art" src="{cover_url(next(x for x in articles if x["lane"] == k), art=True)}" alt="" loading="lazy" width="800" height="450">'
        if any(x["lane"] == k for x in articles) else "")
     + f'<span class="glyph" aria-hidden="true">{LANE_SHORT[k][0]}</span>'
     f'<h2>{LANE_SHORT[k]}</h2><p>{name}</p>'
@@ -3254,7 +3284,7 @@ nothing padded.</p>
                 f'data-lane="{a["lane"]}" '
                 f'data-cadence="{cadence(a).split()[0].lower()}" '
                 f'data-verdict="try">'
-                f'<img class="try-thumb" src="{cover_url(a)}" alt="" '
+                f'<img class="try-thumb" src="{cover_url(a, art=True)}" alt="" '
                 f'loading="lazy" width="800" height="450">'
                 f'<div class="try-main"><div class="meta">'
                 f'<span class="lane-name">{LANE_SHORT[a["lane"]]}</span>'
@@ -3520,7 +3550,8 @@ def verify(out, articles):
                 problems.append("search-index.json: entry count != articles")
         except ValueError as e:
             problems.append(f"search-index.json: invalid JSON: {e}")
-    want_covers = {f"{a['slug']}.svg" for a in articles}
+    want_covers = ({f"{a['slug']}.svg" for a in articles}
+                   | {f"{a['slug']}-art.svg" for a in articles})
     got_covers = ({f.name for f in (out / "covers").glob("*.svg")}
                   if (out / "covers").exists() else set())
     if got_covers != want_covers:
