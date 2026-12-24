@@ -1652,6 +1652,12 @@ article.prose .vcell{font-size:11px;letter-spacing:.08em}
 .sec-head .seal,.rail-head .seal{width:34px;height:34px}
 }
 @media(max-width:400px){.card .vpill{font-size:10px}}
+
+@media(max-width:640px){
+.fbar-select.fbar-n2{position:relative;padding-top:34px}
+.fbar-select.fbar-n2 .filter-count{position:absolute;top:8px;right:12px;min-height:0;padding:0}
+.foot-group.open nav a{font-size:12.5px}
+}
 """
 
 # ---------------------------------------------------------------- URLs
@@ -7461,7 +7467,7 @@ def build_into(out, articles, source_hashes=None):
                 sections.append(
                     '<section class="blk">'
                     + sec_head("The shelf",
-                               f"{LANE_SHORT[lane]} briefs, newest first.",
+                               f"Earlier {LANE_SHORT[lane]} briefs, newest first.",
                                "壁")
                     + fbar(".shelf-card",
                            [("all", "All Briefs"), ("try", "With a Try"),
