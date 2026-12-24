@@ -149,7 +149,7 @@ PASSTHROUGH = ("scale", "window", "skill_version")
 # Dark-only (pass 5): accent = A1 lane bright, used on dark ground.
 # Pass 8: all lanes in black/dark-rust/ink-red family, told apart by
 # shade (Agents ink-red, Extensions oxblood-rust, Design burnt rust,
-# Workflow tan-rust) + seal letter + cover motif, never slate/gold hues.
+# Workflow tan-rust) + seal glyph + cover motif, never slate/gold hues.
 LANES = {
     "claude-code-agents": ("🤖", "Agents, Models & Harnesses", "#D45F4B", "#D45F4B"),
     "skills-plugins-mcp": ("🧩", "Extensions: Skills, Plugins & MCP", "#C97A5E", "#C97A5E"),
@@ -158,8 +158,41 @@ LANES = {
 }
 DISPLAY_ORDER = ["design-ui-agents", "skills-plugins-mcp",
                  "workflow-optimization", "claude-code-agents"]
-LANE_LETTER = {"claude-code-agents": "A", "skills-plugins-mcp": "E",
-               "design-ui-agents": "D", "workflow-optimization": "W"}
+# Lane seal glyphs (pass 10): distinct ink marks, not letters --
+# Agents blade, Extensions node-triangle (MCP), Design ink wave,
+# Workflow staggered pipeline steps. 64x64 geometry, cream fill
+# substituted by caller; same paths in HTML, covers and OG raster.
+LANE_GLYPH = {
+    "claude-code-agents": (
+        '<path d="M42 6 L54 6 L32 44 L20 44Z" fill="{fill}"/>'
+        '<path d="M14 42 L38 42 L36 49 L16 49Z" fill="{fill}"/>'
+        '<path d="M23 51 L31 51 L28 59 L26 59Z" fill="{fill}"/>'),
+    "skills-plugins-mcp": (
+        '<path d="M28 20 L17 40 L23 44 L33 25Z M36 20 L47 40 '
+        'L41 44 L31 25Z M20 42 L44 42 L44 49 L20 49Z" fill="{fill}"/>'
+        '<circle cx="32" cy="14" r="7" fill="{fill}"/>'
+        '<circle cx="14" cy="47" r="7" fill="{fill}"/>'
+        '<circle cx="50" cy="47" r="7" fill="{fill}"/>'),
+    "design-ui-agents": (
+        '<path d="M5 42 C13 24 24 20 31 29 C38 38 46 36 59 18 '
+        'L59 29 C47 48 35 50 27 41 C20 33 13 37 5 52Z" '
+        'fill="{fill}"/>'),
+    "workflow-optimization": (
+        '<path d="M8 13 L42 13 L38 20 L12 20Z M16 27 L50 27 '
+        'L46 34 L20 34Z M24 41 L56 41 L52 48 L28 48Z" '
+        'fill="{fill}"/><circle cx="52" cy="16" r="4" fill="{fill}"/>'),
+}
+
+
+def lane_glyph(lane, fill="#F3E7CE"):
+    return LANE_GLYPH[lane].format(fill=fill)
+
+
+def lane_seal(lane, cls="seal-letter"):
+    """Red seal square carrying the lane glyph (HTML surfaces)."""
+    return (f'<span class="{cls}" aria-hidden="true">'
+            f'<svg viewBox="0 0 64 64" aria-hidden="true" '
+            f'focusable="false">{lane_glyph(lane)}</svg></span>')
 LANE_DESC = {
     "claude-code-agents": "Harnesses, models and permission defaults — what an agent may do unsupervised.",
     "skills-plugins-mcp": "Skills, plugins and MCP servers, vetted before they run with agent permissions.",
@@ -565,7 +598,8 @@ a.vpill{min-height:44px;padding:8px 14px}
 .wall.is-filtered .tile .ovl h3{font-size:clamp(20px,2vw,28px)}
 .shelf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 /* wide cover chrome */
-.tile .chrome-seal,.lane-banner .chrome-seal{position:absolute;z-index:3;top:16px;right:16px;width:46px;height:46px;border-radius:7px;background:var(--red);color:var(--cream);font-family:var(--disp);font-weight:700;font-size:24px;display:grid;place-items:center;transform:rotate(5deg);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.tile .chrome-seal,.lane-banner .chrome-seal{position:absolute;z-index:3;top:16px;right:16px;width:46px;height:46px;border-radius:7px;background:var(--red);display:grid;place-items:center;transform:rotate(5deg);box-shadow:inset 0 0 0 1px rgba(243,231,206,.35),0 8px 24px rgba(0,0,0,.45)}
+.chrome-seal svg,.seal-letter svg{width:80%;height:80%;display:block}
 .tile .chrome-vert,.lane-banner .chrome-vert{position:absolute;z-index:3;right:14px;top:50%;transform:translateY(-50%) rotate(90deg);transform-origin:center;font:600 11px var(--ui);letter-spacing:.34em;text-transform:uppercase;color:rgba(237,230,218,.85);text-shadow:0 1px 10px rgba(0,0,0,.8);white-space:nowrap}
 .lane-banner::after{background:linear-gradient(90deg,rgba(6,5,4,.94),rgba(6,5,4,.55) 58%,rgba(6,5,4,.18)),linear-gradient(0deg,rgba(6,5,4,.82),transparent 55%)}
 .lane-banner .in{text-shadow:0 2px 20px rgba(0,0,0,.7)}
@@ -956,7 +990,7 @@ footer{margin-top:clamp(56px,7vw,96px);border-top:1px solid var(--line);padding:
 .foot-lanes{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:30px}
 .foot-lanes a{display:flex;align-items:center;gap:11px;min-height:52px;padding:9px 14px;border-radius:14px;border:1px solid var(--glass-brd);background:rgba(10,9,8,.42);color:var(--bone);font-weight:600;font-size:14.5px;transition:border-color .25s,background .25s,transform .25s var(--ease)}
 .foot-lanes a:hover{border-color:var(--lane-accent,var(--rust-tx));background:rgba(237,230,218,.08);transform:translateY(-2px)}
-.foot-lanes .seal-letter{flex:none;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--red);color:var(--cream);font-family:var(--disp);font-weight:700;font-size:16px;transform:rotate(4deg);box-shadow:inset 0 0 0 1px rgba(243,231,206,.35)}
+.foot-lanes .seal-letter{flex:none;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--red);transform:rotate(4deg);box-shadow:inset 0 0 0 1px rgba(243,231,206,.35)}
 .foot-lanes small{display:block;color:var(--dim);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-top:1px}
 .foot-groups{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3.4vw,44px);margin-top:30px;padding-top:26px;border-top:1px solid var(--line)}
 .foot-group h2{font:600 12px var(--ui);letter-spacing:.26em;text-transform:uppercase;color:var(--rust-tx);margin-bottom:13px;display:flex;align-items:center;gap:10px}
@@ -1023,7 +1057,7 @@ footer{padding:22px 0 24px}
 /* pass9 mobile top bar: compact two-row glass, clear scroll cue */
 @media(max-width:640px){
 .nav{inset:8px 8px auto;gap:6px 10px;padding:8px 10px 7px;border-radius:20px;background:linear-gradient(180deg,rgba(237,230,218,.09),rgba(16,12,9,.55)),rgba(20,16,13,.62)}
-.nav::after{content:"›";position:absolute;right:7px;bottom:9px;z-index:2;width:22px;height:34px;display:grid;place-items:center;color:var(--rust-tx);font-size:22px;font-weight:700;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(16,12,9,.88) 55%);border-radius:0 0 14px 0}
+.nav::after{content:"";position:absolute;right:4px;bottom:4px;z-index:2;width:38px;height:44px;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='22' viewBox='0 0 14 22'%3E%3Cpath d='M3 3 L11 11 L3 19' fill='none' stroke='%23DE9168' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),linear-gradient(90deg,transparent,rgba(16,12,9,.92) 60%);background-repeat:no-repeat;background-position:right 9px center,0 0;border-radius:0 0 16px 0}
 .brand{gap:9px}
 .brand .emblem{width:37px;height:37px}
 .brand b{font-size:18px}
@@ -1109,6 +1143,85 @@ article.prose h2,article.prose h3,section[id],footer{scroll-margin-top:142px}
 }
 @media(max-width:400px){[data-search-results]{gap:10px}}
 @media(max-width:640px){.page-dek a{display:inline-flex;align-items:center;min-height:44px}}
+
+/* ===== pass10: mega-swarm anti-slop fix loop ===== */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--t-fast:140ms;--t:200ms}
+:focus-visible{border-radius:0}
+/* reveal: one-shot, never rests dim, print/no-JS safe */
+.js .rv{opacity:0;transform:translateY(14px);transition:opacity .5s var(--ease-out),transform .5s var(--ease-out)}
+.js .rv.in{opacity:1;transform:none}
+@media print{.rv{opacity:1!important;transform:none!important}}
+/* card stretched link + focus ring on card */
+.card h3.sr-only{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal}
+.card h3.sr-only a{position:absolute;inset:0;z-index:2;color:transparent;font-size:0}
+.card h3.sr-only a:focus-visible{outline:none}
+.card:has(>h3 a:focus-visible){outline:2px solid var(--rust-tx);outline-offset:3px}
+.card{transition:transform var(--t) var(--ease-out),border-color var(--t-fast) var(--ease-out)}
+.card .cover-art,.tile .cover-art{transition:transform .35s var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.card:hover{transform:translateY(-4px)}.card:hover .cover-art,.tile:hover .cover-art{transform:scale(1.03)}}
+.card:active,.tile:active{transform:scale(.99)}
+button:active,.chip:active,.tq-btn:active,.tq-chip:active,.dd-btn:active{transform:scale(.98)}
+/* hero type */
+.hero h1 .w-watch{-webkit-text-stroke:clamp(2px,.28vw,4px) var(--bone)}
+.kick{letter-spacing:.18em;text-wrap:balance}
+.hero .sub,.art-hero .dek,.lane-hero .dek{text-wrap:pretty}
+.chip b{font-family:var(--ui);font-weight:700;color:var(--bone);letter-spacing:0}
+.hero-stats .chip{justify-content:flex-start}
+/* nav: reserve chevron zone, smaller chevron centred on text */
+@media(max-width:640px){
+.nav nav{padding-right:44px;scroll-padding-right:44px}
+.nav::after{width:34px;height:40px;bottom:7px;background-size:10px 16px,100% 100%;background-position:right 11px center,0 0}
+.nav nav a{min-height:44px}
+.search-btn{min-height:44px}
+}
+/* dropdowns: stacked label, nowrap value, menu aligns to button */
+.dd,.fbar .dd{grid-template-columns:1fr;grid-template-rows:auto auto;gap:5px}
+.dd-label{font:600 11px var(--ui);letter-spacing:.16em;text-transform:uppercase}
+.dd-btn{height:48px;min-height:48px;border-radius:12px;padding:0 14px;font-size:15px}
+.dd-value{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.filter-count{border:0;background:none;min-height:0;justify-content:flex-start;padding:4px 2px}
+/* tries filters: chevron clearance survives mobile shorthand */
+.db-filters select{padding-right:38px}
+@media(min-width:761px){.db-filters{grid-template-columns:2fr 1fr 1.1fr 1.3fr 1fr 1.3fr 1fr 1.3fr}}
+/* topics: natural chips, no table cells */
+.tag-list{display:flex;flex-wrap:wrap;gap:10px}
+.tag-list a{width:auto;justify-content:flex-start}
+.tag-list .n{font-family:var(--ui);font-weight:700;color:var(--ash);min-width:0;text-align:left}
+/* card verdict chips one row */
+.card .foot-chips{flex-wrap:nowrap;gap:5px;padding:0 14px 16px}
+.card .dek{padding-left:14px;padding-right:14px}
+/* stat alignment */
+.stat-row div,.stat-rail div{justify-content:start}
+/* lane glyph optical balance + one rotation */
+.chrome-seal{transform:rotate(-3deg)}
+.foot-lanes .seal-letter{transform:rotate(-3deg)}
+.sec-head .seal,.rail-head .seal,.util-seal{transform:rotate(-3deg)}
+/* permalink visible */
+article.prose a.permalink{opacity:.45}
+article.prose a.permalink:hover,article.prose a.permalink:focus-visible{opacity:1}
+/* prose measure */
+article.prose{max-width:68ch}
+
+/* pass10 level2 */
+@media(min-width:900px){.hero-stats{flex-wrap:nowrap}}
+@media(max-width:640px){.kick{font-size:11px;letter-spacing:.14em}}
+.db-filters select{min-width:0}
+
+/* pass10 level2 code fixes */
+.card .sr-only{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;padding:0;margin:0}
+.card .sr-only a{position:absolute;inset:0;z-index:2;color:transparent;font-size:0}
+.card .sr-only a:focus-visible{outline:none}
+.card:has(>.sr-only a:focus-visible){outline:2px solid var(--rust-tx);outline-offset:3px}
+.card:hover{transform:none}
+.card:hover .cover-art,.tile:hover .cover-art{transform:none}
+@media(hover:hover) and (pointer:fine){.card:hover{transform:translateY(-4px)}.card:hover .cover-art,.tile:hover .cover-art{transform:scale(1.03)}}
+.js .card.rv{transition:opacity .5s var(--ease-out),transform var(--t) var(--ease-out),border-color var(--t-fast) var(--ease-out)}
+@media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none}.card:hover,.card:active,.tile:active,.card:hover .cover-art,.tile:hover .cover-art{transform:none}}
+/* reveal CSS failsafe: visible after 2.5s even if APP_JS dies */
+.js .rv{animation:rv-failsafe .01s linear 2.5s forwards}
+@keyframes rv-failsafe{to{opacity:1}}
+@media(max-width:640px){.nav::after{bottom:8px}.nav.nav-end nav{padding-right:0}}
+@media(max-width:640px){.card .vpill{padding:3px 6px;font-size:10px;gap:3px}.card .foot-chips{padding:0 10px 14px;gap:4px}}
 """
 
 # ---------------------------------------------------------------- URLs
@@ -1352,7 +1465,7 @@ def og_png():
 
 # Per-article OG cards (item 7): 1200x630, stdlib only, same
 # encoder approach as og_png(). Rust family: void ground, lane
-# moon + stripe, red seal with lane letter, bone title, verdict
+# moon + stripe, red seal with lane glyph, bone title, verdict
 # line. Same article -> same bytes; emitted to dist/og/<slug>.png.
 _OG_VOID, _OG_RED, _OG_CREAM, _OG_BONE = (10, 9, 8), (158, 42, 27), \
     (243, 231, 206), (237, 230, 218)
@@ -1498,11 +1611,55 @@ def article_og_png(a):
     drift = hashlib.sha256(str(a.get("slug", "")).encode()).digest()[0] % 90
     disc(1130 - drift // 2, 64, 150, deep)                    # lane moon
     rect(0, 0, OG_WIDTH, 10, bright)                     # top rule
-    # Seal square + lane letter, top-left.
+    # Seal square + lane glyph, top-left (pass 10; rasterised
+    # polygons/circles mirroring LANE_GLYPH 64x64 geometry).
     rect(72, 64, 196, 188, _OG_RED)
     rect(84, 76, 184, 82, _OG_CREAM); rect(84, 170, 184, 176, _OG_CREAM)
     rect(84, 76, 90, 176, _OG_CREAM); rect(178, 76, 184, 176, _OG_CREAM)
-    text(112, 92, LANE_LETTER[lane], 9, _OG_CREAM)
+    _glyph_shapes = {
+        "claude-code-agents": (
+            [((44, 6), (52, 6), (30, 44), (22, 44)),
+             ((14, 42), (38, 42), (36, 49), (16, 49)),
+             ((23, 51), (31, 51), (28, 59), (26, 59))], ()),
+        "skills-plugins-mcp": (
+            [((28, 20), (17, 40), (23, 44), (33, 25)),
+             ((36, 20), (47, 40), (41, 44), (31, 25)),
+             ((20, 42), (44, 42), (44, 49), (20, 49))],
+            ((32, 14, 7), (14, 47, 7), (50, 47, 7))),
+        "design-ui-agents": (
+            [((5, 42), (10, 30), (18, 22), (26, 24), (31, 29),
+              (38, 36), (46, 34), (59, 18), (59, 29), (50, 42),
+              (40, 49), (31, 46), (27, 41), (20, 34), (12, 40),
+              (5, 52))], ()),
+        "workflow-optimization": (
+            [((8, 13), (42, 13), (38, 20), (12, 20)),
+             ((16, 27), (50, 27), (46, 34), (20, 34)),
+             ((24, 41), (56, 41), (52, 48), (28, 48))],
+            ((52, 16, 4),)),
+    }
+    _polys, _circles = _glyph_shapes[lane]
+    for _py in range(124):
+        for _pxx in range(124):
+            _gx, _gy = _pxx * 64 / 124, _py * 64 / 124
+            _inside = any(
+                (_gx - cx) ** 2 + (_gy - cy) ** 2 <= r * r
+                for cx, cy, r in _circles)
+            if not _inside:
+                for _poly in _polys:
+                    _hit = False
+                    for _i in range(len(_poly)):
+                        _x1, _y1 = _poly[_i]
+                        _x2, _y2 = _poly[(_i + 1) % len(_poly)]
+                        if ((_y1 > _gy) != (_y2 > _gy) and _gx <
+                                (_x2 - _x1) * (_gy - _y1) / (_y2 - _y1)
+                                + _x1):
+                            _hit = not _hit
+                    if _hit:
+                        _inside = True
+                        break
+            if _inside:
+                rect(72 + _pxx, 64 + _py, 73 + _pxx, 65 + _py,
+                     _OG_CREAM)
     text(228, 78, "ALDEN AI BRIEFS", 6, _OG_BONE)
     try:
         d = datetime.date.fromisoformat(str(a["date"]))
@@ -3278,10 +3435,10 @@ var rvs=document.querySelectorAll(".rv");
 if("IntersectionObserver" in window){
   var io=new IntersectionObserver(function(es){
     es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}});
-  },{threshold:0,rootMargin:"0px 0px -6% 0px"});
+  },{threshold:0,rootMargin:"0px 0px 15% 0px"});
   rvs.forEach(function(el){io.observe(el)});
 }else{rvs.forEach(function(el){el.classList.add("in")})}
-setTimeout(function(){rvs.forEach(function(el){el.classList.add("in")})},3000);
+setTimeout(function(){rvs.forEach(function(el){var r=el.getBoundingClientRect();if(r.top<window.innerHeight*1.3)el.classList.add("in")})},1500);
 document.querySelectorAll(".toc details").forEach(function(d){d.open=true});
 /* loop4: fit filtered grids so the last row is not stranded */
 function fitGrid(box,shown,total){
@@ -4100,8 +4257,7 @@ def page(title, body, accent="#CE7A52", feed="rss.xml", canonical=None,
     lane_links = "".join(
         f'<a href="{BASE}/lanes/{k}" '
         f'style="--lane-accent:{LANES[k][3]}">'
-        f'<span class="seal-letter" aria-hidden="true">'
-        f'{LANE_LETTER[k]}</span><span>{LANE_SHORT[k]}'
+        f'{lane_seal(k)}<span>{LANE_SHORT[k]}'
         f'<small>Lane</small></span></a>' for k in LANES)
     foot_right = ""
     foot_stats = ""
@@ -5338,7 +5494,7 @@ def cover_svg(a, art_only=False, comp=None, vb="0 0 600 800",
             f'<text x="556" y="766" text-anchor="end" font-family="Oswald,\'Arial Narrow\',sans-serif" font-size="20" letter-spacing="2" fill="{_ASH}">№ {vol:02d}</text>'
             f'<g transform="rotate(6 522 84)"><rect x="492" y="54" width="60" height="60" rx="7" fill="#9E2A1B"/>'
             f'<rect x="497" y="59" width="50" height="50" rx="5" fill="none" stroke="#F3E7CE" stroke-opacity=".45" stroke-width="1.4"/>'
-            f'<text x="522" y="98" text-anchor="middle" font-family="Oswald,\'Arial Narrow\',sans-serif" font-weight="700" font-size="34" fill="{_BONE}">{LANE_LETTER[a["lane"]]}</text></g>'
+            f'<g transform="translate(495 57) scale(.84)">{lane_glyph(a["lane"], _BONE)}</g></g>'
             f'<text transform="rotate(90 566 300)" x="566" y="300" text-anchor="middle" font-family="Oswald,\'Arial Narrow\',sans-serif" font-size="17" letter-spacing="7" fill="{_BONE}" opacity=".75">ALDEN AI BRIEFS</text>')
     if hero and comp != "moon":
         vol = _VOL.get(a["slug"], 1)
@@ -5351,10 +5507,8 @@ def cover_svg(a, art_only=False, comp=None, vb="0 0 600 800",
             f'<g transform="rotate(6 {hx} {hy-u//2})">'
             f'<rect x="{hx-u/2:.0f}" y="{hy-u:.0f}" width="{u}" height="{u}" rx="5" fill="#9E2A1B"/>'
             f'<rect x="{hx-u/2+3:.0f}" y="{hy-u+3:.0f}" width="{u-6}" height="{u-6}" rx="4" fill="none" stroke="#F3E7CE" stroke-opacity=".45" stroke-width="1.2"/>'
-            f'<text x="{hx}" y="{hy-u/2+u*.22:.0f}" text-anchor="middle" '
-            f'font-family="Oswald,\'Arial Narrow\',sans-serif" '
-            f'font-weight="700" font-size="{u*.56:.0f}" fill="{_BONE}">'
-            f'{LANE_LETTER[a["lane"]]}</text></g>'
+            f'<g transform="translate({hx-u*.42:.1f} {hy-u*.92:.1f}) '
+            f'scale({u*.84/64:.3f})">{lane_glyph(a["lane"], _BONE)}</g></g>'
             f'<text x="{hx}" y="{hy+u*.62:.0f}" text-anchor="middle" '
             f'font-family="Oswald,\'Arial Narrow\',sans-serif" '
             f'font-size="{max(12, u*.42):.0f}" letter-spacing="2" '
@@ -5409,8 +5563,7 @@ def tile(a, span):
                 f'· № {_VOL.get(a["slug"], 1):02d}')
         return (f'<a class="tile s6 rv" href="{article_url(a)}" '
                 f'{_data_attrs(a)}>{cover_svg(a, art_only=True, vb="0 150 600 420")}'
-                f'<span class="chrome-seal" aria-hidden="true">'
-                f'{LANE_LETTER[a["lane"]]}</span>'
+                f'{lane_seal(a["lane"], "chrome-seal")}'
                 f'<span class="chrome-vert" aria-hidden="true">'
                 f'Alden AI Briefs</span>'
                 f'<span class="ovl"><span class="meta">{meta}</span>'
@@ -6782,7 +6935,7 @@ def build_into(out, articles, source_hashes=None):
         hero = f"""<div class="hero">{cover_svg(hero_src, art_only=True, comp="moon", vb="0 130 600 500", hero=True, cls="cover-art hero-d")}{cover_svg(hero_src, art_only=True, comp="moon", vb="150 110 380 540", hero=True, cls="cover-art hero-m")}
 <div class="ghost-no" aria-hidden="true">{day_no}</div>
 <div class="wrap hero-in">
-<div class="hero-copy"><p class="kick">Daily briefs · Agents — Extensions — Design — Workflow</p>
+<div class="hero-copy"><p class="kick">Daily briefs — Agents · Extensions · Design · Workflow</p>
 <h1><span class="w-try">Try.</span> <span class="w-watch">Watch.</span><br><span class="w-skip">Skip.</span></h1></div>
 <div class="hero-side"><p class="sub">Four briefs a day on coding agents — tested in a sandbox, watched with a recheck date, or passed on in the open. Never on a README alone.</p>
 <div class="hero-stats"><span class="chip"><b>{len(articles)}</b> briefs</span><span class="chip"><b>4</b> lanes</span><span class="chip">Updated <b>{_fmt_date(latest)}</b></span><span class="chip"><b>{tries_today}</b> {"try" if tries_today == 1 else "tries"} today</span></div></div>
@@ -6886,9 +7039,8 @@ def build_into(out, articles, source_hashes=None):
                 f'<a class="lane-banner rv" href="{BASE}/lanes/{lane}">'
                 + cover_svg(lane_arts[0], art_only=True,
                             comp=lane_comp[lane], vb="0 150 600 420")
-                + f'<span class="chrome-seal" aria-hidden="true">'
-                  f'{LANE_LETTER[lane]}</span>'
-                  f'<span class="chrome-vert" aria-hidden="true">'
+                + lane_seal(lane, "chrome-seal")
+                + f'<span class="chrome-vert" aria-hidden="true">'
                   f'Alden AI Briefs</span>'
                 + f'<span class="in"><h3>{LANE_SHORT[lane]}</h3>'
                   f'<p>{LANE_DESC[lane]}</p>'
@@ -7039,14 +7191,14 @@ def build_into(out, articles, source_hashes=None):
           f'<div><b>{week_tries}</b><span>tries in the last 7 days</span>'
           f'</div><div><b>{pick_stats["sandbox_rows"]}</b>'
           f'<span>sandbox-tested rows</span></div></div>'
-        + '<div class="ledger-note"><b>How to read this.</b> Evidence '
+        + '<details class="ledger-note"><summary><b>How to read this.</b></summary> Evidence '
           'is the raw string from the brief; the class under it is a '
           'documented mapping, never a score. A sandbox test bounds '
           'a verdict to its fixture. Queue and Tried are saved on '
           'this device only, under the same key the article pages '
           f'use. Full dataset: <a href="{BASE}/data">/data</a> · '
           f'evidence grades: <a href="{BASE}/cheatsheets/'
-          'evidence-grades">cheatsheet</a>.</div>'
+          'evidence-grades">cheatsheet</a>.</details>'
         + '<noscript><p class="ledger-note">Filters and queue need '
           'JavaScript. Every pick is listed below, newest first; '
           f'the <a href="{BASE}/watch">watch index</a> groups the '
@@ -7054,7 +7206,7 @@ def build_into(out, articles, source_hashes=None):
           '</noscript>'
         + '<form class="db-filters" data-db-filters hidden>'
           '<label>Search<input type="search" name="q" '
-          'placeholder="checker, mcp, cache"></label>'
+          'placeholder="Search picks"></label>'
           '<label>Verdict<select name="verdict">'
           '<option value="try" selected>Try</option>'
           '<option value="watch">Watch</option>'

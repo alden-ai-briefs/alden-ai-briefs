@@ -221,7 +221,8 @@ them from old screenshots or notes.
   ink red (`--red:#9E2A1B`). All four lane accents and cover palettes
   sit in the black / dark-rust / ink-red family, distinguished by
   shade — Agents ink-red, Extensions oxblood-rust, Design burnt rust,
-  Workflow tan-rust — plus seal letter (A/E/D/W) and cover motif.
+  Workflow tan-rust — plus seal glyph (blade / node-triangle / ink wave /
+  pipeline steps, pass 10) and cover motif.
   No slate or gold lane hues. Bright orange from the first prototype
   stays removed.
 - **Hero:** full poster hero (`min-height:100svh`, bottom-anchored)
