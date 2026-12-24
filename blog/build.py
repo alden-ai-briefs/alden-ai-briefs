@@ -1398,6 +1398,260 @@ article.prose h2:target{animation-duration:500ms}
 .js .rv{opacity:1}
 ::view-transition-group(root),::view-transition-group(site-nav){animation:none!important}
 }
+
+/* ===== pass12: number/label harmony, filter panels, card meta, pills =====
+   Inline units (36 Briefs) are one phrase: same family, same px,
+   weight+colour only. Oswald reserved for stacked stats. */
+.chip,.foot-stats span,.tag-list a,.tq-chip{align-items:baseline}
+.chip{gap:6px;font-size:14px;font-weight:500}
+.chip b,.foot-stats b,.tag-list .n,.tq-chip .n{font-family:var(--ui);font-size:1em;font-weight:700;color:var(--rust-tx);letter-spacing:0;margin:0;min-width:0;text-align:left}
+.tq-chip[aria-pressed=true] .n{color:#FFF6EC}
+.foot-stats span{gap:6px;font-size:13.5px;font-weight:600;color:var(--ash);line-height:1}
+.tag-list a{gap:7px;font-size:14px;font-weight:600}
+.tq-chip{gap:7px}
+.filter-count{font-weight:600;color:var(--ash)}
+/* stacked stats: one hierarchy (30/12), labels never weight 400 */
+.stat-rail div,.stat-row div{display:flex;flex-direction:column;align-items:flex-start;gap:0;justify-content:center}
+.stat-rail b,.stat-row b{font-size:30px;line-height:1;text-align:left}
+.stat-rail span,.stat-row span{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ash);margin-top:6px;line-height:1.3}
+.dash .num b{font-size:28px}
+.dash .num span{display:block;margin-top:5px;font-size:11.5px;letter-spacing:.12em}
+.chapter-foot b{font-size:28px}
+.chapter-foot span{display:block;margin-top:5px;letter-spacing:.08em}
+.ever-card .n{font-size:28px}
+/* verdict pills: equal, centred, dot optically centred */
+.vpill{align-items:center;justify-content:center;gap:6px;line-height:1;letter-spacing:0}
+.vpill i{width:6px;height:6px;flex:none}
+.card .foot-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 14px 14px;margin-top:auto}
+.card .vpill{width:100%;min-width:0;min-height:34px;padding:7px 6px;font-size:12px;font-weight:600;white-space:nowrap}
+.counts .vpill,.meta-bar .vpill{min-height:44px;padding:8px 15px;font-size:13.5px}
+.counts .chip,.meta-bar .chip{font-size:13.5px;min-height:44px}
+.ledger .lc,.pager .foot-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:min(100%,340px)}
+.ledger .lc .vpill,.pager .foot-chips .vpill{width:100%;min-height:32px;padding:6px 6px;font-size:12px;white-space:nowrap}
+.pick-row .vpill{padding:6px 12px;font-size:12px;white-space:nowrap}
+/* card meta: badge + date one line, same height daily/digest */
+.card .card-cad,.card>time.sr-only{display:flex;align-items:center;gap:8px;height:40px;padding:14px 14px 0;font-size:13px;color:var(--dim);white-space:nowrap}
+.card .card-cad time,.card>time.sr-only{font-variant-numeric:tabular-nums}
+.cadence{flex:none;white-space:nowrap;line-height:1;padding:5px 9px;font-size:10.5px;letter-spacing:.1em}
+.card .card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-height:40px;padding:14px 14px 0;font-size:13px}
+.card .card-meta>*{white-space:nowrap}
+.card .dek{padding:8px 14px 0;margin-bottom:14px}
+.try-row .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+/* filter panels: balanced, compact, count integrated, no dead cells */
+.fbar{padding:12px;gap:8px;border-radius:24px}
+.fbar-btns{display:flex;flex-wrap:wrap;align-items:stretch}
+.fbar-btns button{flex:1 1 150px;width:auto;min-height:48px;padding:10px 14px;font-size:14px;white-space:nowrap}
+.fbar-btns input[type=search]{flex:2 1 220px;width:auto;min-width:0;min-height:48px;padding:10px 18px}
+.fbar input[type=search]::placeholder{font-size:14px;color:var(--dim)}
+.fbar .filter-count{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;font-size:13px;white-space:nowrap}
+.fbar-select{display:grid;grid-template-columns:repeat(3,1fr) auto;align-items:end;gap:8px 12px}
+.fbar-select.fbar-n2{grid-template-columns:repeat(2,1fr) auto}
+.fbar-select .filter-count{min-height:48px}
+.db-filters{gap:10px 12px;padding:14px}
+.db-count{font-weight:600;color:var(--ash)}
+@media(max-width:760px){
+.db-filters label:last-child{grid-column:span 2}
+.tq-filters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:stretch}
+.tq-filters .tq-label{grid-column:span 3}
+.tq-filters .tq-chip{justify-content:center;padding:10px 8px}
+.tq-filters .tq-note{grid-column:span 3}
+}
+@media(max-width:640px){
+.foot-stats span{font-size:13px;padding:8px 4px}
+.hero-stats .chip{font-size:13px}
+.tag-list a{font-size:13px}
+.stat-rail b,.stat-row b{font-size:24px}
+.stat-rail span,.stat-row span{font-size:11px}
+.dash .num b,.chapter-foot b{font-size:24px}
+.card .card-cad,.card>time.sr-only,.card .card-meta{padding-left:12px;padding-right:12px}
+.card .dek{padding-left:12px;padding-right:12px}
+.card .foot-chips{gap:5px;padding:0 12px 12px}
+.card .vpill{font-size:11px;padding:7px 2px;gap:0}
+.card .vpill i{display:none}
+.fbar{padding:10px;gap:7px}
+.fbar-btns button{flex:1 1 0;min-height:46px;padding:9px 6px;font-size:13.5px}
+.fbar-n6 button{flex-basis:30%}
+.fbar-btns input[type=search]{flex:1 1 58%;min-height:46px;padding:9px 16px}
+.fbar .filter-count{min-height:46px;padding:8px 13px;font-size:12.5px}
+.fbar-select{grid-template-columns:1fr 1fr;gap:8px}
+.fbar-select.fbar-n2{grid-template-columns:1fr 1fr}
+.fbar-select.fbar-n2 .filter-count{grid-column:span 2;min-height:42px}
+.fbar-select .filter-count{grid-column:auto;align-self:end;min-height:48px;padding:8px 8px}
+.db-filters select{padding-right:32px;background-position:right 12px center}
+.db-filters input,.db-filters select{font-size:15.5px}
+.search-box{flex-direction:row;flex-wrap:nowrap}
+.search-box input{min-height:50px;padding:12px 18px;font-size:16px}
+.search-box button{width:auto;min-height:50px;padding:12px 20px}
+}
+@media(max-width:400px){
+.foot-stats span{font-size:12px;gap:5px}
+.card .vpill{font-size:10.5px}
+.fbar-btns button{font-size:13px}
+.fbar .filter-count{padding:8px 10px;font-size:12px}
+}
+
+/* ===== pass12b: swarm OCD fix loop ===== */
+.js-ready .rv{animation:rv-failsafe .01s linear 2.5s forwards}
+.try-list .try-row:last-child:nth-child(odd){width:auto}
+.try-list:has(>.try-row:only-child){grid-template-columns:minmax(0,760px)}
+.tq-btn{flex:none}
+.tq-bar[data-tq-kind="watch"] [data-tq-set],.tq-bar[data-tq-kind="watch"] [data-tq-ics],.tq-bar[data-tq-kind="watch"] a[target="_blank"]{display:none}
+.side .tq-bar,.db-table .tq-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.side .tq-bar{border-bottom:0;margin-bottom:6px}
+.side .tq-btn,.db-table .tq-btn{width:100%;padding:9px 6px;font-size:12.5px}
+.tq-status{min-height:20px}
+.side .panel.keep{display:none}
+.chip,.foot-stats span,.tag-list a,.tq-chip,.counts .vpill,.meta-bar .chip{align-items:center}
+.counts .vpill,.meta-bar .vpill{color:var(--ash)}
+.counts .vpill.try i,.meta-bar .vpill.try i{background:var(--rust-tx)}
+.counts .vpill.watch i,.meta-bar .vpill.watch i{background:var(--frost)}
+.card .foot-chips{grid-template-columns:repeat(3,80px);justify-content:center}
+.ledger .lc,.pager .foot-chips{grid-template-columns:repeat(3,80px);width:auto}
+.pick-row .vpill{min-width:80px}
+.pager .foot-chips{display:flex;width:auto}
+.pager .foot-chips .vpill{width:auto;padding:6px 10px}
+.pager a{align-items:start}
+.pager .dek{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mini{align-items:start}
+.mini b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.stat-rail b,.stat-row b,.dash .num b,.chapter-foot b,.ever-card .n{font-weight:700}
+.chapter-foot span{font-size:12px}
+.dash .num.skip b{color:var(--dim)}
+.dash .vbar i{min-width:6px}
+.dash .vbar .t{background:var(--rust-tx)}
+.dash .vbar .w{background:rgba(216,195,178,.55)}
+.dash .vbar .s{background:rgba(188,174,153,.35)}
+.pick-row{align-items:start}
+.pick-row .n{font-family:var(--ui);font-size:14.5px;font-variant-numeric:tabular-nums;line-height:1.3;padding-top:1px}
+.pick-row.watch .n{color:var(--frost)}
+.pick-row b{line-height:1.3;display:block}
+.pick-row .vpill{margin-top:1px}
+.toc summary::after{content:"▾";margin-left:auto;color:var(--rust-tx);transition:transform 180ms var(--ease-out)}
+.toc details[open] summary::after{transform:rotate(180deg)}
+.toc a{padding:8px 10px;margin:0 -10px;border-radius:8px;font-size:14.5px}
+article.prose code{overflow-wrap:break-word;hyphens:none}
+article.prose pre{font-size:14.5px;line-height:1.6;tab-size:2}
+article.prose h4{font-family:var(--disp);font-size:20px;text-transform:uppercase;letter-spacing:.04em}
+article.prose a.permalink{min-height:0;padding:10px 6px;opacity:.35}
+article.prose li{margin-bottom:.3em}
+article.prose blockquote>:last-child{margin-bottom:0}
+article.prose caption{padding:14px 14px 4px}
+.table-wrap{overflow-x:auto;padding-bottom:2px}
+article.prose table:not(.verdict-table){min-width:520px}
+article.prose img{height:auto}
+.meta-bar .chip{max-width:100%;white-space:normal}
+.tags .pill{min-height:40px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ledger a{grid-template-columns:72px 150px 1fr auto}
+.ledger .ll{white-space:nowrap}
+.ever-grid{grid-template-columns:repeat(auto-fit,minmax(260px,420px));justify-content:start}
+.ever-card{display:flex;flex-direction:column}
+.ever-card .n{font-size:32px;line-height:1}
+.ever-card h2,.ever-card h3{font-size:21px;font-weight:600}
+.ever-card a.more{margin-top:auto;margin-right:18px}
+.lane-banner p{min-height:2.4em}
+.watch-list{justify-content:flex-start}
+.util-hero h1{display:flex;align-items:flex-start;gap:14px}
+.util-seal{flex:none;margin-top:.12em;vertical-align:baseline}
+.day-head{align-items:baseline}
+.day-head .count,.db-count,.search-status{font-size:13.5px;font-weight:600;color:var(--ash)}
+.lane-hero h1{font-size:clamp(56px,11vw,152px)}
+.hero .sub,.page-dek,.art-hero .dek,.lane-hero .dek{font-size:clamp(22px,2.6vw,30px);line-height:1.35}
+.kick{letter-spacing:.18em}
+.nav{padding-right:16px}
+.browse a{border-color:rgba(206,122,82,.45);color:var(--bone)}
+.foot-panel .foot-group nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.foot-group nav a{justify-content:center;padding:10px 6px;font-size:13px;white-space:nowrap}
+.foot-panel .foot-group.open nav{display:grid;grid-template-columns:repeat(4,1fr)}
+.foot .big{font-size:clamp(40px,5.2vw,82px)}
+.sec-head .brush{min-width:80px}
+.sec-head p{max-width:38ch;font-size:14px}
+.chapter .stamp,.watch-item .stamp,.try-stamp,.stamp{line-height:1;padding-top:6px;padding-bottom:6px}
+.score-stamp{line-height:1.05;width:72px;min-width:72px}
+.score-stamp small{font-size:11px;letter-spacing:.08em;text-indent:.08em;margin-top:2px}
+.chapter .no{font-variant-numeric:tabular-nums;line-height:1}
+.rank-no{line-height:1}
+.tile .ovl .meta{letter-spacing:.16em}
+.crumbs{letter-spacing:.18em}
+.side h2,.watch-panel h3,.day-head h2,.foot-group h2{line-height:1.15}
+.try-row{padding:16px 0}
+.try-row .meta{min-height:26px}
+.try-row h3{display:grid;grid-template-columns:52px 1fr}
+.try-row h3 .rank-no{margin:0}
+.try-row h3:not(:has(.rank-no)){display:block}
+.db-table td.pick .db-thumb{float:left;margin:2px 12px 8px 0}
+.db-table .tq-bar{clear:both}
+.tries-table th:nth-child(1){width:36%}
+.tries-table th:nth-child(5){width:20%}
+.tries-table th:nth-child(6){width:13%}
+.ledger-note{max-width:none}
+@media(min-width:1100px){.ledger-note{columns:2;column-gap:40px}}
+.tag-list{max-width:1120px}
+.art-layout{justify-content:start;grid-template-columns:minmax(0,1fr) 340px}
+.side{position:sticky;top:102px;max-height:calc(100vh - 118px);overflow:auto;scrollbar-width:none}
+.util-hero{min-height:300px}
+.util-in .page-dek{max-width:52ch}
+.stat-rail{width:180px;align-self:center}
+.stat-row{grid-template-columns:repeat(3,minmax(0,280px));justify-content:start}
+.fbar-btns button{flex:0 1 190px}
+.fbar-btns input[type=search]{flex:1 1 220px;font-size:15px}
+.fbar input[type=search]::placeholder{font-size:inherit}
+.fbar-select .filter-count{border:0;background:none;justify-content:flex-end;padding-right:4px}
+.dd-btn{border-radius:999px;height:48px;min-height:48px}
+.dd-menu li{font-size:15px;padding-right:17px}
+.db-filters .db-count{display:flex;align-items:center;justify-content:flex-end;margin:0;font-size:13.5px}
+.sheet label{height:44px;display:flex;align-items:center;margin-bottom:8px;padding-right:52px}
+.fbar button:focus-visible,.fbar input:focus-visible,.search-box input:focus-visible,.search-box button:focus-visible,.browse a:focus-visible,.tag-list a:focus-visible,.foot-group nav a:focus-visible{border-radius:999px}
+.db-filters input:focus,.db-filters select:focus,.fbar input:focus,.search-box input:focus,.sheet input:focus{border-color:rgba(206,122,82,.65)}
+@media(min-width:761px){
+.db-filters{grid-template-columns:repeat(12,1fr)}
+.db-filters label:nth-child(1){grid-column:span 4}
+.db-filters label:nth-child(2),.db-filters label:nth-child(3),.db-filters label:nth-child(4),.db-filters label:nth-child(5){grid-column:span 2}
+.db-filters label:nth-child(6),.db-filters label:nth-child(7),.db-filters label:nth-child(8){grid-column:span 3}
+.db-filters .db-count{grid-column:span 3;align-self:end;min-height:48px}
+.db-filters input,.db-filters select{min-height:48px;font-size:15px}
+}
+@media(max-width:1020px){.side{position:static;max-height:none;overflow:visible}}
+@media(max-width:760px){
+.db-filters label:last-child{grid-column:auto}
+.db-filters .db-count{justify-content:center;min-height:48px;border:1px solid var(--line);border-radius:12px}
+.stat-rail span,.stat-row span{min-height:2.6em}
+.stat-rail{width:auto}
+}
+@media(max-width:640px){
+.card .foot-chips{grid-template-columns:repeat(3,1fr);gap:0;margin:auto 12px 12px;padding:0;border:1px solid var(--glass-brd);border-radius:999px;overflow:hidden;background:rgba(237,230,218,.08)}
+.card .vpill{border:0;border-radius:0;background:none;min-height:34px;padding:8px 0;font-size:10.5px}
+.card .vpill+.vpill{border-left:1px solid var(--line)}
+.art-hero .meta-bar .chip:nth-child(n+4){display:none}
+.browse{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.browse a{justify-content:center;text-align:center;padding:10px 8px;font-size:13.5px;white-space:normal}
+.browse a:last-child:nth-child(odd){grid-column:span 2}
+.day-head .count{margin-left:0;text-align:left;flex-basis:100%}
+.hero-in{padding-right:30px}
+.ghost-no{top:158px}
+.nav{inset:8px 6px auto}
+.brand small{font-size:9.5px;letter-spacing:.28em}
+.foot-panel .foot-group.open nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.foot-group.open nav a{font-size:13px;padding:10px 4px}
+.foot-base{flex-direction:column;gap:4px}
+.tag-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tag-list a{justify-content:space-between}
+.tries-table caption{display:block;width:100%;padding:14px 4px 4px}
+.tries-table td:nth-child(5){grid-column:2}
+.db-scroll .db-table{min-width:620px}
+.db-scroll:has(.tries-table) .db-table{min-width:0}
+article.prose .vcell{font-size:11px;letter-spacing:.08em}
+.fbar-btns button{flex:1 1 0;min-height:48px}
+.fbar-n6 button{flex-basis:30%}
+.fbar-btns input[type=search],.fbar .filter-count{min-height:48px}
+.search-box input,.search-box button{min-height:52px}
+.try-row{grid-template-columns:54px minmax(0,1fr) auto}
+.try-row .try-stamp,.try-row .stamp.watch,.try-row .score-stamp{grid-column:3;grid-row:1;justify-self:end}
+.score-stamp{width:60px;min-width:60px;font-size:17px}
+.grid,.shelf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.util-seal{width:32px;height:32px;font-size:16px}
+.sec-head .seal,.rail-head .seal{width:34px;height:34px}
+}
+@media(max-width:400px){.card .vpill{font-size:10px}}
 """
 
 # ---------------------------------------------------------------- URLs
@@ -3634,7 +3888,7 @@ if("IntersectionObserver" in window){
   rvs.forEach(function(el){io.observe(el)});
 }else{rvs.forEach(function(el){el.classList.add("in")})}
 setTimeout(function(){rvs.forEach(function(el){var r=el.getBoundingClientRect();if(r.top<window.innerHeight*1.3)el.classList.add("in")})},1500);
-document.querySelectorAll(".toc details").forEach(function(d){d.open=true});
+if(matchMedia("(min-width:1021px)").matches)document.querySelectorAll(".toc details").forEach(function(d){d.open=true});
 /* loop4: fit filtered grids so the last row is not stranded */
 function fitGrid(box,shown,total){
   if(!box||!shown)return;
@@ -3907,7 +4161,7 @@ if(form){
         '" alt="" loading="lazy" width="600" height="800"></a>':"")+
       '<div class="card-meta"><span class="lane-name">'+esc(a.lane)+
       '</span><time datetime="'+a.date+'">'+esc(a.dateLabel)+"</time>"+
-      (a.cadence!=="Daily"?'<span class="cadence">'+esc(a.cadence)+
+      (a.cadence!=="Daily"?'<span class="cadence">'+esc(a.cadence.split(" ")[0])+
         "</span>":"")+"</div>"+
       '<h3 class="sr-only"><a href="'+a.url+'">'+esc(a.title)+"</a></h3>"+
       '<p class="dek">'+esc(a.dek)+"</p>"+
@@ -4565,7 +4819,7 @@ def page(title, body, accent="#CE7A52", feed="rss.xml", canonical=None,
         foot_right = (f'Updated {_SITE_STATS["latest"]} · Dark by design')
         foot_stats = (
             f'<span><b>{_SITE_STATS["briefs"]}</b>Briefs</span>'
-            '<span><b>4</b>Lanes Daily</span>'
+            '<span><b>4</b>Lanes</span>'
             '<span><b>RSS</b>Full Text</span>')
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -4613,7 +4867,7 @@ def page(title, body, accent="#CE7A52", feed="rss.xml", canonical=None,
 <div class="overlay" data-search-overlay data-index="{_asset_root()}/search-index.json" role="dialog" aria-modal="true" aria-label="Search briefs" aria-hidden="true">
 <div class="sheet"><button type="button" class="sheet-close" data-search-close aria-label="Close search">&times;</button><label for="overlay-q">Search briefs</label>
 <input id="overlay-q" type="search" autocomplete="off" placeholder="Search titles, topics and picks">
-<p class="hint" data-overlay-hint>Type to search titles, topics and picks.</p>
+<p class="hint" data-overlay-hint>Esc to close.</p>
 <ul data-overlay-results></ul></div></div>
 {analytics_config()}
 {('<script src="' + app_js_href()[0] + '" defer></script>') if app_js else ''}
@@ -4636,9 +4890,10 @@ def _fmt_date(iso):
     return d.strftime("%a %-d %b %Y")
 
 
-_STAT_SHORT = {"with a trigger": "With Trigger",
-               "watches with a trigger": "With Trigger",
-               "sandbox-tested rows": "Sandbox Rows",
+_STAT_SHORT = {"with a trigger": "Triggered",
+               "watches with a trigger": "Triggered",
+               "sandbox-tested rows": "Sandbox",
+               "ranked briefs": "Ranked",
                "try appearances": "Appearances"}
 
 
@@ -5855,11 +6110,14 @@ def card(a, heading=3, lead=False):
     dek = _scalar(a.get("dek") or "")
     dek_html = f'<p class="dek">{html.escape(dek)}</p>' if dek else ""
     cad = cadence(a)
-    cad_note = (f'<p class="card-cad"><span class="cadence">{cad}</span>'
-                f'<time datetime="{a["date"]}">{_fmt_date(a["date"])}</time></p>'
+    _d = datetime.date.fromisoformat(str(a["date"]))
+    cad_note = (f'<p class="card-cad"><span class="cadence">'
+                f'{cad.split()[0]}</span>'
+                f'<time datetime="{a["date"]}">'
+                f'{_d.strftime("%a %-d %b")}</time></p>'
                 if cad != "Daily" else
                 f'<time class="sr-only" datetime="{a["date"]}">'
-                f'{_fmt_date(a["date"])}</time>')
+                f'{_d.strftime("%a %-d %b")}</time>')
     return f"""<article class="card rv lane-{a['lane']}" {_data_attrs(a)}>
 <div class="artbox">{cover_svg(a)}</div>
 <h{heading} class="sr-only"><a href="{article_url(a)}">{html.escape(str(a['title']))}</a></h{heading}>
@@ -5917,7 +6175,8 @@ def fbar(target, buttons, search=True, count_total=None,
                   f'data-fbar-unit="{count_unit}">'
                   f'{count_total} of {count_total} {count_unit}</span>'
                   if count_total is not None else "")
-    return (f'<div class="fbar glass" data-filterbar="{target}" '
+    return (f'<div class="fbar fbar-btns fbar-n{len(buttons)} glass" '
+            f'data-filterbar="{target}" '
             f'role="group" aria-label="Filter briefs">{btns}'
             f'{search_html}{count_html}</div>'
             '<p class="empty" data-fbar-empty hidden>'
@@ -6588,7 +6847,8 @@ def filter_bar(articles, lane=True, cadence_f=True, verdict=True,
             ("", "Any Verdict"), ("try", "Has a Try"),
             ("watch", "Watch-Only")]))
     n = total if total is not None else len(articles)
-    return ('<div class="fbar fbar-select glass">' + "".join(opts)
+    return (f'<div class="fbar fbar-select fbar-n{len(opts)} glass">'
+            + "".join(opts)
             + f'<span class="filter-count" data-filter-count '
               f'data-unit="{unit}">{n} of {n} {unit}</span></div>'
             '<p class="empty" data-filter-empty hidden>'
@@ -6990,6 +7250,9 @@ def build_into(out, articles, source_hashes=None):
     for a in articles:
         (out / "covers" / f"{a['slug']}.svg").write_text(
             cover_svg(a, standalone=True), encoding="utf-8")
+        (out / "covers" / f"{a['slug']}-art.svg").write_text(
+            cover_svg(a, art_only=True, standalone=True),
+            encoding="utf-8")
         (out / "og" / f"{a['slug']}.png").write_bytes(article_og_png(a))
 
     # ---- Article pages: 88svh poster hero + prose/picks sidebar ----
@@ -7071,7 +7334,7 @@ def build_into(out, articles, source_hashes=None):
         picks_html = ""
         if picks:
             rows = "".join(
-                f'<div class="pick-row"><span class="n">{i}</span>'
+                f'<div class="pick-row {kind}"><span class="n">{i}</span>'
                 f'<span><b>{html.escape(pname)}</b>'
                 f'<small>Effort: {html.escape(effort)} · '
                 f'Evidence: {html.escape(evidence)}</small></span>'
@@ -7250,7 +7513,7 @@ def build_into(out, articles, source_hashes=None):
 <div class="hero-copy"><p class="kick">Daily briefs — Agents · Extensions · Design · Workflow</p>
 <h1><span class="w-try">Try.</span> <span class="w-watch">Watch.</span><br><span class="w-skip">Skip.</span></h1></div>
 <div class="hero-side"><p class="sub">Four briefs a day on coding agents — tested in a sandbox, watched with a recheck date, or passed on in the open. Never on a README alone.</p>
-<div class="hero-stats"><span class="chip"><b>{len(articles)}</b> Briefs</span><span class="chip"><b>4</b> Lanes</span><span class="chip">Updated <b>{_fmt_date(latest).split(" ", 1)[1]}</b></span><span class="chip"><b>{tries_today}</b> {"Try" if tries_today == 1 else "Tries"} Today</span></div></div>
+<div class="hero-stats"><span class="chip"><b>{len(articles)}</b> Briefs</span><span class="chip"><b>4</b> Lanes</span><span class="chip">Updated <b>{_fmt_date(latest).rsplit(" ", 1)[0].split(" ", 1)[1]}</b></span><span class="chip"><b>{tries_today}</b> {"Try" if tries_today == 1 else "Tries"} Today</span></div></div>
 </div><span class="scroll-cue" aria-hidden="true">Scroll</span></div>"""
         d_latest = datetime.date.fromisoformat(latest)
         today_sec = (
@@ -7466,7 +7729,7 @@ def build_into(out, articles, source_hashes=None):
             f'data-search="{_e(search_text)}" '
             f'data-tq-key="{_e(_try_key(a, pk["name"]))}">'
             f'<td class="pick"><span class="db-thumb">'
-            f'<img src="{cover_url(a)}" alt="" loading="lazy" '
+            f'<img src="{cover_url(a, art=True)}" alt="" loading="lazy" '
             f'width="600" height="800"></span>'
             f'<a href="{article_url(a)}">{html.escape(pk["name"])}</a>'
             f'<small>{html.escape(pk["article_title"])}</small>'
@@ -7499,10 +7762,10 @@ def build_into(out, articles, source_hashes=None):
                            (pick_stats["watches"], "watches"),
                            (len(articles), "briefs")])
         + f'<div class="stat-row"><div><b>{today_tries}</b>'
-          f'<span>Tries, Latest Briefs</span></div>'
-          f'<div><b>{week_tries}</b><span>Tries, Last 7 Days</span>'
+          f'<span>Latest Tries</span></div>'
+          f'<div><b>{week_tries}</b><span>Last 7 Days</span>'
           f'</div><div><b>{pick_stats["sandbox_rows"]}</b>'
-          f'<span>Sandbox-Tested Rows</span></div></div>'
+          f'<span>Sandbox</span></div></div>'
         + '<details class="ledger-note"><summary><b>How to read this.</b></summary> Evidence '
           'is the raw string from the brief; the class under it is a '
           'documented mapping, never a score. A sandbox test bounds '
@@ -7545,9 +7808,9 @@ def build_into(out, articles, source_hashes=None):
           '<option value="date">Newest first</option>'
           '<option value="name">Name A–Z</option>'
           '<option value="effort">Effort, shortest first</option>'
-          '</select></label></form>'
+          '</select></label>'
         + f'<p class="db-count" data-db-count role="status">'
-          f'{len(ledger_rows)} picks on record.</p>'
+          f'{len(ledger_rows)} picks on record.</p></form>'
           '<table class="db-table tries-table"><caption>Try and watch picks, '
           'newest first</caption><thead><tr><th scope="col">Pick</th>'
           '<th scope="col">Verdict</th><th scope="col">Lane</th>'
@@ -7598,11 +7861,11 @@ def build_into(out, articles, source_hashes=None):
                     f'data-cadence="{cadence(a).split()[0].lower()}" '
                     f'data-verdict="watch" data-watch-row>'
                     f'<span class="artbox"><img class="cover-art" '
-                    f'src="{cover_url(a)}" alt="" loading="lazy" '
+                    f'src="{cover_url(a, art=True)}" alt="" loading="lazy" '
                     f'width="600" height="800"></span>'
                     f'<div><div class="meta">'
                     f'<span class="lane-name">{LANE_SHORT[lane]}</span>'
-                    + (f'<span class="cadence">{cadence(a)}</span>'
+                    + (f'<span class="cadence">{cadence(a).split()[0]}</span>'
                        if cadence(a) != "Daily" else "")
                     + f'</div><h3><a href="{article_url(a)}">'
                       f'{html.escape(str(w["name"]))}</a></h3>'
@@ -7612,7 +7875,7 @@ def build_into(out, articles, source_hashes=None):
                       f'<a href="{article_url(a)}">'
                       f'{html.escape(str(a["title"]))}</a></p>'
                     + trigger_html + '</div>'
-                    f'<span class="try-stamp">Watch</span></li>')
+                    f'<span class="stamp watch">Watch</span></li>')
             watch_sections.append(
                 f'<section class="day"><div class="day-head">'
                 f'<h2>{LANE_SHORT[lane]} · {_rel_date(date)}</h2>'
@@ -7665,11 +7928,11 @@ def build_into(out, articles, source_hashes=None):
         rank_rows.append(
             f'<li class="try-row lane-{a["lane"]}" data-rank-row>'
             f'<span class="artbox"><img class="cover-art" '
-            f'src="{cover_url(a)}" alt="" loading="lazy" '
+            f'src="{cover_url(a, art=True)}" alt="" loading="lazy" '
             f'width="600" height="800"></span>'
             f'<div><div class="meta">'
             f'<span class="lane-name">{LANE_SHORT[a["lane"]]}</span>'
-            + (f'<span class="cadence">{cadence(a)}</span>'
+            + (f'<span class="cadence">{cadence(a).split()[0]}</span>'
                if cadence(a) != "Daily" else "")
             + f'<span class="cid">{html.escape(a.get("canonical_id", ""))}</span></div>'
               f'<h3><span class="rank-no">№ {rank}</span>'
@@ -7690,11 +7953,11 @@ def build_into(out, articles, source_hashes=None):
         unscored_rows.append(
             f'<li class="try-row lane-{a["lane"]}" data-unscored-row>'
             f'<span class="artbox"><img class="cover-art" '
-            f'src="{cover_url(a)}" alt="" loading="lazy" '
+            f'src="{cover_url(a, art=True)}" alt="" loading="lazy" '
             f'width="600" height="800"></span>'
             f'<div><div class="meta">'
             f'<span class="lane-name">{LANE_SHORT[a["lane"]]}</span>'
-            + (f'<span class="cadence">{cadence(a)}</span>'
+            + (f'<span class="cadence">{cadence(a).split()[0]}</span>'
                if cadence(a) != "Daily" else "")
             + f'</div><h3><a href="{article_url(a)}">'
               f'{html.escape(str(a["title"]))}</a></h3>'
@@ -8692,11 +8955,12 @@ def verify(out, articles):
     # row compositions, so verify stays independent of motif state
     # and catches emission/tries drift either way (orphan or missing).
     want_covers = {f"{a['slug']}.svg" for a in articles}
-    tries_path = out / "tries.html"
-    if tries_path.exists():
-        want_covers |= set(re.findall(
-            r'src="[^"]*covers/([^"/]+\.svg)"',
-            tries_path.read_text(encoding="utf-8")))
+    for _page in ("tries.html", "watch.html", "best.html"):
+        _path = out / _page
+        if _path.exists():
+            want_covers |= set(re.findall(
+                r'src="[^"]*covers/([^"/]+\.svg)"',
+                _path.read_text(encoding="utf-8")))
     got_covers = ({f.name for f in (out / "covers").glob("*.svg")}
                   if (out / "covers").exists() else set())
     if got_covers != want_covers:
@@ -8734,6 +8998,7 @@ def verify(out, articles):
     # Evergreen ledger surfaces (item 8): tries database rows and
     # dataset downloads must carry exactly the ledger picks.
     _picks = ledger_picks(articles)
+    tries_path = out / "tries.html"
     if tries_path.exists():
         _rows = tries_path.read_text(encoding="utf-8").count("data-row")
         if _rows != len(_picks):
