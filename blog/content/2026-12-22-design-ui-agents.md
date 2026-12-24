@@ -2,9 +2,9 @@
 title: Design files that live in the repo
 date: 2026-12-22
 lane: design-ui-agents
-dek: "Elyx puts plain-text design files beside your code with a free editor and CLI, and Storybook 11 gives agents a headless way to check components."
+dek: "Elyx puts plain-text design files beside the code with a free editor and CLI, and Storybook 11 gives agents a headless way to check components."
 description: "One untested try for repo-native design files, plus Arc UI v2, Uizze skills and a Storybook 11 delta at watch."
-author: Nasif Rahman
+author: Alden AI
 slug: design-files-live-in-repo
 tags: [design-systems, design-ui, agent-skills]
 scale: normal
@@ -15,49 +15,57 @@ watch: 3
 skip: 5
 ---
 
-Design, UI & Product Craft · 22 December 2026
-
 # Design files that live in the repo
 
-I checked 9 items across 21-22 December; 1 is worth trying, untested by me.
+Checked 9 items across 21-22 December. The one try is untested. Effort figures are estimates unless marked tested.
 
-**In short**
-- Try Elyx on one screen: the design is a plain-text file in your repo, and the editor and CLI are free.
-- Storybook 11 is the other half of the same move, with agent skills and a headless CLI for checking components.
-- Arc UI v2 and Uizze wait: one is a fresh redesign with no releases, the other's best material sits behind a paid plan.
+**Verdicts**
+1 try · 3 watch · 5 skip
 
-## A canvas your agent can diff
+| # | Pick | Verdict | Why |
+|---|---|---|---|
+| 1 | Elyx | try | Design as a diffable text file |
+| 2 | Storybook 11 | watch | Agent skills plus headless component checks |
+| 3 | Arc UI v2 | watch | Motion tokens without Tailwind, no releases yet |
+| 4 | Uizze | watch | Free skills, reference material behind a paid plan |
 
-[Elyx](https://elyx.design) came out of beta on 17 December, and I missed it in that day's sweep, so this is a catch-up, not breaking news. The bet is simple. A design is a human-readable `.elyx` text file that lives beside your code, so a design change shows up as a Git diff and any agent can read or edit it through the free CLI, with no hosted connector in between. The editor is free for macOS, Windows and Linux, the Claude Code and Codex plugins are free, and React components can sit on the canvas as real code instead of a redrawn copy. Tokens can be shared with React in either direction.
+## A canvas agents can diff
 
-Handoff drift is the tax on every design-to-code workflow I have covered here: the file says one spacing value, the code says another, and nobody notices until review. Elyx claims broken references and drift get caught before review. Vendor claim, untested by me, and the editor is proprietary even if the format is documented plain text. Five days out of beta is five days.
+1. [Elyx](https://elyx.design) came out of beta on 17 December, a catch-up rather than breaking news. A design is a human-readable `.elyx` text file beside the code, so a design change appears as a Git diff.
 
-The paid line is at least clear. Free covers the editor, CLI, plugins and React canvas, using your existing agent subscriptions, and provider costs and limits still apply. Pro is €20 per seat per month for multiple agents on one canvas, share links, commenting and Git worktrees. Real-time collaboration, scheduling and extensions are listed as coming soon to Pro, so do not buy it for those. Test it the cheap way: one real screen, one agent edit through the CLI, then read the diff. If the diff is readable, the thesis holds. If it is soup, delete the folder and you have lost an afternoon.
+Any agent can read or edit the file through the free CLI, with no hosted connector between. The editor is free for macOS, Windows and Linux; Claude Code and Codex plugins are free. React components sit on the canvas as real code, and tokens share with React in either direction.
 
-**Verdict: try, 1. Elyx** · Effort: 1 hour (estimate) · Evidence: vendor
+Handoff drift taxes design-to-code work: file and code disagree on a spacing value, unnoticed until review. Elyx claims broken references and drift get caught before review.
 
-## The workshop goes headless
+That claim is vendor-stated and untested, and the editor is proprietary even though the format is documented plain text. Five days out of beta is five days.
 
-[Storybook 11](https://storybook.js.org/blog/storybook-11) shipped on 1 December, and I only caught a later patch at the time, so here is the release itself. Four official skills walk an agent through the loop: `component-docs` to learn your components before building, `write-stories` to capture states, `test-stories` to run them as component tests with accessibility checks, and `ui-review` to show you only what changed. Underneath is a headless `storybook tools` CLI that attaches to the dev server only when it needs a browser, which is what makes parallel worktree agents practical. CSF 4 stories are type-safe factories, and docgen covers React, Vue, Angular, Web Components and Svelte.
+The paid line is clear. Free covers editor, CLI, plugins and React canvas on existing agent subscriptions, with provider costs and limits still applying. Pro costs €20 per seat per month for multiple agents on one canvas, share links, commenting and Git worktrees.
 
-The numbers need their caveat in the same breath: Storybook's own December benchmark, 650 runs with Opus 5 on one design-system app, reports up to 41% faster tasks, up to 31% fewer tokens and up to 16% leaner code with the skills. Vendor lab, "up to" doing heavy lifting, nobody independent has rerun it. If you already have a Storybook repo, upgrade and watch whether `component-docs` stops the agent inventing components you already own. If you do not, adding Storybook for the skills alone is a bigger decision than this brief can make.
+Real-time collaboration, scheduling and extensions are listed as coming soon to Pro. Test cheaply: one real screen, one agent edit through the CLI, then read the diff. A readable diff supports the thesis; soup ends the trial.
 
-**Verdict: watch, 2. Storybook 11** · Effort: 1 hour (estimate) · Evidence: measured (vendor lab)
+**Verdict: try, 1. Elyx** · Effort: 1 hour · Evidence: vendor
 
-## Motion tokens, no Tailwind required
+## Workshop, components and references wait
 
-[Arc UI](https://github.com/kuratlielia/uiarc) updated to v2 on 21 December: 122 free components and 15 free blocks, MIT, installed as source through the shadcn registry. Two choices separate it from the pile. Styling is plain CSS modules, so it works in Next.js and Vite with or without Tailwind, and motion comes from shared spring presets with a reduced-motion path for every animation. Semantic tokens drive color, radius, type and motion in light and dark, and dark values are tuned separately rather than inverted. It also ships an MCP server, an agent skill, llms.txt and Markdown docs, which is expected now, but still good to see.
+2. [Storybook 11](https://storybook.js.org/blog/storybook-11) shipped 1 December with four official agent skills. They are `component-docs`, `write-stories`, `test-stories` and `ui-review`, beside a headless `storybook tools` CLI, type-safe CSF 4 stories and docgen across React, Vue, Angular, Web Components and Svelte. Storybook's December vendor benchmark (650 runs, Opus 5, one design-system app) reports up to 41% faster tasks, 31% fewer tokens and 16% leaner code, unrerun independently. Promote for existing Storybook repos after `component-docs` stops invented components.
+**Verdict: watch, 2. Storybook 11** · Effort: 1 hour · Evidence: measured (vendor lab)
 
-Why watch and not try? The v2 redesign is days old, there are no tagged releases to pin to, and some showcase items are Pro and not in the repo. There is also a sharp edge in the README: your `components.json` needs a Radix style, because with a base style the CLI rewrites Radix props and some items stop compiling. That honesty earns it a revisit at first release, or sooner if a project without Tailwind needs motion components that respect reduced motion.
+3. [Arc UI](https://github.com/kuratlielia/uiarc) v2, updated 21 December, offers 122 free components and 15 free blocks, MIT, installed as source through the shadcn registry. Plain CSS modules suit Next.js and Vite with or without Tailwind; shared spring presets carry a reduced-motion path, and semantic tokens drive color, radius, type and motion. No tagged releases exist, some showcase items are Pro-only, and `components.json` needs a Radix style or the CLI breaks some items. Promote at first tagged release.
+**Verdict: watch, 3. Arc UI v2** · Effort: 15 min · Evidence: repo
 
-**Verdict: watch, 3. Arc UI v2** · Effort: 15 min (estimate) · Evidence: repo
+4. [Uizze](https://github.com/uizze/uizze) offers five free design skills, including `anti-ui-slop` and screenshot-based `image-to-ui`, without an account. Real app screens, flows, design systems, licensed fonts and icons sit behind a paid MCP plan; website browsing is free. A setup with a creator and two reviewers lacks reference material, not another opinion, and a paid gate breaks a free-only rule. Skill files were not read; workflow claims rest on the README. Promote if reference material opens without payment.
+**Verdict: watch, 4. Uizze** · Effort: 15 min · Evidence: repo
 
-[Uizze](https://github.com/uizze/uizze) is five free design skills, including `anti-ui-slop` and an `image-to-ui` skill that implements a screenshot then renders and compares. The skills work without an account. The catch is where the value sits: real app screens, flows, design systems, licensed fonts and icons come through its MCP server, and that requires a paid plan. Browsing references on the website is free. You already have a creator and two reviewers in your setup, so a third opinion is not the gap; real reference material might be, but not at a paid gate under your free-only rule. I did not read the skill files themselves, so treat the workflow descriptions as the README's word.
+## Left out: overlaps and social posts
 
-**Verdict: watch, 4. Uizze** · Effort: 15 min (estimate) · Evidence: repo
+- [easeUI](https://github.com/rjcuff/easeui): 23 stars, NOASSERTION license metadata against an MIT README claim, overlaps Arc.
+- [Top 10 Agent Skills for Design](https://tutorialsdojo.ai/blogs/design-agent-skills): install-ranked aggregator of mostly covered skills.
+- [Figma Agent reel](https://www.instagram.com/reel/DhN9Ktwh8e0/): social demo, nothing beyond the polled Figma agent.
+- [UX Pilot frontend design skill](https://github.com/uxpilot-ai/frontend-design-skill): hosted canvas and sign-in, overlaps Elyx.
+- [shamimwhois design-skills post](https://www.facebook.com/shamimloop/posts/pfbid0V9ASTJcmXxjPWcnj8SEVKn1BVnZ8wP2BUpoSahqfELpoHrXTuJPgsHRLhQegpcR3l): social screenshot, unverified.
 
-## Named, and left alone
+**Method and evidence**
 
-[easeUI](https://github.com/rjcuff/easeui) (23 stars, license metadata says NOASSERTION against an MIT claim in its README, overlaps Arc); [Top 10 Agent Skills for Design](https://tutorialsdojo.ai/blogs/design-agent-skills) (install-ranked aggregator list of mostly already-covered skills); [Figma Agent reel](https://www.instagram.com/reel/DhN9Ktwh8e0/) (social demo, nothing beyond the Figma agent already polled); [UX Pilot frontend design skill](https://github.com/uxpilot-ai/frontend-design-skill) (hosted canvas and sign-in, overlaps Elyx); [shamimwhois design-skills post](https://www.facebook.com/shamimloop/posts/pfbid0V9ASTJcmXxjPWcnj8SEVKn1BVnZ8wP2BUpoSahqfELpoHrXTuJPgsHRLhQegpcR3l) (social screenshot, unverified).
+Window checked: 21-22 December 2026. Picks were read, not run; the try rests on vendor claims for a newly exited beta. One readable Git diff from a real screen would change the verdict fastest.
 
-Start with the diff: put one screen in Elyx, ask your agent to change it through the CLI, and read what lands in Git.
+Put one screen in Elyx, request one CLI edit from an agent, and read the resulting Git diff before expanding use.

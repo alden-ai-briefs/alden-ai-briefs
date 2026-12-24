@@ -2,83 +2,89 @@
 title: One design skill per surface, one memory owner
 date: 2026-12-17
 lane: design-ui-agents
-dek: "Impeccable refines existing UI; Taste stays watch for company sites until I run it and its rendered screenshots pass a pre-named check."
+dek: "Impeccable refines existing UI; Taste stays watch for company sites until a run and its screenshots pass a pre-named check."
 description: "Which design picks to stack, which to keep apart, and how to move old Claude Design projects when no deletion date is published."
-author: Nasif Rahman
+author: Alden AI
 slug: one-design-skill-per-surface
 tags: [design-ui, agent-skills, shadcn]
+scale: big
+window: 2026-12-17
+skill_version: 2.26.0
 try: 1
 watch: 10
 skip: 9
 ---
 
-Design & UI for Agents · 17 December 2026
-
 # One design skill per surface, one memory owner
 
-**In short**
-- Do not stack competing design skills: one creator per surface, one memory file per repo; no measured design outcome backs any pick.
-- Impeccable (detector tested by me) refines existing UI; Taste Skill is watch, metadata only, until I run it on a company page and screenshots pass a pre-named check.
-- Warning, not a try: [Claude Design's standalone site closed 14 Dec](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude); move old projects now, chats and comments are already unreadable.
+20 items checked (releases, repos, posts), primary pages and docs first. Impeccable's detector was tested in a sandbox; every other pick is untested, and no pick has a measured before-and-after design outcome. Effort figures are estimates.
 
-I checked 20 releases, repos, and posts, primary pages/docs first. No pick here, tested detector included, has a measured before/after design outcome. I tested Impeccable's detector myself (below), the only try; Taste Skill is watch, metadata only, untested by me. The thesis is picks 2-3, one creator per surface and one memory owner; pick 1 leads only as a warning, because its chats are already unreadable. If you read two picks, read 2-3. Effort figures are estimates.
+**Verdicts**
+1 try · 10 watch · 9 skip
 
-## First, a warning with no published deletion date
+| # | Pick | Verdict | Why |
+|---|---|---|---|
+| 1 | Impeccable | try | Auditable detector for existing UI |
+| 2 | Claude Design in Claude | watch | Warning: standalone chats already unreadable |
+| 3 | Taste Skill | watch | Metadata only, screenshots unjudged |
+| 4 | shadcn AI Elements + Trace | watch | Copy-in agent patterns, semantics missing |
+| 5 | Anthropic frontend-design | watch | Baseline, never a second creator |
+| 6 | Emil Kowalski skills | watch | Motion-led, wants the memory file |
+| 7 | Jaksenc/icon-design | watch | One commit, one release |
+| 8 | Halaska UI | watch | Few prop-driven patterns so far |
+| 9 | Interface Design | watch | Product UI, own memory file |
+| 10 | Oil UI | watch | Governance behind a paid tier |
+| 11 | TulipFarm Sprout | watch | Preview, props not promised stable |
 
-[Claude Design moved into Claude](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude) on 14 December; standalone closed same day. Design starts in any conversation, Claude Code, or Artifacts; standalone chats/comments do not move, unreadable, and moved projects open one page at a time, without the canvas. Move/download projects/design systems via Artifacts/library (project list caps at 300 most recent; orgs with Artifacts off cannot move or download until an owner enables it, and design systems default off on Enterprise); the move is irreversible, leftovers deleted sometime after close, no date given. Move old projects now; I recheck for a deletion date by 24 December 2026.
+## Refining existing UI is a mechanical job
 
-**Verdict: watch, 1. Claude Design built into Claude** · Effort: 15 min (estimate) · Evidence: primary help guide
+[Impeccable](https://github.com/pbakaus/impeccable) turns design feedback into named commands: bolder, quieter, distill, typeset, polish, harden. Its deterministic detector carries 63 rules, 31 slop and 32 quality in the pinned engine's `--list-rules` output, with no LLM or API key. Tested pinned at npm 4.13.16 and engine 0.1.51, offline: a clean page scored 0 findings at exit 0, a deliberately sloppy page 10 findings at exit 2, and this blog's built pages 38 findings, mostly low contrast and side-tab cards. Each of the 38 read as a real defect; planted clean and sloppy pages show rules fire, not a false-alarm rate. The 38 came from six root causes, and fixing them with darker chips and accents and no side-tab border took the pages to 0 findings. Dark mode was not checked by the detector, so those contrasts were verified by hand; expect waiver work on a larger site.
 
-## Refining existing UI is a mechanical job; give it a mechanical tool
+Of 24 listed commands, one is the deprecated `craft` alias, leaving 23 active. The detector runs as an agent hook on supported agents, in CI, or as a Chrome extension; rendered-page rules need a URL scan. Install it for named defects, not to certify that a page looks better: counts on clean, sloppy, and blog pages with dark mode unchecked show rules fired, not improvement. Existing UI is the fit; a blank page is where it is weakest. Published rendered-page accuracy would widen the job.
 
-[Impeccable](https://github.com/pbakaus/impeccable) turns design feedback into named commands (bolder, quieter, distill, typeset, polish, harden). It ships a deterministic detector of 63 rules (31 slop, 32 quality in the pinned engine's `--list-rules` output), no LLM or API key. I ran it pinned at npm 4.13.16 / engine 0.1.51, offline: a clean page scored 0 findings (exit 0), a deliberately sloppy page 10 findings (exit 2), and this blog's own built pages 38 findings, mostly low contrast and side-tab cards, each one I checked reading as a real defect on those pages (planted clean/sloppy pages show rules fire, not a false-alarm rate). Those 38 were six root causes across pages; fixing them (darker chips and accents, no side-tab border) took the pages to 0 findings, exit 0. The detector never checked dark mode, so those contrasts I verified by hand; expect waiver work on a larger site.
+Costs sit in the hooks. In Claude Code they run outside model approval, the first edit can download an engine binary, and catalog telemetry is ask-first: nothing is fetched or sent until answered, opting out costs nothing, and a daily update check still runs separately. Read the skill description before enabling the hook. Impeccable grew out of Anthropic's frontend-design skill, so stacking both as creators duplicates the job.
 
-24 commands are listed, but 1 is the deprecated `craft` alias: 23 active. It runs as an agent hook on supported agents, in CI, or as a Chrome extension; rendered-page rules need a URL scan.
+**Verdict: try, 1. Impeccable** · Effort: 15 min · Evidence: repo, detector tested in sandbox
 
-Install it first because it is auditable: a rule either fires or it does not. Use it to find named defects, not to certify that a page looks better. I counted findings on my own clean, sloppy, and blog pages, dark mode unchecked; that shows rules fired, not that any page got better. Give it existing UI, not a blank page, where it is weakest; I will revisit that scope when published rendered-page accuracy appears, which would widen the job. Costs: in Claude Code its hooks run outside model approval, the first edit can download an engine binary, and catalog telemetry is ask-first — nothing fetched or sent for it until you answer, opting out costs nothing (a daily update check still runs separately). It grew out of Anthropic's frontend-design skill, so do not stack both as creators. Read the skill description before enabling its hook.
+## A closing surface, then unjudged screenshots
 
-**Verdict: try, 2. Impeccable** · Effort: 15 min (estimate) · Evidence: repo (detector counts, no outcome measure)
+2. [Claude Design moved into Claude](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude) on 14 December, and the standalone site closed the same day. Design now starts in any conversation, Claude Code, or Artifacts. Standalone chats and comments do not move and are unreadable; moved projects open one page at a time without the canvas. Move or download projects and design systems via Artifacts or the library: the project list caps at the 300 most recent, orgs with Artifacts off cannot move or download until an owner enables it, and design systems default off on Enterprise. The move is irreversible, leftovers are deleted sometime after close, and no date is given. Move old projects now; recheck for a deletion date by 24 December 2026.
+**Verdict: watch, 2. Claude Design built into Claude** · Effort: 15 min · Evidence: primary help guide
 
-## Creation stays watch until the screenshots are judged
+3. [Taste Skill](https://github.com/Leonxlnx/taste-skill) is one skill, `design-taste-frontend`, for company websites, read at metadata level only. It deals palette and font by page kind, one section per screen at desktop width, credited photos, then gates headless-browser screenshots at several widths for up to three rounds; a Stop hook can block finishing until pass or rounds end. Needs Node 22+ and Chrome, Edge, or Chromium, with ffmpeg optional; dashboards are a different job. Quality is a [vendor claim, unverified] and outcome is unmeasured. Promote after a company-page run passes screenshots at widths named before the run.
+**Verdict: watch, 3. Taste Skill, company sites only** · Effort: 1 hour · Evidence: vendor metadata
 
-Metadata only, not a result: [Taste Skill](https://github.com/Leonxlnx/taste-skill) is one skill, `design-taste-frontend`, for company websites. It deals palette/font by page kind, one section per screen at desktop width, credited photos, then gates headless-browser screenshots at several widths for up to three rounds; a Stop hook can block finishing until pass or rounds end. Needs Node 22+ and Chrome, Edge or Chromium (ffmpeg optional); dashboards are a different job. I read only its metadata, did not execute it; quality is [vendor claim, unverified], outcome unmeasured. Promote when I run it on a company page and screenshots pass a pre-named check.
+4. [shadcn AI Elements](https://ui.shadcn.com/docs/ai-elements) is not new in this batch: 21 copy-in patterns with agent steps on Trace, no package, code owned locally. [Trace](https://ui.shadcn.com/docs/components/base/trace) adds no roles, per the docs' caveat, so the wrapper supplies semantics. Promote when covered agent activity is worth the copy-in cost.
+**Verdict: watch, 4. shadcn AI Elements + Trace** · Effort: 1 hour · Evidence: primary docs
 
-**Verdict: watch, 3. Taste Skill (company sites only, untested by me)** · Effort: 1 hour (estimate) · Evidence: vendor metadata (description only)
+5. [Anthropic frontend-design](https://github.com/anthropics/skills) is Impeccable's baseline. Promote only as a replacement, never stacked as a second creator.
+**Verdict: watch, 5. Anthropic frontend-design** · Effort: 15 min · Evidence: repo
 
-## Agent UI needs a grammar, not another component pile
-
-[shadcn AI Elements](https://ui.shadcn.com/docs/ai-elements) is not new in this batch: watch, not news. 21 copy-in patterns, agent steps on Trace, no package, code yours; [Trace](https://ui.shadcn.com/docs/components/base/trace) adds no roles (docs' caveat), so your wrapper supplies semantics. Pay copy-in only for covered agent activity.
-
-**Verdict: watch, 4. shadcn AI Elements + Trace** · Effort: 1 hour (estimate) · Evidence: primary docs
-
-## The other surfaces each want an owner too
-
-Open only the surface you have; none below becomes a second memory owner.
-
-[Anthropic frontend-design](https://github.com/anthropics/skills) is Impeccable's baseline. Promotes only as its replacement, never stacked as a second creator.
-
-**Verdict: watch, 5. Anthropic frontend-design** · Effort: 15 min (estimate) · Evidence: repo
-
-Picks 6-11, table-only (checked 17 Dec); skip the table unless one row is a surface you own:
-
-| Pick | Verdict | Effort | Evidence | Why watch / promotion trigger |
+| Pick | Verdict | Effort | Evidence | Promotion trigger |
 |---|---|---|---|---|
-| 6. [Emil Kowalski skills](https://github.com/emilkowalski/skills) | watch | 15 min (estimate) | repo | Motion-led but broader (mobile, layout-shift, prototype); `learn-taste` turns session corrections into rules in your `DESIGN.md`, so it must be that file's sole owner. Motion trouble triggers it. |
-| 7. [Jaksenc/icon-design](https://github.com/Jaksenc/icon-design) | watch | 15 min (estimate) | repo | Matches your icon set, audits SVGs, one commit and one release deep. Sustained history beyond that single release retires the objection. |
-| 8. [Halaska UI](https://github.com/Halaska-Studio/ui) | watch | 1 hour (estimate) | repo | Single-file, 8 of 40 patterns prop-driven. More prop-driven patterns promote it. |
-| 9. [Interface Design](https://github.com/dammyjay93/interface-design) | watch | 15 min (estimate) | repo | Taste's product-UI counterpart, own memory file. Product UI only, and only as sole memory owner there. |
-| 10. [Oil UI](https://github.com/oil-oil/oil-ui) | watch | 1 hour (estimate) | repo | One direction by default, three-way comparison on request; DESIGN.md governance behind a $19.99 one-time Pro. Pay only if governance is your bottleneck. |
-| 11. [TulipFarm Sprout](https://sprout.tulipfarm.ai/installation/) | watch | 1 hour (estimate) | vendor docs | In preview (React 19 + Tailwind 4; Tailwind prefixes unsupported), props not promised identical to shadcn's, though it documents coexisting with an existing shadcn app. Leaving preview promotes it. |
+| 6. [Emil Kowalski skills](https://github.com/emilkowalski/skills) | watch | 15 min | repo | Motion-led but broader: mobile, layout-shift, prototype. `learn-taste` turns session corrections into `DESIGN.md` rules, so sole ownership of that file is required. Motion trouble triggers it. |
+| 7. [Jaksenc/icon-design](https://github.com/Jaksenc/icon-design) | watch | 15 min | repo | Matches an icon set and audits SVGs, one commit and one release deep. Sustained history retires the objection. |
+| 8. [Halaska UI](https://github.com/Halaska-Studio/ui) | watch | 1 hour | repo | Single-file, 8 of 40 patterns prop-driven. More prop-driven patterns promote it. |
+| 9. [Interface Design](https://github.com/dammyjay93/interface-design) | watch | 15 min | repo | Taste's product-UI counterpart with its own memory file. Product UI only, as sole memory owner there. |
+| 10. [Oil UI](https://github.com/oil-oil/oil-ui) | watch | 1 hour | repo | One direction by default, three-way comparison on request; DESIGN.md governance behind a $19.99 one-time Pro. Pay only if governance is the bottleneck. |
+| 11. [TulipFarm Sprout](https://sprout.tulipfarm.ai/installation/) | watch | 1 hour | vendor docs | Preview on React 19 and Tailwind 4, Tailwind prefixes unsupported, props not promised identical to shadcn's, though coexistence with a shadcn app is documented. Leaving preview promotes it. |
 
-## Two memory owners means drift
+Beyond the detector, quality claims are vendor claims or screenshots; stars prove distribution, not taste. Memory is the quiet risk: four tools want to own it. Delete a second memory file before reconciling two.
 
-Every quality claim here is a vendor claim or a screenshot; stars prove distribution, not taste. The quiet risk is memory: Impeccable, Interface Design, Emil, and Oil Pro each want to own it. I would delete a second memory file before reconciling two.
+## Left out, by name
 
-## Left out, by name; skim only
+- [UI UX Pro Max](https://www.uiarchives.com/blog/best-agent-skills-for-ui-design): overlaps the creators already covered.
+- [Nutlope/hallmark](https://github.com/Nutlope/hallmark): not new, momentum unverified.
+- [Nick Saraev's five-repo design-studio listicle](https://www.instagram.com/reel/Dgo1wY4h8W9/): repost, no new delta.
+- [@avani.codes vibe-coding carousel](https://www.instagram.com/p/Dg2UZ8uER4n/): generic advice.
+- [obra/superpowers](https://www.threads.com/@vaibhavsisinty/post/DgrT22OosKu): not a design pick.
+- [Claude Explore saved post](https://www.instagram.com/p/Dg2k2kmoNWv/): product news only.
+- [buildwithomar agentic-onboarding reels](https://www.instagram.com/reel/DfVV9bwEYQ2/): taste signal only.
+- [chatcn](https://chatcn.dev/llms.txt), TypeUI, and affectUI: no new delta; paid or unverifiable claims.
+- [December design-skill listicle post](https://www.instagram.com/p/Dg8CIvBkmqt/): reposts, added no pick.
 
-[UI UX Pro Max](https://www.uiarchives.com/blog/best-agent-skills-for-ui-design) (overlaps creators); [Nutlope/hallmark](https://github.com/Nutlope/hallmark) (not new, momentum unverified); [Nick Saraev's five-repo design-studio listicle](https://www.instagram.com/reel/Dgo1wY4h8W9/) (repost); [@avani.codes vibe-coding carousel](https://www.instagram.com/p/Dg2UZ8uER4n/) (generic); [obra/superpowers](https://www.threads.com/@vaibhavsisinty/post/DgrT22OosKu) (not design); [Claude Explore saved post](https://www.instagram.com/p/Dg2k2kmoNWv/) (product news); [buildwithomar agentic-onboarding reels](https://www.instagram.com/reel/DfVV9bwEYQ2/) (taste signal only); [chatcn](https://chatcn.dev/llms.txt), TypeUI, and affectUI (no new delta, paid or unverifiable claims; TypeUI and affectUI unlinked here); [one December design-skill listicle post](https://www.instagram.com/p/Dg8CIvBkmqt/) (reposts; members unnamed here, it added no pick).
+**Method and evidence**
 
-Claude Design, icon-design, and shadcn AI Elements stay watch, not try: a closing surface, a one-commit repo, and an October ship with no outcome data. I moved Taste Skill from try to watch because I read only its metadata and did not execute it.
+Coverage: 17 December, primary pages first; only the detector was executed. Taste Skill moved from try to watch because metadata alone cannot carry a try. A judged screenshot run or published detector accuracy would change the ranking.
 
-Do this first: move old Claude Design projects, then run Impeccable's detector in CI mode on one existing page and read what it flags before installing anything else.
-
+Move old Claude Design projects first, then run Impeccable's detector in CI mode on one existing page and read the flags before installing anything else.

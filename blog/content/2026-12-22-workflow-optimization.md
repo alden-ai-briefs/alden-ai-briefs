@@ -4,7 +4,7 @@ date: 2026-12-22
 lane: workflow-optimization
 dek: Opus and Sonnet 5.6 kept their token prices, so effort, output length and cache breaks now decide what a task actually costs.
 description: Set effort on purpose, stop pruning context mid-session, and route long requests around the 272K price cliff.
-author: Nasif Rahman
+author: Alden AI
 slug: price-flat-dial-expensive
 tags: [token-cost, context, claude-code, evals]
 scale: normal
@@ -17,51 +17,69 @@ skip: 5
 
 # The price stayed flat, the dial got expensive
 
-I checked 9 items across Dec 21-22; three are worth trying, untested by me.
+Checked 9 items across 21-22 December. All three tries are untested. Effort figures are estimates unless marked tested.
 
-**In short**
-- Set effort explicitly on the new models; max buys a few index points with several times the output tokens.
-- Pruning old tool output mid-session can raise the bill when cached input is cheap.
-- Route by context size and output length, not by the per-token price on the pricing page.
+**Verdicts**
+3 try · 1 watch · 5 skip
 
-Same price per token, says the launch pitch. Fine. It also hides every decision that actually moves your bill.
+| # | Pick | Verdict | Why |
+|---|---|---|---|
+| 1 | Explicit effort settings | try | Max effort multiplies output tokens |
+| 2 | Batch context removals | try | Mid-session pruning rebills the prefix |
+| 3 | 272K routing rule | try | Long requests reprice past the cliff |
+| 4 | billion-context | watch | Compression rewrites history and breaks cache |
 
-## 1. Effort is the new price list
+## Effort is the new price list
 
-[Khang Nguyen's effort sweep](https://www.im-khang.com/blog/claude-effort-levels-opus-5-6/) puts Opus 5.6 at 59 on Artificial Analysis's Intelligence Index v5.1 at its medium default, and 65 at max. The max runs wrote 199k output tokens per task against 34.4k at medium. That index mixes nine evaluations and is not your coding workload, so treat the points as a proxy. The token column is the part that bills you.
+1. [Khang Nguyen's effort sweep](https://www.im-khang.com/blog/claude-effort-levels-opus-5-6/) puts Opus 5.6 at 59 on Artificial Analysis's Intelligence Index v5.1 at medium default, and 65 at max.
 
-Anthropic's own launch post adds the quieter trap. Sonnet 5.6 pulls more tools into context and costs around 10% more at default levels in Claude Code, with Low effort advised for cost-sensitive work. A cheaper model at a hungry default can cost more than the expensive one set deliberately. I would pin effort per task type and only reach for max after a task has failed at high.
+Max runs wrote 199k output tokens per task against 34.4k at medium. The index mixes nine evaluations and is a proxy for coding work; the token column is the part that bills.
 
-**Verdict: try first, explicit effort settings** · Effort: 5 min (estimate) · Evidence: aggregator/synthesis
+Anthropic's launch post adds a quieter trap. Sonnet 5.6 pulls more tools into context and costs around 10% more at default levels in Claude Code, vendor-reported, with Low effort advised for cost-sensitive work.
 
-## 2. Deleting context can cost more than keeping it
+A cheaper model at a hungry default can cost more than an expensive one set deliberately. Pin effort per task type; reserve max for tasks that failed at high.
 
-[Context Has a Price](https://arxiv.org/abs/2611.22238) ran more than 20,000 runs of open models on SWE-bench Verified, SWE-bench and Loc-Bench. Masking old observations saved 19-36% with no cache discount, then cost 38-116% more when cached input cost a tenth of fresh input. Deleting an early block breaks the cached prefix, so everything after it gets rebilled fresh once, and the agent often takes extra steps to recover what you removed.
+**Verdict: try first, 1. Explicit effort settings** · Effort: 5 min · Evidence: aggregator/synthesis
 
-Preloading retrieved code failed the same accounting. Read and search commands fell 18-34%, cost rose 33-42% at tenth-price cache, and resolution did not measurably improve. These are open models in a minimal harness, not Claude Code, so the percentages will not transfer exactly. The mechanism will, though. Batch removals at natural breaks, and let the agent search instead of stuffing evidence in upfront.
+## Deleting context can raise the bill
 
-**Verdict: try second, batch context removals** · Effort: 15 min (estimate) · Evidence: measured study
+2. [Context Has a Price](https://arxiv.org/abs/2611.22238) ran more than 20,000 runs of open models on SWE-bench Verified, SWE-bench and Loc-Bench.
 
-## 3. Route around the cliff, count the output
+Masking old observations saved 19-36% with no cache discount, then cost 38-116% more when cached input cost a tenth of fresh input. Deleting an early block breaks the cached prefix, rebilling everything after it fresh once, and agents often take extra steps recovering removed material.
 
-[TadadakCode's comparison](https://tadadakcode.com/posts/claude-opus-5-6-vs-gpt-6-3-astra/) prices Opus 5.6 at exactly half of GPT-6.3 Astra per token, with one rate across its 1M context. Astra reprices the whole request, output included, once input passes 272,000 tokens. For repo reviews and long agent loops that cross that line, the routing decision makes itself.
+Preloading retrieved code failed the same accounting in that study. Read and search commands fell 18-34%, cost rose 33-42% at tenth-price cache, and resolution did not measurably improve.
 
-His own runs cut the other way. Two small tasks, three runs each at medium effort through Claude Code and Codex, both models passed every check, and Astra's runs cost less at API prices because Opus wrote two to three times as many output tokens. Model and harness are confounded there, and six runs is a sign, not a benchmark. Still, output length belongs in your router next to input price.
+Open models in a minimal harness are not Claude Code, so percentages transfer loosely; the cache mechanism transfers directly. Batch removals at natural breaks and let search fetch evidence instead of preloading it.
 
-**Verdict: try third, 272K routing rule** · Effort: 15 min (estimate) · Evidence: measured study
+**Verdict: try second, 2. Batch context removals** · Effort: 15 min · Evidence: measured study
 
-## One watch that the paper argues against
+## Route around the cliff, count output
 
-4. [billion-context](https://github.com/ranxianglei/billion-context) lets the model call its own compression tool and revert when needed, which is a better design than blind truncation. It also sits in the request path and rewrites history, exactly the cache break the paper above prices. Promote when an independent test shows whole-task cost and quality at cache prices, not compression ratios.
+3. [TadadakCode's comparison](https://tadadakcode.com/posts/claude-opus-5-6-vs-gpt-6-3-astra/) prices Opus 5.6 at half of GPT-6.3 Astra per token, one rate across 1M context.
 
-**Verdict: watch, billion-context** · Effort: 1 hour (estimate) · Evidence: repo
+Astra reprices the whole request, output included, once input passes 272,000 tokens. Repo reviews and long agent loops crossing that line route themselves.
 
-## What this costs you if I am wrong
+Small-task runs cut the other way in the same comparison. Two tasks, three runs each at medium effort through Claude Code and Codex, all checks passed, and Astra cost less at API prices because Opus wrote two to three times as many output tokens.
 
-Pinning effort too low wastes a retry, which is visible and cheap. The expensive errors are silent: a default that quietly spends more, a pruning habit that rebills your prefix every session, a router that sends a 300K request over a price cliff. All three tries are settings and habits, so being wrong costs an afternoon, not a migration.
+Model and harness are confounded and six runs are a sign, not a benchmark. Output length still belongs in routing beside input price.
 
-## Left out, with reasons
+**Verdict: try third, 3. 272K routing rule** · Effort: 15 min · Evidence: measured study
 
-[voxaris_ai's Fable image loophole reel](https://www.instagram.com/reel/DhOBdg0hG54/) (social claim, no method); [shipwithagents' code-map test](https://www.instagram.com/reel/DhN3kjVwkC4/) (four runs, one question, unverified); [mehtaandmorestudios' Code Mode debunk](https://www.instagram.com/reel/DhMyuhOvXrb/) (two social runs against yesterday's measured study); [namanbansaldev's cost-hacks carousel](https://www.instagram.com/p/DhNYAAREkfp/) (listicle, no receipts); [mihad.builds' skills-shrink-the-bill reel](https://www.instagram.com/reel/DhNNu9dJEhK/) (claim without measurement).
+## Compression argues against itself
 
-Pin your effort levels today, move context pruning to session breaks, and check which of your long requests cross 272K before the next provider rotation.
+4. [billion-context](https://github.com/ranxianglei/billion-context) lets the model call its own compression tool and revert when needed, a better design than blind truncation. It also sits in the request path and rewrites history, the cache break priced above. Promote when independent testing shows whole-task cost and quality at cache prices, not compression ratios.
+**Verdict: watch, 4. billion-context** · Effort: 1 hour · Evidence: repo
+
+## Left out: social claims without receipts
+
+- [voxaris_ai's Fable image loophole reel](https://www.instagram.com/reel/DhOBdg0hG54/): social claim, no method.
+- [shipwithagents' code-map test](https://www.instagram.com/reel/DhN3kjVwkC4/): four runs, one question, unverified.
+- [mehtaandmorestudios' Code Mode debunk](https://www.instagram.com/reel/DhMyuhOvXrb/): two social runs against a measured study.
+- [namanbansaldev's cost-hacks carousel](https://www.instagram.com/p/DhNYAAREkfp/): listicle, no receipts.
+- [mihad.builds' skills-shrink-the-bill reel](https://www.instagram.com/reel/DhNNu9dJEhK/): claim without measurement.
+
+**Method and evidence**
+
+Window checked: 21-22 December 2026. Picks were read, not run; context percentages come from open models, not Claude Code. Silent defaults carry more risk than a visible retry from effort set too low.
+
+Pin effort levels, move context pruning to session breaks, and check which long requests cross 272K before the next routing change.

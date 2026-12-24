@@ -1,7 +1,7 @@
 # The Agent Brief — static blog + RSS
 
-Blog-level home for Nasif's four AI-coding brief lanes. Prepared for GitHub repo `alden-ai-briefs/alden-ai-briefs` +
-Cloudflare Pages deploy (Nasif chose both, 2026-12-17); not yet pushed.
+Blog-level home for four AI-coding brief lanes. GitHub repo `alden-ai-briefs/alden-ai-briefs` +
+Cloudflare Pages deploy, live at alden-ai-briefs.pages.dev.
 
 ## Layout
 - `drafts/*.md` — staging. Articles are written here first and moved to
@@ -125,7 +125,7 @@ synthesis and ledger (`seen.md`) + `memory.md` updates:
    `rss.xml` / per-lane feed include it, then the short chat note.
 7. Empty/baseline or zero try/watch = no draft, no article, one short chat
    line. Never pad a quiet day/week/month into an article.
-8. Commits/pushes only once hosting is connected and Nasif approves;
+8. Commits/pushes via the card-free gh publish route (tools/publish_gh.sh);
    local build only until then.
 
 ## Build lock / stagger (shared `dist/`)
@@ -178,3 +178,37 @@ external CSS cached immutable via `_headers`, speculation-rules prerender
 for article links, view transitions, zero webfonts/external requests.
 Detector: Impeccable pinned offline = 0 findings; check-ui rendered
 412/1024/1440 light+dark = 0 failures.
+
+## Information architecture (2026-12-24 second pass)
+Primary nav: Latest, Tries, Topics, Digests, Archive, Search, RSS.
+Lane strip below the masthead carries the four lanes. Tries is
+verdict-first and item-level (parsed from verdict lines, verify-checked
+against frontmatter try totals), grouped by date, filterable by lane and
+cadence. Topics index + per-tag pages; Digests separates weekly/monthly
+from dailies; Archive filters by lane/cadence/verdict; Search runs on a
+pre-generated search-index.json (titles, deks, tags, headings, pick
+names). Filters/search are progressive enhancement via one hashed JS
+asset; every page works without JavaScript. Cards carry lane, cadence,
+tags and verdict counts. No personal name or byline anywhere on the
+site; neutral voice in site chrome.
+
+## Art direction (2026-12-24 second pass)
+
+Murim/manhwa-inspired, original CSS/SVG only — no copyrighted artwork,
+no fake calligraphy. References: Absolute Regression (near-black,
+ice-blue aura, ink splatter, distressed display type) and The Regressed
+Mercenary's Machinations (black/white/antique-gold, clock motifs,
+metallic title), plus the reader-app layout in reference screenshots
+(blurred atmospheric backdrop, cover panel + title/meta, one accent,
+chapter-list rows, rounded outline buttons).
+
+Translation: dark mode is near-black ink with a blurred ice/gold/cinnabar
+wash behind the hero; light mode is rice paper with fibre texture.
+Cinnabar seal-stamp "A" is the logo (masthead + favicon, brush underline).
+Serif display type, brush-stroke dividers, per-lane accents
+(violet/teal/cinnabar/amber), cover-like lane panels, chapter-row rhythm
+on Tries. Every article gets a deterministic SVG cover generated at build
+time (slug-seeded ink wash, lane accent, title, seal) at
+`/covers/<slug>.svg` (~1.5 KB, lazy-loaded, cached a day); og:image stays
+the PNG because SVG og support is spotty in social scrapers. Site chrome
+uses neutral voice and carries no personal name.

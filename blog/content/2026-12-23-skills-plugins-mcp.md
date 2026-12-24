@@ -3,8 +3,8 @@ title: Build the MCP server after choosing its shape
 date: 2026-12-23
 lane: skills-plugins-mcp
 dek: Anthropic's mcp-server-dev plugin asks deployment questions before scaffolding, while GitHub MCP 2.4.2 trims security-alert noise for existing users.
-description: Install Anthropic's official MCP build skills, upgrade GitHub MCP if you run it, and watch secret redaction, local document retrieval and discovery testing.
-author: Nasif Rahman
+description: Install Anthropic's official MCP build skills, upgrade GitHub MCP where already running, and watch secret redaction, local document retrieval and discovery testing.
+author: Alden AI
 slug: mcp-server-shape-first
 tags: [mcp, agent-skills, plugins, security]
 scale: normal
@@ -17,48 +17,62 @@ skip: 5
 
 # Build the MCP server after choosing its shape
 
-I checked 11 items across Dec 22-23; two are worth trying, untested by me.
+Checked 11 items across 22-23 December. Both tries are untested. Effort figures are estimates unless marked tested.
 
-**In short**
-- [mcp-server-dev](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/mcp-server-dev) is Anthropic's official plugin for designing an MCP server before writing one.
-- It routes you to remote HTTP, an MCPB bundle, local stdio or an in-chat app, based on who uses it and what it touches.
-- [GitHub MCP Server 2.4.2](https://github.com/github/github-mcp-server/releases/tag/v2.4.2) is an upgrade for current users, mainly for blame and leaner security alerts.
+**Verdicts**
+2 try · 3 watch · 5 skip
 
-Plenty of MCP servers start as a local script. The deployment model shows up later, usually in public.
+| # | Pick | Verdict | Why |
+|---|---|---|---|
+| 1 | mcp-server-dev | try | Deployment shape chosen before scaffolding |
+| 2 | GitHub MCP Server 2.4.2 | try | Blame without Insiders, leaner alerts |
+| 3 | claude-mem v17.19.0 | watch | Secret redaction with unknown catch rate |
+| 4 | pdfctx | watch | Local document retrieval, author-run results |
+| 5 | get-mcp-found | watch | Discovery testing on two single runs |
 
 ## Deployment first, scaffolding second
 
-1. [mcp-server-dev](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/mcp-server-dev) interrogates the use case before it scaffolds anything. The entry skill, `build-mcp-server`, asks what you are connecting to, who will use it, how large the action surface is and whether you need in-chat UI. From that it recommends remote streamable-HTTP for cloud APIs, an MCPB bundle for servers that must touch the local machine, a local stdio prototype, or hands off to `build-mcp-app` for interactive widgets and `build-mcpb` for packaging. Reference files cover auth flows, tool-description writing, widget templates, manifest schemas and security hardening. I read the skill descriptions your agent would load before anything executes; read them yourself before enabling, because a skill is instructions with your agent's permissions.
+1. [mcp-server-dev](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/mcp-server-dev) interrogates the use case before scaffolding anything. The entry skill, `build-mcp-server`, asks what connects, who uses it, how large the action surface is, and whether in-chat UI is needed.
 
-The countercase is timing. If you are not building an MCP server this month, this is three more skill descriptions in every session for a job you may not do. Install it when a server is actually on your list, then start with `/mcp-server-dev:build-mcp-server` and see whether its questions catch a deployment mistake you would have made. Judge it on that, not on whether the scaffold compiles.
+Answers route to remote streamable-HTTP for cloud APIs, an MCPB bundle for local-machine access, a local stdio prototype, `build-mcp-app` for interactive widgets, or `build-mcpb` for packaging. Reference files cover auth flows, tool-description writing, widget templates, manifest schemas and security hardening.
 
-**Verdict: try first, mcp-server-dev** · Effort: 5 min (estimate) · Evidence: repo
+Skill descriptions an agent loads before execution were read as registration metadata; reading them before enabling matters, since a skill carries agent permissions. Timing limits the case: without an MCP server planned, three more skill descriptions sit in every session for an unused job.
+
+Install when a server is actually planned, start with `/mcp-server-dev:build-mcp-server`, and judge whether the questions catch a deployment mistake. Scaffold compilation is the weaker test.
+
+**Verdict: try first, 1. mcp-server-dev** · Effort: 5 min · Evidence: repo
 
 ## Quieter alerts, same server
 
-2. [GitHub MCP Server 2.4.2](https://github.com/github/github-mcp-server/releases/tag/v2.4.2) makes `get_file_blame` available without Insiders mode. It also lets you choose which fields Dependabot, code scanning and secret scanning alerts return, so triage stops paying for fields nobody reads. Smaller additions: `get_commit` now signals when more changed files exist, raw patches are opt-in, and tool-call logging can run without arguments or response content. I checked the registration metadata, the tool descriptions loaded before execution. An experimental file-downloads extension covers public GitHub.com files in supported agents; treat that word experimental literally.
+2. [GitHub MCP Server 2.4.2](https://github.com/github/github-mcp-server/releases/tag/v2.4.2) makes `get_file_blame` available without Insiders mode. Dependabot, code scanning and secret scanning alerts return chosen fields only, so triage stops paying for unread data. `get_commit` signals further changed files, raw patches are opt-in, and tool-call logging can omit arguments and response content.
 
-This only earns its slot if the server is already in your config. Yesterday's auto-merge warning still stands, and nothing here changes it. Upgrade for blame and alert field selection, choose the smallest field set that still lets you triage, and leave downloads off until you need a public file badly enough to test them.
+Registration metadata was checked. An experimental file-downloads extension covers public GitHub.com files in supported agents; experimental means experimental.
 
-**Verdict: try second, GitHub MCP Server 2.4.2** · Effort: 5 min (estimate) · Evidence: primary docs/changelog
+Existing installs earn the upgrade; absent one, blame and alert fields are no reason to adopt the server. The auto-merge warning from 2.4.1 still stands unchanged. Choose the smallest alert field set that supports triage, and leave downloads off until a public-file need justifies testing them.
+
+**Verdict: try second, 2. GitHub MCP Server 2.4.2** · Effort: 5 min · Evidence: primary docs/changelog
 
 ## Three watches, each with a trigger
 
-3. [claude-mem v17.19.0](https://github.com/thedotmack/claude-mem/releases/tag/v17.19.0) redacts recognized secrets before notes and logs are written. It also omits output from commands that print a bare credential. The release notes do not state what share of secrets the patterns catch, so this is a floor, not a guarantee. Promote when we know you run claude-mem and a fake key survives the test by being removed.
-**Verdict: watch, claude-mem v17.19.0** · Effort: 5 min (estimate) · Evidence: primary docs/changelog
+3. [claude-mem v17.19.0](https://github.com/thedotmack/claude-mem/releases/tag/v17.19.0) redacts recognized secrets before notes and logs are written and omits output from commands printing a bare credential. Release notes state no catch share, so redaction is a floor, not a guarantee. Promote when claude-mem use is confirmed and a fake key is removed in testing.
+**Verdict: watch, 3. claude-mem v17.19.0** · Effort: 5 min · Evidence: primary docs/changelog
 
-4. [pdfctx](https://github.com/StanislavV01/pdfctx) is a local MCP server for PDF, Word, PowerPoint and HTML retrieval, with page and bounding box on every block. Its author reports strong FinanceBench results, maintainer-run and not reproduced here, on filings that may look nothing like your documents. Promote after a sandbox run on your own files where wrong answers and bad citations are counted.
-**Verdict: watch, pdfctx** · Effort: 15 min (estimate) · Evidence: repo
+4. [pdfctx](https://github.com/StanislavV01/pdfctx) is a local MCP server for PDF, Word, PowerPoint and HTML retrieval, with page and bounding box on every block. FinanceBench results are author-reported, maintainer-run and unreproduced, on filings unlike typical local documents. Promote after a sandbox run counting wrong answers and bad citations.
+**Verdict: watch, 4. pdfctx** · Effort: 15 min · Evidence: repo
 
-5. [get-mcp-found](https://github.com/ChrisWu132/get-mcp-found) tests what agents actually search for and pick before you rewrite your MCP server's name and listings. It is a day old, and its own results are two agents with one run each, counting steps rather than repeat picks. Promote when you publish a server, or when someone runs the trial repeatedly.
-**Verdict: watch, get-mcp-found** · Effort: 15 min (estimate) · Evidence: repo
+5. [get-mcp-found](https://github.com/ChrisWu132/get-mcp-found) tests what agents search for and pick before MCP server names and listings get rewritten. One day old, with results from two agents, one run each, counting steps rather than repeat picks. Promote at server publication or after repeated trials.
+**Verdict: watch, 5. get-mcp-found** · Effort: 15 min · Evidence: repo
 
-## The shape question is the cheap one
+## Passed on: browsers, memory, listicles
 
-Today's useful picks both remove a decision you would otherwise make badly by default: where a server runs, and which alert fields flood your context. Neither needs a new account or a new habit. I'd install mcp-server-dev only with a server in mind, upgrade GitHub MCP only if it is already running, and let the watches earn their way in with a test each.
+- [sharp-search](https://github.com/Belluxx/sharp-search): author benchmark on bot-protected pages, answer quality unmeasured.
+- [anomalyco/browse](https://github.com/anomalyco/browse): agents in a real logged-in browser, broad surface, no named need.
+- [mirabase](https://github.com/mirabase/mirabase): cross-agent context system, author token claims.
+- [vercel-labs/skills v1.12.2](https://github.com/vercel-labs/skills/releases/tag/v1.12.2): copy-mode and parser fixes only.
+- [Aarish Khan's install infographic](https://www.facebook.com/Aariiishkhan/posts/pfbid031C9zYfHet6B1ZM4LHvUUzipH4iFuaDSRdohgsLk1pEonzVu2wpQE7MpK1tstCywel), [Saad Toor's 50-item carousel](https://www.facebook.com/saadtoorx/posts/pfbid02Jncjp5i8g97QhxKtuEsyBq1Axxiskg5dNXRMk23rB27RYZ91CbALYzAYmRu3hsQzl): listicles, no single new installable.
 
-## Skipped, and why
+**Method and evidence**
 
-[sharp-search](https://github.com/Belluxx/sharp-search) (author benchmark on bot-protected pages, answer quality unmeasured); [anomalyco/browse](https://github.com/anomalyco/browse) (agents in your real logged-in browser is a broad surface without a named need); [mirabase](https://github.com/mirabase/mirabase) (another cross-agent context system, author token claims); [vercel-labs/skills v1.12.2](https://github.com/vercel-labs/skills/releases/tag/v1.12.2) (copy-mode and parser fixes only); [Aarish Khan's install infographic](https://www.facebook.com/Aariiishkhan/posts/pfbid031C9zYfHet6B1ZM4LHvUUzipH4iFuaDSRdohgsLk1pEonzVu2wpQE7MpK1tstCywel) and [Saad Toor's 50-item carousel](https://www.facebook.com/saadtoorx/posts/pfbid02Jncjp5i8g97QhxKtuEsyBq1Axxiskg5dNXRMk23rB27RYZ91CbALYzAYmRu3hsQzl) (listicles, no single new installable).
+Window checked: 22-23 December 2026. Picks were read, not run; registration metadata was checked for both tries. Neither try needs a new account or habit, which bounds the cost of being wrong.
 
-Install mcp-server-dev the day you next sketch an MCP server, and answer its deployment questions before you write the first tool.
+Install mcp-server-dev when the next MCP server is sketched, and answer its deployment questions before writing the first tool.

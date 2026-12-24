@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static blog + RSS generator for Nasif's AI coding briefs. Stdlib only.
+"""Static blog + RSS generator for The Agent Brief. Stdlib only.
 
 Usage: python3 build.py   (env: BLOG_BASE_URL, default placeholder
 https://alden-ai-briefs.pages.dev -- provisional Cloudflare Pages URL;
@@ -147,10 +147,10 @@ CSS = """
    Taste type/spacing discipline; Emil micro-motion only.
    One elevation: border. No gradients, no side-tabs, no emoji icons. */
 :root{color-scheme:light dark;
---bg:light-dark(#faf9f6,#141210);--surface:light-dark(#ffffff,#1d1a16);
---surface2:light-dark(#f2efe8,#26221c);
---text:light-dark(#1a1712,#f2ede3);--muted:light-dark(#524d43,#b8b0a0);
---border:light-dark(#ddd6c8,#38322a);--border-strong:light-dark(#b9b09c,#554c3e);
+--bg:light-dark(#f7f2e7,#0c0e11);--surface:light-dark(#fffdf6,#14171c);
+--surface2:light-dark(#efe7d6,#1d2129);--seal:light-dark(#b3352b,#e0655a);--ice:light-dark(#2563eb,#7dd3fc);--gold:light-dark(#92600a,#e7c46a);
+--text:light-dark(#211d16,#f4f6f8);--muted:light-dark(#57503f,#a7b0ba);
+--border:light-dark(#ddd2ba,#262c35);--border-strong:light-dark(#a89a7c,#46505e);
 --accent:light-dark(#1e40d8,#8aa6ff);
 --try:light-dark(#147a3d,#4ade80);--watch:light-dark(#9a4a08,#fbbf24);
 --skip:light-dark(#5f6773,#a8b0bc);
@@ -162,7 +162,9 @@ CSS = """
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);
+body{margin:0;overflow-x:clip;background-color:var(--bg);color:var(--text);
+background-image:radial-gradient(light-dark(rgba(90,75,45,.055),rgba(220,200,160,.04)) 1px,transparent 1.4px);
+background-size:22px 22px;
 font:400 1.0625rem/1.6 var(--sans);font-synthesis:none}
 ::selection{background:var(--accent);color:light-dark(#fff,#0a1030)}
 .skip-link{position:absolute;left:-9999px;top:0;background:var(--bg);
@@ -184,9 +186,10 @@ display:flex;align-items:center;gap:.5rem 2rem;flex-wrap:wrap}
 letter-spacing:-.02em;line-height:1.2}
 .site-title a,header.site h1 a{color:var(--text);text-decoration:none;
 display:inline-flex;align-items:center;gap:.55rem;min-height:52px}
-.mark{display:inline-grid;place-items:center;width:28px;height:28px;flex:none;
-background:var(--accent);color:light-dark(#fff,#0a1030);border-radius:7px;
-font:700 1rem var(--serif)}
+.mark{display:inline-grid;place-items:center;width:30px;height:30px;flex:none;
+background:var(--seal);color:#fff8ec;border-radius:4px;
+box-shadow:inset 0 0 0 2px light-dark(rgba(255,248,236,.55),rgba(22,19,15,.35));
+font:700 1.05rem var(--serif);transform:rotate(-2deg)}
 nav.lanes{position:relative;display:flex;align-items:center;gap:0 .25rem;
 margin-left:auto;font:550 .875rem/1.3 var(--sans)}
 nav.lanes a,.theme-toggle{color:var(--muted);text-decoration:none;
@@ -209,17 +212,17 @@ background:var(--surface2)}}
 
 main{max-width:88rem;margin:0 auto;
 padding:clamp(1.5rem,4vw,3rem) clamp(1rem,4vw,2.5rem) 4.5rem}
-main>h1{font-size:clamp(2rem,4.5vw,3rem);line-height:1.08;font-weight:750;
+main>h1{font-family:var(--serif);font-size:clamp(2rem,4.5vw,3rem);line-height:1.1;font-weight:700;
 letter-spacing:-.03em;margin:.2rem 0 .6rem;text-wrap:balance}
 .page-dek{color:var(--muted);font-size:1.125rem;line-height:1.55;
 max-width:44rem;margin:0 0 2rem;text-wrap:pretty}
 
 /* Index hero: today first */
-.hero{border-bottom:2px solid var(--text);padding-bottom:1.25rem;
+.hero{padding-bottom:1.25rem;
 margin-bottom:1.75rem}
 .hero .kicker{font:600 .875rem var(--sans);color:var(--accent);
 margin:0 0 .5rem;font-variant-numeric:tabular-nums}
-.hero h1{font-size:clamp(2.4rem,6vw,4.25rem);line-height:1.02;font-weight:800;
+.hero h1{font-family:var(--serif);font-size:clamp(2.4rem,6vw,4.25rem);line-height:1.05;font-weight:700;
 letter-spacing:-.035em;margin:0;text-wrap:balance}
 .hero .tagline{color:var(--muted);font-size:clamp(1rem,2vw,1.1875rem);
 line-height:1.55;max-width:46rem;margin:.85rem 0 0;text-wrap:pretty}
@@ -389,6 +392,156 @@ transition-duration:.01ms!important}
 header.site,.day>h2,table{border-color:CanvasText}
 article.prose h2:target,article.prose h3:target,.footnotes li:target{
 outline:2px solid Highlight;box-shadow:none}}
+
+/* IA second pass: primary nav + lane strip, browse/filter/search */
+.masthead{row-gap:0}
+nav.primary{display:flex;align-items:center;gap:0 .25rem;margin-left:auto;
+font:600 .9375rem/1.3 var(--sans)}
+nav.primary a{color:var(--muted);text-decoration:none;display:inline-flex;
+align-items:center;min-height:52px;padding:.35rem .6rem;border-radius:8px;
+transition:color 150ms ease,background-color 150ms ease}
+nav.primary a[aria-current]{color:var(--text);font-weight:750;
+box-shadow:inset 0 -2px 0 var(--accent);border-radius:8px 8px 0 0}
+.lane-strip{border-top:1px solid var(--border);background:var(--surface)}
+.lane-strip .inner{max-width:88rem;margin:0 auto;
+padding:.3rem clamp(1rem,4vw,2.5rem);display:flex;gap:0 .25rem;overflow-x:auto;
+scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.lane-strip .inner::-webkit-scrollbar{display:none}
+.lane-strip a{color:var(--muted);text-decoration:none;white-space:nowrap;
+display:inline-flex;align-items:center;gap:.45rem;min-height:44px;
+padding:.3rem .6rem;font:600 .875rem var(--sans);border-radius:8px}
+.lane-strip a::before{content:"";width:8px;height:8px;border-radius:2px;
+background:var(--lane-dot,var(--border-strong));flex:none}
+.lane-strip a[aria-current]{color:var(--text);font-weight:750}
+@media(hover:hover) and (pointer:fine){
+nav.primary a:hover,.lane-strip a:hover{color:var(--text);
+background:var(--surface2)}}
+.browse{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.75rem 0 0}
+.browse a{display:inline-flex;align-items:center;min-height:44px;
+padding:.45rem .95rem;border:1px solid var(--border-strong);
+border-radius:999px;color:var(--text);text-decoration:none;
+font:650 .9375rem var(--sans);background:var(--surface);
+transition:border-color 150ms ease,transform 120ms var(--ease-out)}
+.browse a strong{color:var(--try);font-variant-numeric:tabular-nums;
+margin-right:.4rem}
+@media(hover:hover) and (pointer:fine){
+.browse a:hover{border-color:var(--text)}}
+.browse a:active{transform:scale(.97)}
+.filter-bar{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:end;
+padding:1rem 0;border-top:1px solid var(--border);
+border-bottom:1px solid var(--border);margin-bottom:.5rem}
+.filter-bar label{display:grid;gap:.3rem;font:650 .8125rem var(--sans);
+color:var(--muted)}
+.filter-bar select,.search-box input{min-height:44px;border:1px solid var(--border-strong);
+border-radius:10px;background:var(--surface);color:var(--text);
+font:550 .9375rem var(--sans);padding:.45rem .7rem}
+.filter-count{font:600 .875rem var(--sans);color:var(--muted);
+font-variant-numeric:tabular-nums;margin-left:auto;padding-bottom:.7rem}
+[hidden]{display:none!important}
+.cadence{font-weight:700;color:var(--text)}
+.card .tagrow{display:flex;flex-wrap:wrap;gap:.35rem .8rem;
+font:600 .8125rem var(--sans)}
+.card .tagrow span{color:var(--muted)}
+.tag-list{display:flex;flex-wrap:wrap;gap:.6rem;list-style:none;
+margin:0;padding:0}
+.tag-list a{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;
+padding:.45rem .95rem;border:1px solid var(--border);border-radius:999px;
+background:var(--surface);color:var(--text);text-decoration:none;
+font:650 .9375rem var(--sans)}
+.tag-list .n{color:var(--muted);font-variant-numeric:tabular-nums;
+font-weight:600}
+@media(hover:hover) and (pointer:fine){
+.tag-list a:hover{border-color:var(--border-strong)}}
+.search-box{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.search-box input{flex:1 1 16rem;font-size:1rem;padding:.6rem .9rem}
+.search-box button{min-height:44px;padding:.55rem 1.2rem;border-radius:10px;
+border:1px solid var(--text);background:var(--text);
+color:var(--bg);font:700 .9375rem var(--sans);cursor:pointer}
+.search-box button:active{transform:scale(.97)}
+.crumbs{font:600 .875rem var(--sans);color:var(--muted);
+display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:1rem}
+.crumbs a{color:var(--accent);text-underline-offset:3px;
+display:inline-block;padding:.3rem 0}
+.tags a{color:var(--accent);text-underline-offset:3px;
+display:inline-block;padding:.3rem 0}
+.stat-row{display:flex;flex-wrap:wrap;gap:1rem 2.5rem;margin:0 0 2rem;
+padding:1rem 0;border-top:1px solid var(--border);
+border-bottom:1px solid var(--border)}
+.stat-row div{display:grid;gap:.1rem}
+.stat-row b{font-size:1.5rem;font-variant-numeric:tabular-nums;
+letter-spacing:-.02em}
+.stat-row span{font:600 .8125rem var(--sans);color:var(--muted)}
+.empty{color:var(--muted);font-size:1.0625rem;padding:2rem 0}
+@media(max-width:719px){
+nav.primary{order:3;width:100%;margin-left:0;overflow-x:auto;
+scrollbar-width:none}
+nav.primary::-webkit-scrollbar{display:none}
+nav.primary a{min-height:46px;flex:none;white-space:nowrap}
+.filter-count{margin-left:0;width:100%;padding-bottom:0}}
+
+.try-list{list-style:none;margin:0;padding:0;display:grid;gap:1rem}
+.try-row{background:var(--surface);border:1px solid var(--border);
+border-radius:14px;padding:1.1rem 1.25rem;display:grid;gap:.35rem}
+.try-row h3{margin:0;font-size:1.1875rem;line-height:1.3;letter-spacing:-.01em}
+.try-row h3 a{color:var(--text);text-decoration:none}
+.try-row h3 a:hover{text-decoration:underline;text-underline-offset:3px}
+.try-row .from{font:600 .875rem var(--sans);color:var(--muted)}
+.try-row .from a{color:var(--accent);text-underline-offset:3px}
+
+/* Murim ink-wash art direction (2026-12-24): rice-paper ground,
+   ink text, one cinnabar seal accent, brush-stroke dividers,
+   dramatic negative space. Readability/performance first. */
+.hero::after,.day>h2::after{content:"";display:block;height:10px;
+margin-top:1.1rem;background-repeat:no-repeat;background-size:100% 100%;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C120 3 260 10 380 6 C470 3 550 7 598 5 L598 7 C480 10 340 12 200 10 C110 9 40 10 2 10 Z' fill='%23211d16' fill-opacity='.82'/%3E%3C/svg%3E")}
+:root[data-theme=dark] .hero::after,:root[data-theme=dark] .day>h2::after{
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C120 3 260 10 380 6 C470 3 550 7 598 5 L598 7 C480 10 340 12 200 10 C110 9 40 10 2 10 Z' fill='%23f0e9da' fill-opacity='.75'/%3E%3C/svg%3E")}
+@media(prefers-color-scheme:dark){
+:root:not([data-theme=light]) .hero::after,
+:root:not([data-theme=light]) .day>h2::after{
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C120 3 260 10 380 6 C470 3 550 7 598 5 L598 7 C480 10 340 12 200 10 C110 9 40 10 2 10 Z' fill='%23f0e9da' fill-opacity='.75'/%3E%3C/svg%3E")}}
+.day>h2{border-bottom:0;flex-wrap:wrap}
+.day>h2::after{flex-basis:100%;margin-top:.55rem}
+.hero .kicker{color:var(--seal)}
+nav.primary a[aria-current]{box-shadow:inset 0 -3px 0 var(--seal)}
+.card{border-radius:6px}
+.try-row{border-radius:6px}
+article.prose h2{font-family:var(--serif);font-weight:700}
+blockquote{border-left:3px solid var(--seal)}
+
+/* Reference translation: near-black ink atmosphere, blurred wash
+   backdrop, one accent per lane (ice/gold/cinnabar/teal), chapter-row
+   rhythm, rounded outline controls. CSS-generated, no artwork. */
+.hero{position:relative;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:-3rem 0 auto;height:22rem;
+z-index:-1;filter:blur(38px);opacity:.5;pointer-events:none;
+background:
+ radial-gradient(38rem 16rem at 18% 0%,light-dark(rgba(125,211,252,.34),rgba(56,150,220,.30)),transparent 70%),
+ radial-gradient(30rem 14rem at 85% 10%,light-dark(rgba(231,196,106,.30),rgba(190,145,55,.24)),transparent 70%),
+ radial-gradient(22rem 12rem at 60% 0%,light-dark(rgba(224,101,90,.18),rgba(179,53,43,.20)),transparent 70%)}
+.lane-panels{display:grid;gap:1rem;grid-template-columns:1fr;margin-top:2.5rem}
+@media(min-width:720px){.lane-panels{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1240px){.lane-panels{grid-template-columns:repeat(4,1fr)}}
+.lane-panel{position:relative;overflow:hidden;background:var(--surface);
+border:1px solid var(--border);border-radius:14px;padding:1.4rem 1.25rem;
+min-height:11rem;display:flex;flex-direction:column;gap:.4rem;
+text-decoration:none;color:var(--text)}
+.lane-panel::before{content:"";position:absolute;inset:auto -20% -55% auto;
+width:11rem;height:11rem;border-radius:50%;filter:blur(30px);opacity:.45;
+background:var(--accent)}
+.lane-panel .glyph{font:700 2.6rem/1 var(--serif);color:var(--accent)}
+.lane-panel h2{margin:0;font-size:1.25rem;letter-spacing:-.01em}
+.lane-panel p{margin:0;color:var(--muted);font-size:.9375rem;line-height:1.5}
+.lane-panel .n{margin-top:auto;font:650 .875rem var(--sans);
+color:var(--muted);font-variant-numeric:tabular-nums}
+@media(hover:hover) and (pointer:fine){
+.lane-panel:hover{border-color:var(--border-strong)}}
+
+.card .cover{display:block;width:calc(100% + 2.5rem);margin:-1.25rem -1.25rem .4rem;
+aspect-ratio:16/9;object-fit:cover;border-radius:6px 6px 0 0}
+.card.lead .cover{width:calc(100% + 3rem);margin:-1.5rem -1.5rem .4rem}
+.article-cover{display:block;width:100%;aspect-ratio:21/9;object-fit:cover;
+border:1px solid var(--border);border-radius:8px;margin:0 0 1.5rem}
 @media print{
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;
 --bg:#fff;--surface:#fff;--surface2:#fff;--text:#000;--muted:#44403a;
@@ -494,7 +647,16 @@ def sitemap_xml(articles):
         return max(dates) if dates else ""
 
     entries = [(f"{BASE}/", lastmod(articles)),
-               (f"{BASE}/archive", lastmod(articles))]
+               (f"{BASE}/tries", lastmod(articles)),
+               (f"{BASE}/topics", lastmod(articles)),
+               (f"{BASE}/digests", lastmod(articles)),
+               (f"{BASE}/archive", lastmod(articles)),
+               (f"{BASE}/search", lastmod(articles))]
+    tag_set = sorted({tag_slug(t) for a in articles for t in _tags(a)})
+    entries += [(f"{BASE}/topics/{t}",
+                 lastmod([a for a in articles
+                          if t in [tag_slug(x) for x in _tags(a)]]))
+                for t in tag_set]
     entries += [(f"{BASE}/lanes/{lane}",
                  lastmod([a for a in articles if a["lane"] == lane]))
                 for lane in LANES]
@@ -1397,13 +1559,7 @@ def _feed_links(feed="rss.xml"):
 # 404'd /favicon.ico). Data URI keeps dist self-contained; cobalt
 # matches the link accent. Spaces are %20 -- a raw space in a data
 # URI href is not a valid URL character.
-FAVICON = (
-    '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,'
-    "%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E"
-    "%3Crect%20width='64'%20height='64'%20fill='%231e40d8'/%3E"
-    "%3Ctext%20x='32'%20y='45'%20font-family='Georgia,serif'%20"
-    "font-size='40'%20fill='white'%20text-anchor='middle'%3EA%3C/text%3E"
-    '%3C/svg%3E">')
+FAVICON = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2710%27%20fill%3D%27%23b3352b%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%275%27%20width%3D%2754%27%20height%3D%2754%27%20rx%3D%276%27%20fill%3D%27none%27%20stroke%3D%27%23fff8ec%27%20stroke-opacity%3D%27.65%27%20stroke-width%3D%272.5%27%2F%3E%3Ctext%20x%3D%2732%27%20y%3D%2745%27%20text-anchor%3D%27middle%27%20font-family%3D%27Georgia%2Cserif%27%20font-size%3D%2736%27%20font-weight%3D%27700%27%20fill%3D%27%23fff8ec%27%3EA%3C%2Ftext%3E%3Cpath%20d%3D%27M10%2054%20C24%2050%2042%2056%2056%2052%27%20stroke%3D%27%23fff8ec%27%20stroke-width%3D%273%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.8%27%2F%3E%3C%2Fsvg%3E">')
 
 
 def lane_css():
@@ -1438,18 +1594,135 @@ root.dataset.theme=t;try{localStorage.setItem('agent-brief-theme',t)}catch(e){}
 sync()});sync()})()</script>"""
 
 
+APP_JS = r"""(function(){
+"use strict";
+function applyFilters(root){
+  var selects=root.querySelectorAll("[data-filter]");
+  var cards=root.querySelectorAll("[data-card]");
+  var count=root.querySelector("[data-filter-count]");
+  var empty=root.querySelector("[data-filter-empty]");
+  function run(){
+    var want={};
+    selects.forEach(function(sel){want[sel.dataset.filter]=sel.value});
+    var shown=0;
+    cards.forEach(function(card){
+      var ok=true;
+      for(var k in want){
+        if(!want[k])continue;
+        var have=(card.dataset[k]||"").split(" ");
+        if(have.indexOf(want[k])<0){ok=false;break}
+      }
+      card.hidden=!ok; if(ok)shown++;
+    });
+    root.querySelectorAll("section.day").forEach(function(sec){
+      var any=false;
+      sec.querySelectorAll("[data-card]").forEach(function(c){
+        if(!c.hidden)any=true});
+      sec.hidden=!any;
+    });
+    if(count)count.textContent=shown+" of "+cards.length+" "+(count.dataset.unit||"briefs");
+    if(empty)empty.hidden=shown>0;
+  }
+  selects.forEach(function(sel){sel.addEventListener("change",run)});
+  var params=new URLSearchParams(location.search);
+  selects.forEach(function(sel){
+    var v=params.get(sel.dataset.filter);
+    if(v)sel.value=v;
+  });
+  run();
+}
+document.querySelectorAll("[data-filter-root]").forEach(applyFilters);
+
+var form=document.querySelector("[data-search-form]");
+if(form){
+  var input=form.querySelector("input[type=search]");
+  var results=document.querySelector("[data-search-results]");
+  var status=document.querySelector("[data-search-status]");
+  var index=null;
+  function esc(s){return s.replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function render(q){
+    if(!index)return;
+    q=q.trim().toLowerCase();
+    if(!q){results.innerHTML="";status.textContent=
+      index.length+" briefs indexed. Type to search titles, topics and picks.";
+      return}
+    var terms=q.split(/\s+/);
+    var hits=index.filter(function(a){
+      var hay=(a.title+" "+a.dek+" "+a.lane+" "+a.tags.join(" ")+" "+
+        a.headings.join(" ")).toLowerCase();
+      return terms.every(function(t){return hay.indexOf(t)>-1});
+    });
+    status.textContent=hits.length+" result"+(hits.length===1?"":"s")+
+      " for \u201c"+q+"\u201d";
+    results.innerHTML=hits.map(function(a){
+      return '<article class="card lane-'+a.laneKey+'"><div class="meta">'+
+      '<span class="lane-name">'+esc(a.lane)+'</span><time datetime="'+
+      a.date+'">'+esc(a.dateLabel)+'</time>'+
+      (a.cadence!=="Daily"?'<span class="cadence">'+esc(a.cadence)+
+      '</span>':"")+'</div><h3><a class="card-link" href="'+a.url+'">'+
+      esc(a.title)+'</a></h3><p>'+esc(a.dek)+'</p>'+
+      '<div class="chips">'+
+      (a.try?'<span class="chip try">try '+a.try+'</span>':"")+
+      (a.watch?'<span class="chip watch">watch '+a.watch+'</span>':"")+
+      '<span class="chip skip">skip '+a.skip+'</span></div></article>';
+    }).join("");
+  }
+  fetch(form.dataset.index).then(function(r){return r.json()})
+    .then(function(data){index=data;
+      var q=new URLSearchParams(location.search).get("q")||"";
+      input.value=q;render(q);})
+    .catch(function(){status.textContent=
+      "Search index failed to load. The archive lists every brief."});
+  input.addEventListener("input",function(){render(input.value)});
+  form.addEventListener("submit",function(e){e.preventDefault();
+    render(input.value)});
+}
+})();"""
+
+
+def app_js_href():
+    digest = hashlib.sha256(APP_JS.encode()).hexdigest()[:10]
+    root = "" if urlparse(BASE).path in ("", "/") else BASE
+    return f"{root}/assets/app-{digest}.js", digest
+
+
+def cadence(a):
+    scale = _scalar(a.get("scale") or "")
+    return {"weekly": "Weekly digest",
+            "monthly": "Monthly digest"}.get(scale, "Daily")
+
+
+def tag_slug(tag):
+    return re.sub(r"[^a-z0-9]+", "-", str(tag).lower()).strip("-")
+
+
+def verdict_count(a, key):
+    try:
+        return int(_scalar(a.get(key, 0)) or 0)
+    except ValueError:
+        return 0
+
+
 def page(title, body, accent="#7c3aed", feed="rss.xml", canonical=None,
          description="", og_type="website", author="", published="",
          site_h1=False, extra_meta="", accent_dark="#a78bfa", current="",
-         current_exact=True, modified="", section="", tags=()):
+         current_exact=True, modified="", section="", tags=(), app_js=False):
     def cur(key, exact=True):
         if current != key:
             return ""
         return ' aria-current="page"' if exact else ' aria-current="true"'
-    nav = "".join(f'<a href="{BASE}/lanes/{k}"{cur(k, current_exact)}>'
-                  f'{LANE_SHORT[k]}</a>' for k in LANES)
-    nav += (f'<a href="{BASE}/archive"{cur("archive")}>Archive</a>'
-            f'<a href="{BASE}/{feed}">RSS</a>')
+    nav = (f'<a href="{BASE}/"{cur("latest")}>Latest</a>'
+           f'<a href="{BASE}/tries"{cur("tries")}>Tries</a>'
+           f'<a href="{BASE}/topics"{cur("topics")}>Topics</a>'
+           f'<a href="{BASE}/digests"{cur("digests")}>Digests</a>'
+           f'<a href="{BASE}/archive"{cur("archive")}>Archive</a>'
+           f'<a href="{BASE}/search"{cur("search")}>Search</a>'
+           f'<a href="{BASE}/{feed}">RSS</a>')
+    lane_strip = "".join(
+        f'<a class="lane-{k}" style="--lane-dot:light-dark({c},{d})" '
+        f'href="{BASE}/lanes/{k}"{cur(k, current_exact)}>{name}</a>'
+        for k, (_, name, c, d) in LANES.items())
     theme_btn = (
             # Label-in-name (round20): aria-label="Toggle dark
             # mode" did not contain the visible "Light", and
@@ -1514,8 +1787,7 @@ def page(title, body, accent="#7c3aed", feed="rss.xml", canonical=None,
         f'<meta name="twitter:description" '
         f'content="{html.escape(desc, quote=True)}">',
     ]
-    if author:
-        meta.append(f'<meta name="author" content="{html.escape(author, quote=True)}">')
+    # No author byline/meta anywhere on the site (2026-12-24).
     if published:
         meta.append(f'<meta property="article:published_time" content="{published}">')
     if modified:
@@ -1552,11 +1824,15 @@ def page(title, body, accent="#7c3aed", feed="rss.xml", canonical=None,
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site"><div class="masthead">
 <{site_tag}{site_cls}><a href="{BASE}/"><span class="mark" aria-hidden="true">A</span>{SITE}</a></{site_tag}>
-<nav class="lanes" aria-label="Site">{nav}</nav>{theme_btn}</div></header>
+<nav class="primary" aria-label="Site">{nav}</nav>{theme_btn}</div>
+<div class="lane-strip"><div class="inner">
+<nav aria-label="Lanes" style="display:contents">{lane_strip}</nav>
+</div></div></header>
 <main id="main" tabindex="-1">{body}</main>
 <footer><div class="foot"><span>{SITE} — {TAGLINE}</span>
-<span><a href="{BASE}/archive">Archive</a> · <a href="{BASE}/rss.xml">RSS</a></span></div></footer>
+<span><a href="{BASE}/tries">Tries</a> · <a href="{BASE}/topics">Topics</a> · <a href="{BASE}/archive">Archive</a> · <a href="{BASE}/search">Search</a> · <a href="{BASE}/rss.xml">RSS</a></span></div></footer>
 {_THEME_BODY}
+{('<script src="' + app_js_href()[0] + '" defer></script>') if app_js else ''}
 </body></html>"""
 
 
@@ -1625,9 +1901,7 @@ def _article_json_ld(a, section, tags, upd):
     }
     if upd:
         data["dateModified"] = upd.isoformat()
-    author = _scalar(a.get("author") or "")
-    if author:
-        data["author"] = {"@type": "Person", "name": author}
+    data["author"] = {"@type": "Organization", "name": SITE}
     if tags:
         data["keywords"] = ", ".join(tags)
     payload = (json.dumps(data, ensure_ascii=False, sort_keys=True)
@@ -1636,16 +1910,77 @@ def _article_json_ld(a, section, tags, upd):
     return f'<script type="application/ld+json">{payload}</script>'
 
 
+def cover_svg(a):
+    """Deterministic murim ink-wash cover, seeded by slug. SVG only:
+    small, cached, no external art. og:image stays the PNG (SVG og
+    support is spotty in social scrapers)."""
+    emoji, name, color, dark = LANES[a["lane"]]
+    seed = int(hashlib.sha256(str(a["slug"]).encode()).hexdigest()[:8], 16)
+    cx1, cy1 = 120 + seed % 420, 40 + (seed >> 4) % 140
+    cx2, cy2 = 480 + (seed >> 8) % 260, 240 + (seed >> 12) % 150
+    title = str(a["title"]).strip()
+    words, lines, cur = title.split(), [], ""
+    for w in words:
+        if len(cur) + len(w) + 1 > 24 and cur:
+            lines.append(cur); cur = w
+        else:
+            cur = (cur + " " + w).strip()
+    if cur:
+        lines.append(cur)
+    lines = lines[:3]
+    tspans = "".join(
+        f'<tspan x="56" dy="{0 if i == 0 else 52}">{html.escape(ln)}</tspan>'
+        for i, ln in enumerate(lines))
+    cad = cadence(a)
+    meta = f"{LANE_SHORT[a['lane']]} · {_fmt_date(a['date'])}"
+    if cad != "Daily":
+        meta += f" · {cad}"
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="{html.escape(title, quote=True)}">
+<defs><filter id="b" x="-40%" y="-40%" width="180%" height="180%">
+<feGaussianBlur stdDeviation="46"/></filter>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#101318"/><stop offset="1" stop-color="#07090c"/>
+</linearGradient></defs>
+<rect width="800" height="450" fill="url(#g)"/>
+<circle cx="{cx1}" cy="{cy1}" r="190" fill="{dark}" opacity=".38" filter="url(#b)"/>
+<circle cx="{cx2}" cy="{cy2}" r="150" fill="#e7c46a" opacity=".16" filter="url(#b)"/>
+<path d="M0 392 C180 372 360 402 540 384 C650 373 740 382 800 376 L800 450 L0 450 Z" fill="#000" opacity=".45"/>
+<path d="M40 356 C220 344 420 362 620 350 C690 346 750 350 790 347" stroke="{dark}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/>
+<text x="56" y="86" font-family="Georgia,serif" font-size="25" fill="{dark}" letter-spacing="2">{html.escape(meta.upper())}</text>
+<text x="56" y="168" font-family="Georgia,serif" font-size="46" font-weight="700" fill="#f4f6f8">{tspans}</text>
+<g transform="translate(688 330) rotate(-3)"><rect width="62" height="62" rx="7" fill="#b3352b"/>
+<rect x="5" y="5" width="52" height="52" rx="4" fill="none" stroke="#fff8ec" stroke-opacity=".6" stroke-width="2"/>
+<text x="31" y="44" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="700" fill="#fff8ec">A</text></g>
+</svg>"""
+
+
+def cover_url(a):
+    root = "" if urlparse(BASE).path in ("", "/") else BASE
+    return f"{root}/covers/{a['slug']}.svg"
+
+
 def card(a, heading=3, lead=False):
     emoji, name, color, _dark = LANES[a["lane"]]
     dek = _scalar(a.get("dek") or "")
     dek_html = f"<p>{html.escape(dek)}</p>" if dek else ""
     cls = "card lead" if lead else "card"
-    return f"""<article class="{cls} lane-{a['lane']}"><div class="meta">
-<span class="lane-name">{LANE_SHORT[a['lane']]}</span>
+    cad = cadence(a)
+    cad_html = (f'<span class="cadence">{cad}</span>'
+                if cad != "Daily" else "")
+    tags = _tags(a)
+    tag_html = ("".join(f"<span>{html.escape(t)}</span>" for t in tags[:3]))
+    tag_row = f'<div class="tagrow">{tag_html}</div>' if tag_html else ""
+    data = (f'data-card data-lane="{a["lane"]}" '
+            f'data-cadence="{cad.split()[0].lower()}" '
+            f'data-verdict="{"try" if verdict_count(a, "try") else "watch"}" '
+            f'data-tags="{" ".join(tag_slug(t) for t in tags)}"')
+    return f"""<article class="{cls} lane-{a['lane']}" {data}>
+<img class="cover" src="{cover_url(a)}" alt="" loading="lazy" width="800" height="450">
+<div class="meta">
+<span class="lane-name">{LANE_SHORT[a['lane']]}</span>{cad_html}
 <time datetime="{a['date']}">{_fmt_date(a['date'])}</time></div>
 <h{heading}><a class="card-link" href="{article_url(a)}">{html.escape(str(a['title']))}</a></h{heading}>
-{dek_html}<div class="chips">{chips(a)}</div></article>"""
+{dek_html}{tag_row}<div class="chips">{chips(a)}</div></article>"""
 
 
 # ----------------------------------------------------------------- RSS
@@ -1736,8 +2071,7 @@ def rss(articles, title, channel_link, feed_url, desc, cap):
             f'<category domain="{_x(BASE + "/taxonomy/" + k)}">'
             f"{_x(_scalar(a[k]))}</category>"
             for k in PASSTHROUGH if _scalar(a.get(k) or ""))
-        creator = (f"<dc:creator>{_x(_scalar(a['author']))}</dc:creator>"
-                   if _scalar(a.get("author") or "") else "")
+        creator = f"<dc:creator>{_x(SITE)}</dc:creator>"
         upd = updated_datetime(a)
         atom_updated = (f"<atom:updated>{upd.isoformat()}</atom:updated>"
                         if upd else "")
@@ -1926,6 +2260,10 @@ def _headers():
   Cache-Control: public, max-age=300, stale-while-revalidate=3600
 /feeds/*
   Cache-Control: public, max-age=300, stale-while-revalidate=3600
+/search-index.json
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+/covers/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -1960,24 +2298,77 @@ def favicon_ico():
                           len(png), 6 + 16) + png)
 
 
+def filter_bar(articles, lane=True, cadence_f=True, verdict=True, unit="briefs", total=None):
+    opts = []
+    if lane:
+        o = "".join(f'<option value="{k}">{LANE_SHORT[k]}</option>'
+                    for k in LANES)
+        opts.append(f'<label>Lane<select data-filter="lane">'
+                    f'<option value="">All lanes</option>{o}</select></label>')
+    if cadence_f:
+        opts.append('<label>Cadence<select data-filter="cadence">'
+                    '<option value="">Daily + digests</option>'
+                    '<option value="daily">Daily only</option>'
+                    '<option value="weekly">Weekly digests</option>'
+                    '<option value="monthly">Monthly digests</option>'
+                    '</select></label>')
+    if verdict:
+        opts.append('<label>Verdict<select data-filter="verdict">'
+                    '<option value="">Any verdict</option>'
+                    '<option value="try">Has a try</option>'
+                    '<option value="watch">Watch-only</option>'
+                    '</select></label>')
+    return ('<div class="filter-bar">' + "".join(opts)
+            + f'<span class="filter-count" data-filter-count '
+              f'data-unit="{unit}">'
+              f'{total if total is not None else len(articles)} of '
+              f'{total if total is not None else len(articles)} {unit}</span></div>'
+            '<p class="empty" data-filter-empty hidden>'
+            'No briefs match those filters.</p>')
+
+
+_VERDICT_RE = re.compile(
+    r"^\*\*Verdict: (try(?: first| second| third)?|watch),?\s*"
+    r"(?:\d+\.\s*)?(.+?)\*\*\s*·\s*Effort:\s*(.+?)\s*·\s*"
+    r"Evidence:\s*(.+)$", re.M)
+
+
+def verdict_items(a, kind="try"):
+    body = clean_body(a["body"], str(a["title"]), a["lane"])
+    out = []
+    for verdict, name, effort, evidence in _VERDICT_RE.findall(body):
+        if verdict.startswith(kind):
+            clean = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", name)
+            clean = re.sub(r"[*_`]", "", clean).strip()
+            out.append((clean, effort.strip(), evidence.strip()))
+    return out
+
+
 def build_into(out, articles, source_hashes=None):
     (out / "articles").mkdir(parents=True)
     (out / "lanes").mkdir()
     (out / "feeds").mkdir()
     (out / "assets").mkdir()
+    (out / "topics").mkdir()
+    (out / "covers").mkdir()
     href, digest = css_href()
     css_text = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S) + lane_css()
     (out / "assets" / f"site-{digest}.css").write_text(
         css_text, encoding="utf-8")
+    (out / "assets" / f"app-{app_js_href()[1]}.js").write_text(
+        APP_JS, encoding="utf-8")
     (out / "_headers").write_text(_headers(), encoding="utf-8")
     (out / "favicon.ico").write_bytes(favicon_ico())
+    for a in articles:
+        (out / "covers" / f"{a['slug']}.svg").write_text(
+            cover_svg(a), encoding="utf-8")
     for idx, a in enumerate(articles):
         emoji, name, color, dark = LANES[a["lane"]]
-        author = (f' · by {html.escape(_scalar(a["author"]))}'
-                  if _scalar(a.get("author") or "") else "")
+        author = ""
         tags = _tags(a)
-        tags_html = (f'<p class="tags">Tagged: {html.escape(", ".join(tags))}</p>'
-                     if tags else "")
+        tags_html = ('<p class="tags">Topics: ' + " · ".join(
+            f'<a href="{BASE}/topics/{tag_slug(t)}">{html.escape(t)}</a>'
+            for t in tags) + "</p>" if tags else "")
         upd = updated_datetime(a)
         updated_html = (f' · updated <time datetime="{upd.date().isoformat()}">'
                         f"{_fmt_date(upd.date().isoformat())}</time>"
@@ -2003,21 +2394,35 @@ def build_into(out, articles, source_hashes=None):
                          f'{html.escape(str(n["title"]))}</span></a>')
         if links:
             pager = f'<nav class="pager" aria-label="More briefs">{"".join(links)}</nav>'
-        more_arts = [x for x in articles
-                     if x["lane"] == a["lane"] and x is not a][:3]
+        tagset = {tag_slug(t) for t in tags}
+        related = [x for x in articles if x is not a and
+                   tagset & {tag_slug(t) for t in _tags(x)}]
+        related.sort(key=lambda x: (
+            -len(tagset & {tag_slug(t) for t in _tags(x)}),
+            ))
+        more_arts = (related + [x for x in articles
+                                if x["lane"] == a["lane"]
+                                and x is not a and x not in related])[:3]
         more = ""
         if more_arts:
-            more = (f'<section class="more"><h2>More in '
-                    f'{LANE_SHORT[a["lane"]]}</h2><div class="grid">'
+            more = (f'<section class="more"><h2>Related briefs</h2>'
+                    f'<div class="grid">'
                     + "".join(card(x, 3) for x in more_arts)
                     + "</div></section>")
-        body = f"""<div class="article-layout">{_toc(body_html)}
+        cad = cadence(a)
+        cad_html = (f'<span class="cadence">{cad}</span>'
+                    if cad != "Daily" else "")
+        body = f"""<nav class="crumbs" aria-label="Breadcrumb">
+<a href="{BASE}/">Latest</a><span aria-hidden="true">/</span>
+<a href="{BASE}/lanes/{a['lane']}">{LANE_SHORT[a['lane']]}</a>
+<span aria-hidden="true">/</span><span>{_fmt_date(a['date'])}</span></nav>
+<div class="article-layout">{_toc(body_html)}
 <article class="prose lane-{a['lane']}"><div class="meta">
-<span class="lane-name">{name}</span>
+<span class="lane-name">{name}</span>{cad_html}
 <time datetime="{a['date']}">{_fmt_date(a['date'])}</time>
 <span>{read_min} min read</span>{updated_html}{author}</div>
 <h1>{html.escape(str(a['title']))}</h1>
-{dek_html}<div class="verdicts">{chips(a)}</div>
+{dek_html}<img class="article-cover" src="{cover_url(a)}" alt="" width="800" height="450"><div class="verdicts">{chips(a)}</div>
 {body_html}
 {tags_html}{pager}</article></div>{more}"""
         (out / "articles" / f"{a['slug']}.html").write_text(page(
@@ -2035,15 +2440,30 @@ def build_into(out, articles, source_hashes=None):
             encoding="utf-8")
     for lane, (emoji, name, color, dark) in LANES.items():
         lane_arts = [a for a in articles if a["lane"] == lane]
+        lane_tries = sum(verdict_count(a, "try") for a in lane_arts)
+        lane_tags = sorted({t for a in lane_arts for t in _tags(a)})
+        tag_links = " · ".join(
+            f'<a href="{BASE}/topics/{tag_slug(t)}">{html.escape(t)}</a>'
+            for t in lane_tags)
         lane_body = (f'<h1>{name}</h1><p class="page-dek">'
                      f'{len(lane_arts)} briefs, newest first. '
-                     f'<a href="{BASE}/feeds/{lane}.xml">RSS for this lane</a></p>'
+                     f'<a href="{BASE}/feeds/{lane}.xml">RSS for this lane</a> · '
+                     f'<a href="{BASE}/tries?lane={lane}">Tries in this lane</a></p>'
+                     f'<div class="stat-row"><div><b>{len(lane_arts)}</b>'
+                     f'<span>briefs</span></div><div><b>{lane_tries}</b>'
+                     f'<span>tries</span></div><div><b>'
+                     f'{sum(cadence(a) != "Daily" for a in lane_arts)}</b>'
+                     f'<span>digests</span></div></div>'
+                     + (f'<p class="tags">Topics: {tag_links}</p>'
+                        if tag_links else "")
+                     + '<div data-filter-root>'
+                     + filter_bar(lane_arts, lane=False)
                      + (_day_groups(lane_arts, heading=2)
-                        or "<p>No articles yet.</p>"))
+                        or "<p>No articles yet.</p>") + "</div>")
         (out / "lanes" / f"{lane}.html").write_text(page(
             name, lane_body, color, f"feeds/{lane}.xml",
             canonical=f"{BASE}/lanes/{lane}",
-            accent_dark=dark, current=lane,
+            accent_dark=dark, current=lane, app_js=True,
             description=f"{name} briefs from {SITE}."), encoding="utf-8")
         (out / "feeds" / f"{lane}.xml").write_text(rss(
             lane_arts, f"{SITE} — {name}", f"{BASE}/lanes/{lane}",
@@ -2058,22 +2478,201 @@ def build_into(out, articles, source_hashes=None):
 {_fmt_date(latest)} · {len(today_arts)} briefs · {tries} to try</p>
 <h1>{_rel_date(latest)}&rsquo;s briefs</h1>
 <p class="tagline">{TAGLINE} Verdicts first, evidence attached,
-nothing padded.</p></section>
+nothing padded.</p>
+<nav class="browse" aria-label="Browse">
+<a href="{BASE}/tries"><strong>{tries}</strong> tries today</a>
+<a href="{BASE}/topics">Browse topics</a>
+<a href="{BASE}/digests">Weekly digests</a>
+<a href="{BASE}/search">Search briefs</a></nav></section>
 <div class="grid today">{"".join(card(a, 2, lead=True) for a in today_arts)}</div>
+<section class="lane-panels" aria-label="Lanes">{"".join(
+    f'<a class="lane-panel lane-{k}" href="{BASE}/lanes/{k}">'
+    f'<span class="glyph" aria-hidden="true">{LANE_SHORT[k][0]}</span>'
+    f'<h2>{LANE_SHORT[k]}</h2><p>{name}</p>'
+    f'<span class="n">{sum(x["lane"] == k for x in articles)} briefs · '
+    f'{sum(verdict_count(x, "try") for x in articles if x["lane"] == k)} tries</span></a>'
+    for k, (_, name, _c, _d) in LANES.items())}</section>
 {_day_groups(earlier[:12], heading=2)}
 <p class="page-dek"><a href="{BASE}/archive">All briefs in the archive</a></p>"""
     else:
         hero = "<h1>Latest</h1><p>No articles yet.</p>"
     (out / "index.html").write_text(page(
-        "Latest", hero, canonical=f"{BASE}/"),
+        "Latest", hero, canonical=f"{BASE}/", current="latest",
+        site_h1=False),
         encoding="utf-8")
     (out / "archive.html").write_text(page(
         "Archive", "<h1>Archive</h1>"
         f'<p class="page-dek">Every brief, newest first. '
-        f'{len(articles)} articles.</p>'
-        + (_day_groups(articles, heading=2) or "<p>No articles yet.</p>"),
-        canonical=f"{BASE}/archive", current="archive",
+        f'{len(articles)} articles. Filter by lane, cadence or verdict, '
+        f'or <a href="{BASE}/search">search by topic</a>.</p>'
+        '<div data-filter-root>' + filter_bar(articles)
+        + (_day_groups(articles, heading=2) or "<p>No articles yet.</p>")
+        + "</div>",
+        canonical=f"{BASE}/archive", current="archive", app_js=True,
         description=f"Every brief from {SITE}, newest first."),
+        encoding="utf-8")
+
+    # ---- Tries: verdict-first, item level ----
+    try_rows = []
+    for a in articles:
+        for name_, effort, evidence in verdict_items(a, "try"):
+            try_rows.append((a, name_, effort, evidence))
+    latest_date = str(articles[0]["date"]) if articles else ""
+    week_ago = ""
+    if latest_date:
+        week_ago = (datetime.date.fromisoformat(latest_date)
+                    - datetime.timedelta(days=6)).isoformat()
+    today_tries = sum(1 for a, *_ in try_rows
+                      if str(a["date"]) == latest_date)
+    week_tries = sum(1 for a, *_ in try_rows
+                     if str(a["date"]) >= week_ago)
+    sections, seen_dates = [], []
+    for a, name_, effort, evidence in try_rows:
+        if str(a["date"]) not in seen_dates:
+            seen_dates.append(str(a["date"]))
+    for date in seen_dates:
+        rows = []
+        for a, name_, effort, evidence in try_rows:
+            if str(a["date"]) != date:
+                continue
+            rows.append(
+                f'<li class="try-row lane-{a["lane"]}" data-card '
+                f'data-lane="{a["lane"]}" '
+                f'data-cadence="{cadence(a).split()[0].lower()}" '
+                f'data-verdict="try"><div class="meta">'
+                f'<span class="lane-name">{LANE_SHORT[a["lane"]]}</span>'
+                + (f'<span class="cadence">{cadence(a)}</span>'
+                   if cadence(a) != "Daily" else "")
+                + f'</div><h3><a href="{article_url(a)}">'
+                  f'{html.escape(name_)}</a></h3>'
+                  f'<p class="from">Effort: {html.escape(effort)} · '
+                  f'Evidence: {html.escape(evidence)} · from '
+                  f'<a href="{article_url(a)}">'
+                  f'{html.escape(str(a["title"]))}</a></p></li>')
+        sections.append(
+            f'<section class="day"><h2>{_rel_date(date)}'
+            f'<span class="count">{_fmt_date(date)} · {len(rows)} '
+            f'{"try" if len(rows) == 1 else "tries"}</span></h2>'
+            f'<ul class="try-list">{"".join(rows)}</ul></section>')
+    tries_body = (
+        "<h1>Tries</h1>"
+        '<p class="page-dek">Every pick worth trying, across all four '
+        'lanes, newest first. Each links to the brief with the evidence '
+        'and the countercase.</p>'
+        f'<div class="stat-row"><div><b>{today_tries}</b>'
+        f'<span>tries in the latest briefs</span></div>'
+        f'<div><b>{week_tries}</b><span>tries in the last 7 days</span>'
+        f'</div><div><b>{len(try_rows)}</b><span>tries all time</span>'
+        f'</div></div>'
+        '<div data-filter-root>'
+        + filter_bar(articles, verdict=False, unit='tries', total=len(try_rows))
+        + ("".join(sections) or '<p class="empty">No tries yet.</p>')
+        + "</div>")
+    (out / "tries.html").write_text(page(
+        "Tries", tries_body, canonical=f"{BASE}/tries",
+        current="tries", app_js=True,
+        description=f"Every try verdict from {SITE}, across all lanes."),
+        encoding="utf-8")
+
+    # ---- Topics index + per-tag pages ----
+    from collections import Counter
+    tag_counts = Counter()
+    tag_names = {}
+    for a in articles:
+        for t in _tags(a):
+            tag_counts[tag_slug(t)] += 1
+            tag_names.setdefault(tag_slug(t), t)
+    tag_items = "".join(
+        f'<li><a href="{BASE}/topics/{slug}">{html.escape(tag_names[slug])}'
+        f'<span class="n">{n}</span></a></li>'
+        for slug, n in sorted(tag_counts.items(),
+                              key=lambda kv: (-kv[1], kv[0])))
+    (out / "topics.html").write_text(page(
+        "Topics",
+        "<h1>Topics</h1>"
+        '<p class="page-dek">Briefs grouped by topic across lanes. '
+        'Counts show how often a topic has come up.</p>'
+        f'<ul class="tag-list">{tag_items}</ul>',
+        canonical=f"{BASE}/topics", current="topics",
+        description=f"Topics covered by {SITE}."),
+        encoding="utf-8")
+    for slug in sorted(tag_counts):
+        tagged = [a for a in articles
+                  if slug in [tag_slug(t) for t in _tags(a)]]
+        body = (f'<nav class="crumbs" aria-label="Breadcrumb">'
+                f'<a href="{BASE}/topics">Topics</a>'
+                f'<span aria-hidden="true">/</span>'
+                f'<span>{html.escape(tag_names[slug])}</span></nav>'
+                f'<h1>{html.escape(tag_names[slug])}</h1>'
+                f'<p class="page-dek">{len(tagged)} briefs tagged '
+                f'{html.escape(tag_names[slug])}, newest first.</p>'
+                '<div data-filter-root>'
+                + filter_bar(tagged)
+                + _day_groups(tagged, heading=2) + "</div>")
+        (out / "topics" / f"{slug}.html").write_text(page(
+            tag_names[slug], body, canonical=f"{BASE}/topics/{slug}",
+            current="topics", app_js=True,
+            description=f"Briefs tagged {tag_names[slug]} from {SITE}."),
+            encoding="utf-8")
+
+    # ---- Digests ----
+    digests = [a for a in articles if cadence(a) != "Daily"]
+    (out / "digests.html").write_text(page(
+        "Digests",
+        "<h1>Digests</h1>"
+        '<p class="page-dek">Weekly and monthly roundups: what survived '
+        'the week, what aged badly, and what to check next. Daily '
+        'briefs live in the <a href="' + BASE + '/archive">archive</a>.</p>'
+        '<div data-filter-root>'
+        + filter_bar(digests, cadence_f=False)
+        + (_day_groups(digests, heading=2)
+           or '<p class="empty">No digests yet.</p>') + "</div>",
+        canonical=f"{BASE}/digests", current="digests", app_js=True,
+        description=f"Weekly and monthly digests from {SITE}."),
+        encoding="utf-8")
+
+    # ---- Search page + index ----
+    search_body = (
+        "<h1>Search</h1>"
+        '<p class="page-dek">Search titles, topics and picks across '
+        'every brief.</p>'
+        f'<form class="search-box" data-search-form '
+        f'data-index="/search-index.json" role="search">'
+        '<label class="sr-only" for="q">Search briefs</label>'
+        '<input id="q" name="q" type="search" autocomplete="off" '
+        'placeholder="Try: mcp, checker, cache, permissions">'
+        '<button type="submit">Search</button></form>'
+        '<p class="filter-count" data-search-status role="status">'
+        'Loading the index…</p>'
+        '<div class="grid" data-search-results></div>'
+        '<noscript><p class="empty">Search needs JavaScript. '
+        f'The <a href="{BASE}/archive">archive</a> and '
+        f'<a href="{BASE}/topics">topics</a> list every brief.</p>'
+        '</noscript>')
+    (out / "search.html").write_text(page(
+        "Search", search_body, canonical=f"{BASE}/search",
+        current="search", app_js=True,
+        description=f"Search every brief from {SITE}."),
+        encoding="utf-8")
+    index = []
+    for a in articles:
+        heads = re.findall(r"(?m)^#{2,3}\s+(.+)$", a["body"])
+        heads = [re.sub(r"[*_`]", "", h).strip() for h in heads]
+        picks = [n for n, _, _ in verdict_items(a, "try")]
+        picks += [n for n, _, _ in verdict_items(a, "watch")]
+        index.append({
+            "title": str(a["title"]), "dek": _scalar(a.get("dek") or ""),
+            "lane": LANE_SHORT[a["lane"]], "laneKey": a["lane"],
+            "date": str(a["date"]), "dateLabel": _fmt_date(a["date"]),
+            "cadence": cadence(a), "tags": _tags(a),
+            "try": verdict_count(a, "try"),
+            "watch": verdict_count(a, "watch"),
+            "skip": verdict_count(a, "skip"),
+            "url": article_url(a),
+            "headings": heads + picks,
+        })
+    (out / "search-index.json").write_text(
+        json.dumps(index, ensure_ascii=False, sort_keys=True) + "\n",
         encoding="utf-8")
     (out / "404.html").write_text(page(
         "Not found",
@@ -2107,7 +2706,9 @@ def verify(out, articles):
     if got_articles != expected_articles:
         problems.append(f"article files {sorted(got_articles)} != "
                         f"expected {sorted(expected_articles)} (orphan/missing)")
-    for name in ("index.html", "archive.html", "404.html", ".nojekyll",
+    for name in ("index.html", "archive.html", "tries.html",
+                 "topics.html", "digests.html", "search.html",
+                 "search-index.json", "404.html", ".nojekyll",
                  "rss.xml", "sitemap.xml", "robots.txt", "og.png",
                  MANIFEST_NAME):
         if not (out / name).exists():
@@ -2123,7 +2724,12 @@ def verify(out, articles):
         except ET.ParseError as e:
             problems.append(f"sitemap.xml: XML parse failed: {e}")
             locs = []
-        want_locs = ([f"{BASE}/", f"{BASE}/archive"]
+        want_locs = ([f"{BASE}/", f"{BASE}/tries", f"{BASE}/topics",
+                      f"{BASE}/digests", f"{BASE}/archive",
+                      f"{BASE}/search"]
+                     + [f"{BASE}/topics/{t}" for t in sorted(
+                         {tag_slug(x) for a in articles
+                          for x in _tags(a)})]
                      + [f"{BASE}/lanes/{lane}" for lane in LANES]
                      + [article_url(a) for a in articles])
         if locs != want_locs:
@@ -2175,6 +2781,35 @@ def verify(out, articles):
         problems.append("lane pages do not match LANES (orphan/missing)")
     if {f.name for f in (out / "feeds").glob("*.xml")} != {f"{l}.xml" for l in LANES}:
         problems.append("lane feeds do not match LANES (orphan/missing)")
+    want_topics = {f"{tag_slug(t)}.html" for a in articles
+                   for t in _tags(a)}
+    got_topics = ({f.name for f in (out / "topics").glob("*.html")}
+                  if (out / "topics").exists() else set())
+    if got_topics != want_topics:
+        problems.append(f"topic pages {sorted(got_topics)} != "
+                        f"expected {sorted(want_topics)} (orphan/missing)")
+    js_files = (list((out / "assets").glob("app-*.js"))
+                if (out / "assets").exists() else [])
+    if len(js_files) != 1:
+        problems.append(f"assets: {len(js_files)} app js files, want 1")
+    si_path = out / "search-index.json"
+    if si_path.exists():
+        try:
+            si = json.loads(si_path.read_text(encoding="utf-8"))
+            if len(si) != len(articles):
+                problems.append("search-index.json: entry count != articles")
+        except ValueError as e:
+            problems.append(f"search-index.json: invalid JSON: {e}")
+    want_covers = {f"{a['slug']}.svg" for a in articles}
+    got_covers = ({f.name for f in (out / "covers").glob("*.svg")}
+                  if (out / "covers").exists() else set())
+    if got_covers != want_covers:
+        problems.append("covers do not match articles (orphan/missing)")
+    parsed_tries = sum(len(verdict_items(a, "try")) for a in articles)
+    fm_tries = sum(verdict_count(a, "try") for a in articles)
+    if parsed_tries != fm_tries:
+        problems.append(f"tries page: parsed {parsed_tries} verdict "
+                        f"lines != frontmatter try total {fm_tries}")
     base_host = urlparse(BASE).netloc
     feed_expect = [(out / "rss.xml", min(MAIN_FEED_CAP, len(articles)),
                     f"{BASE}/rss.xml")]
@@ -2484,7 +3119,7 @@ def main(argv=None):
     if "example.com" in BASE:
         print("WARNING: BLOG_BASE_URL is the example.com placeholder; "
               "GUIDs are not permanent. Do not publish/share these URLs "
-              "(base-URL/GUID decision is Nasif's, see README).")
+              "(see README).")
     return 1 if excluded else 0
 
 

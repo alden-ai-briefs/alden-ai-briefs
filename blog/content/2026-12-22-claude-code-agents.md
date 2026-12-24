@@ -2,9 +2,9 @@
 title: Your default model just changed under you
 date: 2026-12-22
 lane: claude-code-agents
-dek: Claude 5.6 is now the default in Claude Code, but your effort setting did not come with it.
+dek: Claude 5.6 is now the default in Claude Code, but the saved effort setting did not come with it.
 description: What to reset after the 5.6 upgrade, and why OpenAI's rival frontier model is partner-only.
-author: Nasif Rahman
+author: Alden AI
 slug: default-model-changed
 tags: [models, claude-code, coding-agents, evals, vendor]
 scale: normal
@@ -17,45 +17,55 @@ skip: 3
 
 # Your default model just changed under you
 
-I checked 6 items today; one is worth trying, untested by me.
+Checked 6 items across 21-22 December. The one try is untested. Effort figures are estimates unless marked tested.
 
-**In short**
-- Claude Code now defaults to Opus 5.6 and Sonnet 5.6 on most plans.
-- Your saved effort and auto-compact settings from 5.5 did not carry over.
-- OpenAI's GPT-Ada is real, and you almost certainly cannot use it yet.
+**Verdicts**
+1 try · 2 watch · 3 skip
 
-The upgrade already happened. That is the part to sit with.
+| # | Pick | Verdict | Why |
+|---|---|---|---|
+| 1 | Claude 5.6 defaults | try | New defaults dropped saved effort settings |
+| 2 | OpenAI Voyager and GPT-Ada | watch | Frontier model behind partner access |
+| 3 | OpenCode native preview | watch | Rust client with fleet visibility, preview only |
 
-## Reset effort before you judge 5.6
+## Reset effort before judging 5.6
 
-1. [Anthropic launched Opus 5.6 and Sonnet 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6) on 21 December. [Claude Code 2.1.354](https://github.com/anthropics/claude-code/releases/tag/v2.1.354) made them the default Opus and Sonnet on most plans and providers, both with 1M context. Saved 5.5 picks move to 5.6. Enterprise is the exception: an admin has to allow it first.
+1. [Anthropic launched Opus 5.6 and Sonnet 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6) on 21 December. [Claude Code 2.1.354](https://github.com/anthropics/claude-code/releases/tag/v2.1.354) made them the default Opus and Sonnet on most plans and providers, both with 1M context.
 
-Here is the trap. Effort starts at medium on both new models, and a level or auto-compact window you saved for 5.5 doesn't carry over. So your first 5.6 session may feel worse for a boring reason that has nothing to do with the model. Set it again with `/effort` or `/autocompact`, then compare. To go back, `/model claude-opus-5-5` still works.
+Saved 5.5 picks move to 5.6. Enterprise is the exception: an admin allows it first.
 
-Anthropic kept prices flat: Opus 5.6 is $4/$20 per million tokens in and out, Sonnet 5.6 is $2/$10. Sonnet is also the new free-plan default in the Claude apps. But flat token price is not flat session cost. Anthropic says Sonnet 5.6 pulls more tools into context and costs around 10% more, vendor-reported, at default effort in Claude Code. If Sonnet is your daily driver, watch the first week's usage before you call it a free upgrade. Eligible paid plans also get up to double usage limits until 3 January, which will hide exactly that signal for a while. Enjoy it, just don't calibrate on it.
+Effort starts at medium on both models. A level or auto-compact window saved for 5.5 does not carry over, so a first 5.6 session can feel worse for a boring reason unrelated to the model. Set effort again with `/effort` or `/autocompact`, then compare. `/model claude-opus-5-5` still works as a way back.
 
-The benchmark table, published 21 December 2026, is Anthropic's own, at each model's highest reported effort unless noted, with checker error unreported on the page I read. FrontierCode 2.0 Main puts Opus 5.6 at 57.6% and Sonnet 5.6 at 52.1%, both at xhigh, against 44.1% for GPT-6.3 Astra. Terminal-Bench 4.1 puts them at 73.0% and 67.9%. Directionally that is a real step. It is not a reason to skip your own test on a repo you know, at the effort level you actually use.
+Prices stayed flat: Opus 5.6 at $4/$20 per million tokens in and out, Sonnet 5.6 at $2/$10. Sonnet is also the new free-plan default in the Claude apps. Flat token price is not flat session cost.
 
-One more thing to know before it surprises you mid-task. Both models carry safeguards that redirect some biology, cybersecurity, and cryptography requests to earlier models, and Opus 5.6 also redirects LLM pretraining research. Anthropic says the classifiers are conservative at launch and may block valuable work. For everyday coding that should rarely bite. If a session suddenly answers like an older model, check for the redirect notice before you blame the prompt.
+Anthropic reports Sonnet 5.6 pulling more tools into context and costing around 10% more at default effort in Claude Code, vendor-reported. Eligible paid plans get up to double usage limits until 3 January, hiding that signal; do not calibrate on the doubled limit.
 
-**Verdict: try first, Claude 5.6 defaults** · Effort: 5 min (estimate) · Evidence: primary docs/changelog
+Anthropic's benchmark table, published 21 December 2026 at each model's highest reported effort unless noted, states no checker error rate. FrontierCode 2.0 Main: Opus 5.6 at 57.6%, Sonnet 5.6 at 52.1%, both xhigh, against 44.1% for GPT-6.3 Astra.
 
-## The rival you can't have
+Terminal-Bench 4.1: 73.0% and 67.9%. Directionally a real step, and no substitute for a test on a known repo at the effort level in daily use.
 
-2. [OpenAI Voyager](https://community.openai.com/t/introducing-openai-voyager-and-gpt-ada/1444596) gives a small group of partner companies and research organisations access to GPT-Ada, its newest frontier model. OpenAI says GPT-Ada agents increased GPT-6.3 Astra's throughput in Codex by over 30% at comparable latency, with the method and sample unreported on the page I read. Interesting, and currently useless to you: no general Codex or API access, pricing, or usage pool is stated. Promote it when Ada shows up in a plan you can buy, with the cost of a run stated plainly.
-**Verdict: watch, OpenAI Voyager and GPT-Ada** · Effort: commitment · Evidence: vendor
+Safeguards redirect some biology, cybersecurity and cryptography requests to earlier models. Opus 5.6 also redirects LLM pretraining research.
 
-3. [OpenCode native 0.1.0-preview.7](https://github.com/anomalyco/opencode/releases/tag/cli-rs-v0.1.0-preview.7) is a new Rust terminal client that shares sessions, settings, and the background server with the OpenCode you may already run. It counts working subagents at any depth and shows cache hit rate and subagent spend in the sidebar, which is the kind of visibility fleet work actually needs. It is still a preview, and the vendor says it has only run this release on Linux x64. Promote it when it leaves preview or the other builds get tested by the people shipping them.
-**Verdict: watch, OpenCode native preview** · Effort: 15 min (estimate) · Evidence: repo
+Anthropic calls the classifiers conservative at launch, with valuable work possibly blocked. A session answering like an older model warrants a check for the redirect notice before the prompt takes the blame.
 
-## Two labs, two doors
+**Verdict: try first, 1. Claude 5.6 defaults** · Effort: 5 min · Evidence: primary docs/changelog
 
-Anthropic put its new frontier in your default picker and gave Sonnet away on the free plan. OpenAI put its new frontier behind a partner application. Both moves happened on the same day, and they tell you where each lab thinks the advantage is. For your setup the practical read is simple: your Claude Code got stronger overnight, provided you reset the settings the upgrade quietly dropped.
+## Rival frontier, partner door only
 
-## Skipped, and why
+2. [OpenAI Voyager](https://community.openai.com/t/introducing-openai-voyager-and-gpt-ada/1444596) gives partner companies and research organisations access to GPT-Ada. OpenAI reports GPT-Ada agents raising GPT-6.3 Astra throughput in Codex by over 30% at comparable latency, method and sample unstated. No general Codex or API access, pricing or usage pool is stated. Promote when Ada reaches a buyable plan with run costs stated.
+**Verdict: watch, 2. OpenAI Voyager and GPT-Ada** · Effort: commitment · Evidence: vendor
 
-- [Codex 0.180.0-alpha.22](https://github.com/openai/codex/releases/tag/rust-v0.180.0-alpha.22) (alphas keep coming with no narrative notes; stable stays at 0.179.0)
-- [Claude Code nerf spike](https://www.nerfcheck.com/incidents/claude-code-spike-2026-12-22) (community-signal aggregator, unverified against any primary source)
-- [Claude 5.6 launch reel](https://www.instagram.com/reel/DhOb8AHzg8Z/) (social recap of a launch already covered from Anthropic's own page)
+3. [OpenCode native 0.1.0-preview.7](https://github.com/anomalyco/opencode/releases/tag/cli-rs-v0.1.0-preview.7) is a Rust terminal client sharing sessions, settings and the background server with existing OpenCode installs. It counts working subagents at any depth and shows cache hit rate and subagent spend in the sidebar. Preview status, vendor-tested on Linux x64 only. Promote when it leaves preview or other builds get vendor testing.
+**Verdict: watch, 3. OpenCode native preview** · Effort: 15 min · Evidence: repo
 
-Reset your effort, run one task you know well, and let GPT-Ada stay someone else's demo for now.
+## Passed on: alphas, aggregators, recaps
+
+- [Codex 0.180.0-alpha.22](https://github.com/openai/codex/releases/tag/rust-v0.180.0-alpha.22): pre-release, no narrative notes; stable stays at 0.179.0.
+- [Claude Code nerf spike](https://www.nerfcheck.com/incidents/claude-code-spike-2026-12-22): community-signal aggregator, unverified against primary sources.
+- [Claude 5.6 launch reel](https://www.instagram.com/reel/DhOb8AHzg8Z/): social recap of a launch covered from Anthropic's page.
+
+**Method and evidence**
+
+Window checked: 21-22 December 2026. Picks were read, not run; benchmark figures are vendor-reported with no checker error rate stated. A known-task rerun at reset effort bounds the try.
+
+Reset effort, run one familiar task, and compare against the 5.5 result before drawing conclusions about 5.6.
