@@ -17,7 +17,7 @@ skip: 5
 
 # Max effort bought almost nothing
 
-8 items checked across 19-20 December; two are worth trying, both untested here. Effort figures are estimates.
+8 items checked, 19-20 December; two are worth trying, both untested here. Efforts are estimates.
 
 **Verdicts**
 2 try · 1 watch · 5 skip
@@ -30,26 +30,44 @@ skip: 5
 
 ## LatentBench makes max the exception
 
-[LatentBench](https://latent.tokyo/en/articles/2026-12-20-latentbench-codex-claude-effort-cost) built one customer app eight ways on 19-20 December. Sol 6.2 and Astra 6.3 ran in Codex, Opus 5.5 and Fable 5.2 in Claude Code, each once at high and once at max. All eight builds passed all 10 functional checks and all 8 data-design checks. Sol stayed at 24 of 27 while cost rose from $0.44 to $1.37; Astra stayed at 24 from $1.89 to $3.23; Fable stayed at 25, taking 105 minutes and an estimated $39.00 at max against $7.13 at high. Only Opus moved, 24 to 26, from $2.43 to $10.07. Three of four models scored the same at max as at high for 1.7-5.5 times the estimated cost.
+[LatentBench](https://latent.tokyo/en/articles/2026-12-20-latentbench-codex-claude-effort-cost) built one customer app eight ways on 19-20 December. Sol 6.2 and Astra 6.3 ran in Codex; Opus 5.5 and Fable 5.2 in Claude Code; each once at high, once at max. All eight builds passed all 10 functional checks and all 8 data-design checks.
 
-The two Opus points were login throttling and CSV formula protection, both deliberately withheld from the brief. Max bought unprompted paranoia rather than better execution of specified work. That premium fits auth, exports, and anything touching other people's data; a specified, tested feature makes a poor default case.
+Sol stayed at 24 of 27, cost $0.44 to $1.37. Astra stayed at 24, $1.89 to $3.23. Fable stayed at 25, taking 105 minutes and an estimated $39.00 at max against $7.13 at high.
 
-Caveats: one run per cell, one task, costs estimated at API rates while running on subscriptions, and Astra graded the apps with its own error rate unreported. One run is discovery, not reliability. Direction still matches effort as a cheap routing lever. Leave high as the working default and name the reason before switching a session to max; "this feels important" is the $31.87 Fable lesson.
+Only Opus moved, 24 to 26, from $2.43 to $10.07. Three of four models scored the same at max as at high, for 1.7-5.5 times the estimated cost.
+
+The two Opus points were login throttling and CSV formula protection, both withheld from the brief. Max bought unprompted paranoia, not better execution of specified work.
+
+That premium fits auth, exports, and anything touching other people's data. A specified, tested feature makes a poor default case.
+
+Caveats: one run per cell, one task, costs estimated at API rates while running on subscriptions. Astra graded the apps; its error rate is unreported. One run is discovery, not reliability.
+
+Direction still matches effort as a cheap routing lever. Leave high as the default; name the reason before switching to max. "This feels important" is the $31.87 Fable lesson.
 
 **Verdict: try first, 1. LatentBench effort default** · Effort: 5 min · Evidence: measured study
 
 ## Fora Soft counts dollars, then accepted features
 
-[Fora Soft](https://www.forasoft.com/blog/article/ai-software-development-cost) measured and recomputed 18 days of team agent logs, 1-18 December, at list prices. In Opus 5.5, cache reads were 97.3% of tokens but 43-50% of cost, the range coming from unknown cache-write lifetime. Output was 0.4% of tokens and 17-20% of cost. Token counts point at reads; dollars point at writes and output.
+[Fora Soft](https://www.forasoft.com/blog/article/ai-software-development-cost) measured and recomputed 18 days of team agent logs, 1-18 December, at list prices. In Opus 5.5, cache reads were 97.3% of tokens but 43-50% of cost, the range coming from unknown cache-write lifetime.
 
-Returns are the number to steal. In one internal project, 95 of 205 tasks reaching review or testing came back at least once, a 53.7% first-pass rate, and every return repeats tokens and human review together. The cost-per-accepted-feature model assumes $100 an hour, 20 minutes of review, and $5 of tokens per attempt, so the roughly 10% token share is assumption-driven rather than measured. Fora Soft also sells cost audits; discount accordingly and keep the accounting shape. Track returns alongside usage: doubled rework makes a token saving fictional. Count finished, accepted changes in money and attention, failed attempts included.
+Output was a measured 0.4% of tokens and 17-20% of cost. Token counts point at reads; dollars point at writes and output.
+
+Returns are the number to steal. In one internal project, 95 of 205 tasks reaching review or testing came back at least once: a 53.7% first-pass rate, measured in its logs. Every return repeats tokens and human review together.
+
+The cost-per-accepted-feature model assumes $100 an hour, 20 minutes of review, and $5 of tokens per attempt. Its roughly 10% token share is assumption-driven, not measured. Fora Soft also sells cost audits; discount accordingly, keep the accounting shape.
+
+Track returns alongside usage: doubled rework makes a token saving fictional. Count finished, accepted changes in money and attention, failed attempts included.
 
 **Verdict: try second, 2. Fora Soft cost accounting** · Effort: 1 hour · Evidence: measured vendor logs
 
-3. [SWELSP](https://arxiv.org/abs/2612.29124) annotates bash search output with Language Server Protocol symbol identifiers that agents follow to definitions and references. Abstract results put API cost down 10.1-21.3% on SWE-bench Multilingual and 19.8-29.6% on SWE-QA with performance maintained [measured, preprint abstract]. Sample sizes and models are absent from the abstract, and no Claude Code path exists yet. Promote when full text and code check out.
+3. [SWELSP](https://arxiv.org/abs/2612.29124) annotates bash search output with Language Server Protocol symbol identifiers, followed to definitions and references. Abstract results put API cost down 10.1-21.3% on SWE-bench Multilingual and 19.8-29.6% on SWE-QA, performance maintained [measured, preprint abstract].
+
+Sample sizes and models are absent from the abstract; no Claude Code path exists yet. Promote when full text and code check out.
 **Verdict: watch, 3. SWELSP** · Effort: unknown until docs checked · Evidence: measured study, preprint
 
-Neither try requires an install, which lifts both over plugin-shaped options. Small samples bound the claim: one LatentBench task and one agency's logs. Treat both defaults as a one-week test against local sessions; max repeatedly catching missed security issues would change the ranking.
+Neither try requires an install, lifting both over plugin-shaped options. Small samples bound the claim: one LatentBench task, one agency's logs.
+
+Treat both defaults as a one-week test against local sessions. Max repeatedly catching missed security issues would change the ranking.
 
 ## Left out, with reasons
 

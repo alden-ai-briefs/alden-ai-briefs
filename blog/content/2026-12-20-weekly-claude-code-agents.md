@@ -17,7 +17,9 @@ skip: 6
 
 # Permission defaults were the release
 
-17 items checked across four daily briefs, 17-20 December; three are worth trying, all untested. A short first week, so trends are forming rather than settled. Ranking runs by impact on a typical setup, then evidence, then effort. Effort figures are estimates.
+17 items checked across four daily briefs, 17-20 December; three are worth trying, all untested. Registration metadata sits outside the check. A short first week, so trends are forming, not settled.
+
+Ranking runs by impact on a typical setup, then evidence, then effort. Efforts are estimates.
 
 **Verdicts**
 3 try · 8 watch · 6 skip
@@ -38,14 +40,22 @@ skip: 6
 
 ## Ranked tries
 
-1. [Claude Code 2.1.353](https://github.com/anthropics/claude-code/releases/tag/v2.1.353) is the update to take. Version 2.1.352 added `/code-review --stack`, reviewing a branch and everything stacked on it with findings grouped by branch, plus deny and ask rules targeting one MCP tool parameter such as a repo name. The next release fixed `/rewind` and `claude purge` paths that could delete files they should not touch, and headless JSON now keeps earlier turns in `earlier_results`. One 2.1.352 sandbox regression needed the 2.1.353 fix, so update to the newest patch rather than the feature release. Set one parameter rule on the riskiest MCP tool before trying stacked review.
+1. [Claude Code 2.1.353](https://github.com/anthropics/claude-code/releases/tag/v2.1.353) is the update to take. Version 2.1.352 added `/code-review --stack`, reviewing a branch and everything stacked on it, findings grouped by branch. It also added deny and ask rules targeting one MCP tool parameter, such as a repo name.
+
+The next release fixed `/rewind` and `claude purge` paths that could delete files they should not touch. Headless JSON now keeps earlier turns in `earlier_results`.
+
+One 2.1.352 sandbox regression needed the 2.1.353 fix, so update to the newest patch, not the feature release. Set one parameter rule on the riskiest MCP tool before trying stacked review.
 **Verdict: try first, 1. Claude Code 2.1.353** · Effort: 15 min · Evidence: primary changelog
 
-2. [Claude Code auto mode](https://claude.com/changelog/auto-mode-changes-february-16) carries a hard deadline worth clearing now. From 16 February 2027, auto mode requires server-side safety checks; Anthropic lists version floors for Claude Code, Desktop, the Agent SDKs, and GitHub Actions, and gateways must pass requests through unchanged to a Claude model. Missed floors can fail scripts, CI jobs, and runners without a clear error. A dull check is exactly the kind missed in February. Search everywhere `claude -p` runs, not only a laptop.
+2. [Claude Code auto mode](https://claude.com/changelog/auto-mode-changes-february-16) carries a hard deadline worth clearing now. From 16 February 2027, auto mode requires server-side safety checks. Anthropic lists version floors for Claude Code, Desktop, the Agent SDKs, and GitHub Actions; gateways must pass requests through unchanged to a Claude model.
+
+Missed floors can fail scripts, CI jobs, and runners without a clear error. A dull check is exactly the kind missed in February. Search everywhere `claude -p` runs, not only a laptop.
 **Verdict: try second, 2. Auto mode version check** · Effort: 5 min · Evidence: primary changelog
 
-3. [Gemini Helium](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/) earns a scoped test as a subagent worker, nothing more. Google pitches parallel subagents and scoped coding at $1.50 per million input tokens and $7.50 per million output, and OpenCode already defaults new Google AI plan sessions to Helium. Gains are Google's own measurements with task counts and checker error rate not stated, so no model switch rests on them. Run three bounded edits graded by diff and test result, count reverts, and compare against current spend.
-**Verdict: try third, 3. Gemini Helium** · Effort: 1 hour · Evidence: vendor
+3. [Gemini Helium](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/) earns a scoped test as a subagent worker, nothing more. Google pitches parallel subagents and scoped coding at $1.50 per million input tokens, $7.50 per million output. OpenCode already defaults new Google AI plan sessions to Helium.
+
+Gains are Google's own measurements, task counts and checker error rate unstated, so no model switch rests on them. Run three bounded edits graded by diff and test result, count reverts, compare against current spend.
+**Verdict: try third, 3. Gemini Helium** · Effort: 1 hour · Evidence: vendor, measured
 
 ## Eight watches, each waiting on a gate
 
@@ -62,19 +72,29 @@ skip: 6
 
 ## What changed
 
-Permission controls moved into the harness. Claude Code gained per-parameter MCP rules, Codex 0.179.0 began asking again before a sandboxed command retries without restrictions, and Anthropic dated server-side auto mode checks. Against that, two fleet tools shipped permission bypass as the default path. Vendors compete on unsupervised work made safe; community tools compete on friction removed. A worktree is not a sandbox, as Orca's docs state, and that sentence explains most of the week.
+Permission controls moved into the harness. Claude Code gained per-parameter MCP rules. Codex 0.179.0 began asking again before a sandboxed command retries without restrictions.
 
-Worker models moved the same way: Helium, Mistral previews, Sakana's pool, GitHub routing. Four items, coordinator spending less per worker, none with independent numbers.
+Anthropic dated server-side auto mode checks. Against that, two fleet tools shipped permission bypass as the default path. Vendors compete on unsupervised work made safe; community tools compete on friction removed.
+
+A worktree is not a sandbox, as Orca's docs state. That sentence explains most of the week.
+
+Worker models moved the same way: Helium, Mistral previews, Sakana's pool, GitHub routing. Four items, less spent per worker, none with independent numbers.
 
 ## Aged well, aged badly
 
-Orca on watch aged well. The permission-bypass default began as a secondary claim; Orca's docs confirmed new launches pre-fill each CLI's bypass flag, with Manual as the opt-out. Watch stays until that default flips.
+Orca on watch aged well. The permission-bypass default began as a secondary claim.
 
-cospan aged badly. A sandbox runtime test found default dispatch runs with permissions unrestricted, while `--restricted` gives read-only. cospan moved from try to watch because a cross-vendor handoff requiring remembered restraint is a footgun with good manners. SSH sessions and voice conversations took the same demotion: conveniences dressed as capabilities.
+Orca's docs confirmed new launches pre-fill each CLI's bypass flag, Manual as the opt-out. Watch stays until that default flips.
 
-Codex Persistent sits in the honest middle. Hours-long runs without a documented per-run budget cap remain a spending decision rather than a feature test. `/eval-builder` is similar: recall and noise over past PRs is a sound method needing a subscription, telemetry, and real history before grades mean anything.
+cospan aged badly. A sandbox runtime test found default dispatch runs with permissions unrestricted; `--restricted` gives read-only. cospan moved from try to watch: a cross-vendor handoff requiring remembered restraint is a footgun with good manners. SSH sessions and voice conversations took the same demotion, conveniences dressed as capabilities.
 
-Checking costs more than installing: grading diffs, setting restricted flags, reading training defaults, auditing forgotten CI. Fusion shows why. GitHub's Terminal-Bench 4.1 run, 66 tasks five times each, put Fusion Max at 71.2% for $6.02 against Claude Code Opus 5.5 Max at 65.8% for $14.30, energy modelled rather than measured. Routing probably saves money; the router vendor should not be the only measurer.
+Codex Persistent sits in the honest middle. Hours-long runs without a documented per-run budget cap remain a spending decision, not a feature test.
+
+`/eval-builder` is similar. Recall and noise over past PRs is a sound method, but grades need a subscription, telemetry, and real history first.
+
+Checking costs more than installing: grading diffs, setting restricted flags, reading training defaults, auditing forgotten CI. Fusion shows why. GitHub's Terminal-Bench version 4.1 run, 66 tasks five times each, put Fusion Max at a measured 71.2% for $6.02.
+
+Claude Code Opus 5.5 Max scored 65.8% for $14.30, energy modelled, not measured. Routing probably saves money; the router vendor should not be the only measurer.
 
 ## Agent counts got skipped, not briefed
 
@@ -87,6 +107,6 @@ Checking costs more than installing: grading diffs, setting restricted flags, re
 
 **Method and evidence**
 
-Checked 17-20 December across four dailies; vendor measurements and missing budget caps bound the model and fleet calls. Three checks decide next week: Helium revert rates on scoped edits, a stable Codex 0.180.0 with notes and a Persistent budget cap, and any fleet tool flipping its permission default. The permission split likely widens before closing, because bypass demos easier than restraint.
+Checked 17-20 December across four dailies; vendor measurements and missing budget caps bound the model and fleet calls. Three checks decide next week: Helium revert rates on scoped edits; a stable Codex 0.180.0 with notes and a Persistent budget cap; any fleet tool flipping its permission default. The permission split likely widens before closing, because bypass demos easier than restraint.
 
 Update Claude Code, run the auto mode check, and give Helium three gradeable tasks.

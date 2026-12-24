@@ -17,7 +17,9 @@ skip: 26
 
 # Skills moved into MCP; vetting did not
 
-45 items checked across 17-20 December; five picks are worth trying, two tested in a sandbox. A first week, so the ranking is a baseline. Ranking runs by impact, evidence, then effort; conditional patches sit lower. Effort figures are estimates.
+45 items checked, 17-20 December; five picks are worth trying, two sandbox-tested. A first week, so the ranking is a baseline.
+
+Ranking runs by impact, evidence, then effort; conditional patches sit lower. Efforts are estimates.
 
 **Verdicts**
 5 try · 14 watch · 26 skip
@@ -46,32 +48,42 @@ skip: 26
 
 ## Ranked tries, gate first
 
-1. [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) scans a skill before it runs and returns a risk score with a SAFE, CAUTION, or DO_NOT_INSTALL gate. Tested at version 2.13.8 static-only in a sandbox: a benign fixture scored 0 and SAFE, a synthetic malicious one 100 with all 9 planted behaviours caught. A fixture check is not a catch rate. Of 10 real skills scanned, sample unstated, 4 landed CAUTION for cross-references and phrasing. Budget waivers, keep `--no-llm` on, pin the version.
+1. [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) scans a skill before it runs, returning a risk score with a SAFE, CAUTION, or DO_NOT_INSTALL gate. Tested at version 2.13.8, static-only, in a sandbox, tool output checked: a benign fixture scored 0 and SAFE. A synthetic malicious one scored 100, all 9 planted behaviours caught.
+
+A fixture check is not a catch rate. Of 10 real skills scanned, sample unstated, 4 landed CAUTION for cross-references and phrasing. Budget waivers, keep `--no-llm` on, pin the version.
 **Verdict: try first, 1. NVIDIA SkillSpector** · Effort: 15 min · Evidence: repo, tested in sandbox
 
-2. [Skills from MCP servers](https://code.claude.com/docs/en/changelog) are generally available in Claude Code 2.1.353, per Anthropic's changelog, with supporting files read from the server as MCP resources. Connecting a server can mean accepting instructions that change without a local diff. Metadata and docs were checked, not executed code; the first accepted server skill needs a direct read.
+2. [Skills from MCP servers](https://code.claude.com/docs/en/changelog) are generally available in Claude Code 2.1.353, per Anthropic's changelog. Supporting files are read from the server as MCP resources.
+
+Connecting a server can mean accepting instructions that change without a local diff. Metadata and docs were checked, not executed code; the first accepted server skill needs a direct read.
 **Verdict: try, 2. Skills from MCP servers** · Effort: 15 min · Evidence: primary changelog
 
-3. [MCP reference servers v2.9.0](https://github.com/modelcontextprotocol/servers/releases/tag/v2.9.0) fixes a credential leak in `mcp-server-git` and a CPU denial-of-service in the filesystem server. Package managers rank filesystem 2.5.0 below older date versions, so date-versioned installs receive no upgrade offer. Running either server means checking the version directly and installing the fix explicitly; running neither means skipping the patch. Release notes were checked, not executed code.
+3. [MCP reference servers v2.9.0](https://github.com/modelcontextprotocol/servers/releases/tag/v2.9.0) fixes a credential leak in `mcp-server-git` and a CPU denial-of-service in the filesystem server. Package managers rank filesystem 2.5.0 below older date versions, so date-versioned installs get no upgrade offer. Running either server means checking the version directly and installing the fix explicitly.
+
+Running neither means skipping the patch. Release notes were checked, not executed code.
 **Verdict: try, 3. MCP reference servers v2.9.0** · Effort: 5 min · Evidence: primary changelog
 
-4. [MCP Python SDK v2.4.0](https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0) adds provisional Agent Skills support, with downloaded file sizes and SHA-256 digests verified by the client. Digests prove the listed file arrived, not that instructions deserve obedience. Python MCP builders should wrap provisional parts thinly and check the interpreter: Python 3.10 installs quietly stay on 2.3.0. Release notes and registration metadata were checked, not tool output.
+4. [MCP Python SDK v2.4.0](https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0) adds provisional Agent Skills support; the client verifies downloaded file sizes and SHA-256 digests. Digests prove the listed file arrived, not that instructions deserve obedience.
+
+Python MCP builders should wrap provisional parts thinly and check the interpreter: Python 3.10 installs quietly stay on 2.3.0. Release notes and registration metadata were checked, not tool output.
 **Verdict: try, 4. MCP Python SDK v2.4.0** · Effort: 15 min · Evidence: primary changelog
 
-5. [Graphify](https://github.com/Graphify-Labs/graphify) builds a local code graph queried instead of grepping. The small-repo sandbox test went the other way: one natural-language query returned 4,402 bytes where grep answered in 563. The try is segment-scoped to large repos grepped constantly, a segment still untested. Vendor benchmarks are vendor-run; identical local questions through both tools decide.
+5. [Graphify](https://github.com/Graphify-Labs/graphify) builds a local code graph, queried instead of grepping. The small-repo sandbox test went the other way: one natural-language query returned 4,402 bytes where grep answered in 563, as measured.
+
+The try is scoped to large repos grepped constantly, a segment still untested. Vendor benchmarks are vendor-run; identical local questions through both tools decide.
 **Verdict: try, 5. Graphify, large repos only** · Effort: 15 min · Evidence: repo, small-repo test in sandbox
 
 ## What changed in four days
 
-Both ends of skills-over-MCP landed within a day: Claude Code generally available 18 December, Python SDK serving provisionally in v2.4.0. Discovery outran trust; digests, receipts, and plan previews proved identity, never instruction safety.
+Both ends of skills-over-MCP landed within a day: Claude Code generally available 18 December, Python SDK serving provisionally in v2.4.0. Discovery outran trust. Digests, receipts, and plan previews proved identity, never instruction safety.
 
 ## Aged well, aged badly
 
-Postman's verify and SkillSpector aged well: server instructions need manifest checks and a gate. Graphify aged badly as a general try after grep won the small repo. find-skills held watch; the Snyk warning stays unverified at source.
+Postman's verify and SkillSpector aged well: server instructions need manifest checks and a gate. Graphify aged badly as a general try; grep won the small repo. find-skills held watch, the Snyk warning unverified at source.
 
 ## The watch tail is a trust queue
 
-Playwright MCP v0.0.88 moved from try to watch in this ranking: a patch for existing users rather than a new install. Fourteen watches follow, one trigger each.
+Playwright MCP v0.0.88 moved from try to watch in this ranking: a patch for existing users, not a new install. Fourteen watches follow, one trigger each.
 
 | Pick | Verdict | Effort | Evidence | Promotion trigger |
 |---|---|---|---|---|
@@ -121,6 +133,8 @@ Playwright MCP v0.0.88 moved from try to watch in this ranking: a patch for exis
 
 **Method and evidence**
 
-Checked 17-20 December; two tries executed in a sandbox, the rest read through docs, metadata, and release notes. Next checks: SkillSpector CAUTION rates on real installs against the small sample, Graphify against grep on a heavily grepped repo, servers newly shipping skills, and the SDK provisional API through its next minor.
+Checked 17-20 December; two tries sandbox-executed, the rest read through docs, metadata, and release notes. Next checks: SkillSpector CAUTION rates on real installs against the small sample.
 
-Run SkillSpector on the last skill added without a read; that scan shows whether the gate earns its place.
+Graphify against grep on a heavily grepped repo. Servers newly shipping skills, and the SDK provisional API through its next minor.
+
+Run SkillSpector on the last skill added without a read; the scan shows whether the gate earns its place.

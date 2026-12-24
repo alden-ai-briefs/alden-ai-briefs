@@ -49,7 +49,7 @@ Measured masking of old observations saved 19-36% with no cache discount, then c
 
 Preloading retrieved code failed the same accounting in that study. Read and search commands fell 18-34%, cost rose 33-42% at tenth-price cache, and resolution did not measurably improve.
 
-Open models in a minimal harness are not Claude Code, so percentages transfer loosely; the cache mechanism transfers directly. Batch removals at natural breaks and let search fetch evidence instead of preloading it.
+Open models in a minimal harness are not Claude Code, so percentages transfer loosely; the cache mechanism transfers directly. Batch removals at natural breaks and let search fetch evidence instead of preloading.
 
 **Verdict: try second, 2. Batch context removals** · Effort: 15 min · Evidence: measured study
 
@@ -59,13 +59,13 @@ Open models in a minimal harness are not Claude Code, so percentages transfer lo
 
 Small-task runs cut the other way in the same comparison. Two tasks, three runs each at medium effort through Claude Code and Codex; all checks passed. Astra cost less at API prices because Opus wrote two to three times as many output tokens.
 
-Model and harness are confounded and six runs are a sign, not a benchmark. Output length still belongs in routing beside input price.
+Model and harness are confounded and six runs are a sign, not a benchmark. Output length belongs in routing beside input price.
 
 **Verdict: try third, 3. 272K routing rule** · Effort: 15 min · Evidence: measured study
 
 ## Compression argues against itself
 
-4. [billion-context](https://github.com/ranxianglei/billion-context) lets the model call its own compression tool and revert when needed, a better design than blind truncation. It also sits in the request path and rewrites history, the cache break priced above. Promote when independent testing shows whole-task cost and quality at cache prices, not compression ratios.
+4. [billion-context](https://github.com/ranxianglei/billion-context) lets the model call its compression tool and revert when needed, a better design than blind truncation. It also sits in the request path and rewrites history, the cache break priced above. Promote when independent testing shows whole-task cost and quality at cache prices, not compression ratios.
 **Verdict: watch, 4. billion-context** · Effort: 1 hour · Evidence: repo
 
 ## Left out: social claims without receipts
@@ -80,4 +80,4 @@ Model and harness are confounded and six runs are a sign, not a benchmark. Outpu
 
 Window checked: 21-22 December 2026. Picks were read, not run; context percentages come from open models, not Claude Code. Silent defaults carry more risk than a visible retry from effort set too low.
 
-Pin effort levels, move context pruning to session breaks, and check which long requests cross 272K before the next routing change.
+Pin effort levels, move context pruning to session breaks, and check which long requests cross 272K before routing changes.

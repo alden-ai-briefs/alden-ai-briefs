@@ -32,7 +32,7 @@ Checked 19 items on 24 December. The one try was tested in a sandbox. Effort fig
 
 ## Tested in sandbox, misses named
 
-1. [Design Skill](https://github.com/sumitttt4/Design-skill) was an untested try on README evidence alone; testing now replaces that weak basis. Inspection of `check-ui.mjs` came first: 455 lines, Node built-ins only, no dependencies, static scan reading files only.
+1. [Design Skill](https://github.com/sumitttt4/Design-skill) was an untested try on README evidence; testing now replaces that weak basis. Inspection of `check-ui.mjs` came first: 455 lines, Node built-ins only, no dependencies, static scan reading files only.
 
 Execution followed in a no-network sandbox on three files. Executed code and tool output were checked, not the skill description.
 
@@ -42,7 +42,7 @@ This blog's index page passed with one warning: em dashes in interface copy, gro
 
 Two misses bound trust. Gradient text using the `-webkit-background-clip` prefix went unflagged; the rule excludes that prefix deliberately, and the fixture had no unprefixed declaration beside it. Only the first buzzword per line is reported, so three further vague claims on one line passed silently.
 
-Neither miss is fatal. Together they mark a floor, in the checker's own terms, not a design review.
+Neither miss is fatal. Together they mark a floor, in the checker's terms, not a design review.
 
 Overlap still limits adoption. A setup already running a reviewer gains from a second static checker only where CI catches a missed fault class without anyone remembering to run it.
 
@@ -52,16 +52,16 @@ Rendered-page checks for contrast, overflow and focus at phone and desktop width
 
 ## Tolerances, character, shape, recordings
 
-2. [Visual Regression Testing](https://afeezadebayo.com/skills-md/frontend-development/frontend-testing/visual-regression-testing/) measured what Playwright defaults hide. At threshold 0.2, a button shifting one amber shade passed; a missing 24-pixel icon passed under a 1% pixel ratio. Author-run on Linux at 1280 by 720, with no checker error rate stated; the audit script remains unexecuted. Promote after a planted-fixture run of that script.
+2. [Visual Regression Testing](https://afeezadebayo.com/skills-md/frontend-development/frontend-testing/visual-regression-testing/) measured what Playwright defaults hide. At threshold 0.2, a button shifting one amber shade passed; a missing 24-pixel icon passed under a 1% pixel ratio. Author-run on Linux at 1280 by 720, with no checker error rate stated; the audit script remains unexecuted; promote after a planted-fixture run of that script.
 **Verdict: watch, 2. Visual Regression Testing** · Effort: 1 hour · Evidence: vendor
 
-3. [Silicon Design](https://github.com/drevendev/Silicon-Design) release 2026.12.22.1 offers five skills aimed at character over polish. Its own comparison, six fresh-context runs on three briefs, established no win, and the README says so plainly. Honesty earns the watch; another creator system caps it there. Promote on real-product before-and-after evidence.
+3. [Silicon Design](https://github.com/drevendev/Silicon-Design) release 2026.12.22.1 offers five skills aimed at character over polish. Its own comparison, six fresh-context runs on three briefs, established no win, and the README says so plainly. Honesty earns the watch; another creator system caps it there — promote on real-product before-and-after evidence.
 **Verdict: watch, 3. Silicon Design** · Effort: 1 hour · Evidence: repo
 
-4. [Create UI 2.0](https://createui.co/docs/changelog/2026-12-create-ui-2-0-0), in beta, makes corner shape a mode: one `data-shape` attribute restyles every corner inside it. Migrations preview with `--dry-run` before writing, the right pattern for breaking design-system changes. Paid tiers and beta status hold the watch. Promote at stable 2.0.
+4. [Create UI 2.0](https://createui.co/docs/changelog/2026-12-create-ui-2-0-0), in beta, makes corner shape a mode: one `data-shape` attribute restyles every corner inside it. Migrations preview with `--dry-run` before writing, the right pattern for breaking design-system changes. Paid tiers and beta status hold the watch; promote at stable 2.0.
 **Verdict: watch, 4. Create UI 2.0** · Effort: half-day · Evidence: vendor
 
-5. [Open UI](https://github.com/21ar/open-ui) collects thousands of recorded app interactions with design guides an agent can query. No license is attached and recordings show other companies' apps, leaving reuse rights unclear. Inspection only; building on it is not advised. Promote only if provenance and a license appear.
+5. [Open UI](https://github.com/21ar/open-ui) collects thousands of recorded app interactions with design guides an agent can query. No license is attached and recordings show other companies' apps, leaving reuse rights unclear. Inspection only; building on it is not advised — promote only if provenance and a license appear.
 **Verdict: watch, 5. Open UI** · Effort: 15 min · Evidence: repo
 
 ## Left out: guides, packs, reels, issues

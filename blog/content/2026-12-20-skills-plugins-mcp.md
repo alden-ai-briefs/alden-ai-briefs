@@ -17,7 +17,7 @@ skip: 2
 
 # Your MCP server can ship its own manual now
 
-6 items checked; one is worth trying, untested. Release notes and registration metadata were vetted, not executed code or tool output. Effort figures are estimates.
+6 items checked; one is worth trying, untested. Release notes and registration metadata were vetted, not executed code or tool output. Efforts are estimates.
 
 **Verdicts**
 1 try · 3 watch · 2 skip
@@ -31,9 +31,13 @@ skip: 2
 
 ## Take the SDK, pin the provisional parts
 
-Client-side skills went generally available yesterday. Server-side support now pairs with it, so skills travel with their tools. [MCP Python SDK v2.4.0](https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0) adds provisional Agent Skills support under SEP-2640: install `mcp[skills]`, serve skills from disk or from a `SkillDefinition`, and consume them through `SkillsClientExtension`, which verifies downloaded file sizes and SHA-256 digests. A batteries-included OAuth client and provisional middleware for inspecting or rejecting outbound calls remove hand-rolled plumbing.
+Client-side skills went generally available yesterday; server-side support now pairs with it, so skills travel with tools. [MCP Python SDK v2.4.0](https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0) adds provisional Agent Skills support under SEP-2640. Install `mcp[skills]`; serve skills from disk or a `SkillDefinition`.
 
-The countercase sits in the same release notes. Skills, the extensions API, and middleware are provisional, so shapes can move in a 2.x minor; wrap them thinly and pin the exact version. Python 3.10 is dropped, and pip or uv on 3.10 quietly keeps installing 2.3.0, so an environment can look upgraded when it is not. Check the interpreter before anything else. A digest proves the downloaded file matches the server listing; instruction safety remains a separate judgment.
+`SkillsClientExtension` consumes them and verifies downloaded file sizes and SHA-256 digests. A batteries-included OAuth client and provisional middleware for inspecting or rejecting outbound calls remove hand-rolled plumbing.
+
+The countercase sits in the same release notes. Skills, the extensions API, and middleware are provisional; shapes can move in a 2.x minor. Wrap them thinly and pin the exact version.
+
+Python 3.10 is dropped, and pip or uv on 3.10 quietly keeps installing 2.3.0, so an environment can look upgraded when it is not. Check the interpreter first. A digest proves the file matches the server listing; instruction safety is a separate judgment.
 
 **Verdict: try first, 1. MCP Python SDK v2.4.0** · Effort: 15 min · Evidence: primary changelog
 
@@ -48,7 +52,7 @@ The countercase sits in the same release notes. Skills, the extensions API, and 
 4. [Knolo](https://github.com/HiveForensics-AI/knolo-core) mounts digest-pinned knowledge read-only over MCP and receipts each query. Its README admits verification proves integrity, not truth. Promote when a vetted pack needs sharing between agents.
 **Verdict: watch, 4. Knolo** · Effort: commitment · Evidence: repo
 
-A digest, a plan preview, and a receipt answer whether an artifact matches expectations. None answers whether an agent should obey the contents; that call stays per skill and per server. Budget vetting time or leave the server disconnected.
+A digest, a plan preview, and a receipt answer whether an artifact matches expectations. None answers whether an agent should obey the contents; that call stays per skill, per server. Budget vetting time or leave the server disconnected.
 
 ## Two skips, named
 

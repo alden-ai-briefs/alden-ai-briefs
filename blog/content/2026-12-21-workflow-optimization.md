@@ -35,9 +35,9 @@ Checked 13 items across 20-21 December. All three tries are untested. Effort fig
 
 1. [JustMao's Code Mode test](https://justmao.com/en/posts/claude-code-code-mode/) measured two hono tasks three times each way on Claude Code 2.1.353 with Opus 5.5. Counting test density across 27 middleware folders, total input fell from 269K to 109K tokens.
 
-Answers matched a separate script every time. Measured input cost, weighted at API cache prices, fell 42%, or 28% excluding the first cold-cache run without Code Mode. Runtime rose: 33.1 seconds against 27.9.
+Answers matched a script every time. Measured input cost, weighted at API cache prices, fell 42%, or 28% excluding the first cold-cache run without Code Mode. Runtime rose: 33.1 seconds against 27.9.
 
-The batch edit flatters less: measured input fell 40%, from 586K to 352K, diffs were byte-identical, and weighted cost fell only 6%. Nearly all the saving was cache reads, billed at a twentieth of base input, while Code Mode wrote slightly more new text to cache.
+The batch edit flatters less: measured input fell 40%, from 586K to 352K, diffs were byte-identical, and weighted cost fell only 6%. Nearly all saving was cache reads, billed at a twentieth of base input, while Code Mode wrote slightly more new text to cache.
 
 Batching wins when only a ranking comes back. The saving evaporates when the text to edit must be read.
 
@@ -51,7 +51,7 @@ Auto mode reviews the script once, not each call inside it. All three edit runs 
 
 Subscriptions and Console accounts lose Advisor on 5 January 2027 UTC; AWS Marketplace Enterprise and Anthropic-managed cloud routes follow on 20 January. `CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR=1` on Claude Code v2.1.353 or later keeps Advisor after shutoff. Anthropic recommends a single strong model through `/model` instead.
 
-Check for a saved `advisorModel` setting. Each advisor call re-reads the full conversation uncached. Keep the opt-in only where a named task shows the advisor catching what the main model missed; otherwise simplify to one model plus effort.
+Check saved `advisorModel` setting. Each advisor call re-reads the full conversation uncached. Keep the opt-in only where a named task shows the advisor catching what the main model missed; otherwise simplify to one model plus effort.
 
 **Verdict: try second, 2. Advisor deadline check** · Effort: 5 min · Evidence: primary docs/changelog
 

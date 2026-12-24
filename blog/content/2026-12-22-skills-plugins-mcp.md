@@ -34,7 +34,7 @@ Checked 9 items across 17-22 December. Both tries are untested. Effort figures a
 
 1. [SkillTotal 1.56.0](https://github.com/pezhik/skilltotal) hooks install attempts before commands run. The Claude Code plugin reads `npx`, `npm install`, `pip install`, `claude mcp add`, plugin installs and `npx skills add`, scans each named package locally, then decides. Malicious indicators are denied.
 
-High or critical risk prompts for a decision, as does anything unchecked. In CI those prompts become denials. That fail-closed default is worth copying even without adopting the tool.
+High or critical risk prompts for a decision, as does anything unchecked. In CI those prompts become denials. That fail-closed default is worth copying without adopting the tool.
 
 Reported detection recall and precision come from a maintainer-built corpus of 512 malicious and 432 benign samples, regenerated each release. The README states a perfect score guards against regressions and claims nothing about attacks in the wild. The registry sweep is stronger evidence: 42,578 of 47,860 official MCP registry components scanned.
 

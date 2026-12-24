@@ -65,7 +65,7 @@ With it on, idle tax is close to noise. Run `/context` fresh and compare with th
 The vendor measured its own agent, and single-turn gains of 40-61% fell to noise across whole sessions. Promote on independent reproduction of the effort effect.
 **Verdict: watch, 3. puq code harness optimisations** · Effort: unknown until docs checked · Evidence: vendor-run measured study
 
-4. A [messy-repo pointer test](https://dev.to/joshinamsterdamai/we-made-our-test-repo-messy-with-three-older-notes-that-disagree-claude-code-and-codex-still-4ffo), 17 December 2026, ran Claude Code and Codex 60 times over one decision buried in conflicting notes. Both picked the latest decision 60 of 60, pointer or not, but Claude Code flagged the conflict 10 of 10 times without a pointer and 1 of 10 with one.
+4. A [messy-repo pointer test](https://dev.to/joshinamsterdamai/we-made-our-test-repo-messy-with-three-older-notes-that-disagree-claude-code-and-codex-still-4ffo), 17 December 2026, ran Claude Code and Codex 60 times over one decision buried in conflicting notes. Both picked the latest decision 60 of 60, pointer or not. Claude Code flagged the conflict 10 of 10 times without a pointer, 1 of 10 with one.
 
 One decision, vendor-authored. Promote on a multi-decision replication.
 **Verdict: watch, 4. Messy-repo pointer test** · Effort: 15 min · Evidence: vendor-run measured study
@@ -86,4 +86,4 @@ The hourly range is arithmetic, not a measured bill. The point binds multi-seat 
 
 Checked 15-18 December; measured transcripts and runs carry the tries. One Mac and stub servers bound transfer; early summaries' quality cost remains unmeasured.
 
-Lower the idle-compact floor, then inspect the first turn back tomorrow; a return costing ten ordinary turns signals a settings bug, not a compressor purchase.
+Lower the idle-compact floor, then inspect tomorrow's first turn back. A return costing ten ordinary turns signals a settings bug, not a compressor purchase.

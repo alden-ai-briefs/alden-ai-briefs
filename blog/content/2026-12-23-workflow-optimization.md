@@ -33,9 +33,9 @@ Checked 9 items across 22-23 December. Both tries are untested. Effort figures a
 
 1. [AmpUp counted one co-founder's Claude Code logs two ways](https://www.ampup.ai/blog/claude-code-token-usage). Summing every log line gave 37.1 billion tokens over 28 full days; counting each reply once gave 19.1 billion.
 
-Thinking, text and tool-call lines can each repeat a reply's usage, so line sums bill replies repeatedly. Anthropic reportedly fixed the Stats display on 21 December in version 2.1.354, with no sign billing changed. Version checks come before quoting December totals.
+Thinking, text and tool-call lines can each repeat a reply's usage, so line sums bill replies repeatedly. Anthropic reportedly fixed the Stats display on 21 December in version 2.1.354, with no sign billing changed. Check versions before quoting December totals.
 
-The corrected split carries the value: in [the companion analysis](https://www.ampup.ai/blog/claude-code-wrapped), rereading was measured at 97.5% of tokens and 52% of list-price cost. Cache saving was 2.2% of tokens and 31% of cost; output was 0.3% of tokens and 17% of cost. Subagents took 76% of tokens.
+The corrected split carries the value: in [the companion analysis](https://www.ampup.ai/blog/claude-code-wrapped), measured rereading was 97.5% of tokens and 52% of list-price cost. Cache saving was 2.2% of tokens and 31% of cost; output was 0.3% of tokens and 17% of cost. Subagents took 76% of tokens.
 
 One heavy user with long sessions, measured by a vendor selling memory, with the year figure estimated from recent weeks: copy the audit, not the percentages. Count logs once per reply, split main from subagent, price each slice.
 
@@ -73,4 +73,4 @@ One host, one project, rework join unbuilt: still the denominator a provider rot
 
 Window checked: 22-23 December 2026. Audits were read, not rerun; single-user logs bound both tries. Acting on subagent share before local measurement risks trading visible spend for invisible retries.
 
-Update Claude Code, count one month of logs by reply, and split subagent cost before the next routing change.
+Update Claude Code, count one month of logs by reply, and split subagent cost before routing changes.
