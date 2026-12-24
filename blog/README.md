@@ -227,3 +227,20 @@ palettes per lane, seeded by slug+lane+verdicts, deterministic SVG
 Link soup replaced with pills/chips; lane/topic/digest grids flatten
 across days so sparse pages fill the width; hero carries a Worth-trying
 rail; lane heroes carry the latest cover. URLs/RSS GUIDs unchanged.
+
+## Art direction (2026-12-24 fourth pass)
+Black / dark rust / ink red + Samsung One UI frosted glass, murim ink
+motifs retained. Ten-agent component audit in
+redesign-2026-12-24/pass4-audits/. Glass: translucent warm layers,
+backdrop blur+saturate only on sticky chrome and hero rail (bounded),
+translucent fills without blur on cards/rows/prose, rim highlight,
+20-24px radii, soft neutral shadows (no offset ink shadows).
+Lane accents harmonised inside rust/red family (cinnabar, dark rust,
+crimson ink, ember brown); covers recoloured to the same family.
+Alignment fixes: card cover edge-to-edge by construction (card padding
+0, cover 100% 16/9 — the old bleed was clamped by img max-width,
+leaving a 32px white strip), flat grids have no day-head rows (no
+stranded single cards), article panel fills the shell with centred
+74ch measure, related = 4 filling the row, try thumbs full 16/9 cover
+(no cropped lettering), lane panel art uncropped. Detector clean,
+check-ui 0 failures, overflow none 412-2560 light+dark.
