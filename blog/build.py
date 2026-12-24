@@ -124,11 +124,14 @@ PASSTHROUGH = ("scale", "window", "skill_version")
 # (emoji, name, accent on light bg, accent on dark bg); both pass 4.5:1
 # as text on their scheme's background (detector-verified 2026-12-17).
 # Dark-only (pass 5): accent = A1 lane bright, used on dark ground.
+# Pass 8: all lanes in black/dark-rust/ink-red family, told apart by
+# shade (Agents ink-red, Extensions oxblood-rust, Design burnt rust,
+# Workflow tan-rust) + seal letter + cover motif, never slate/gold hues.
 LANES = {
-    "claude-code-agents": ("🤖", "Agents, Models & Harnesses", "#CC5340", "#CC5340"),
-    "skills-plugins-mcp": ("🧩", "Extensions: Skills, Plugins & MCP", "#A9C0C4", "#A9C0C4"),
+    "claude-code-agents": ("🤖", "Agents, Models & Harnesses", "#D45F4B", "#D45F4B"),
+    "skills-plugins-mcp": ("🧩", "Extensions: Skills, Plugins & MCP", "#C97A5E", "#C97A5E"),
     "design-ui-agents": ("🎨", "Design, UI & Product Craft", "#C96A3E", "#C96A3E"),
-    "workflow-optimization": ("⚡", "Workflow, Cost & Evidence", "#D9B96A", "#D9B96A"),
+    "workflow-optimization": ("⚡", "Workflow, Cost & Evidence", "#CE8A4E", "#CE8A4E"),
 }
 DISPLAY_ORDER = ["design-ui-agents", "skills-plugins-mcp",
                  "workflow-optimization", "claude-code-agents"]
@@ -159,7 +162,7 @@ frontmatter = _load_module("frontmatter", ROOT.parent / "tools" / "frontmatter.p
 CSS = """
 @font-face{font-family:Oswald;font-style:normal;font-weight:500 700;font-display:swap;src:url(__OSWALD__) format('woff2')}
 @font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500 600;font-display:swap;src:url(__CORMORANT__) format('woff2')}
-:root{color-scheme:dark;--void:#0A0908;--ink:#14110E;--panel:#1B1712;--bone:#EDE6DA;--ash:#D6CBB8;--dim:#BCAE99;--rust:#B23E1E;--rust-tx:#DE9168;--red:#9E2A1B;--red-tx:#E08A76;--frost:#CBD9DB;--gold:#D9B96A;--cream:#F3E7CE;--glass:rgba(24,20,16,.58);--glass-brd:rgba(237,230,218,.18);--line:rgba(237,230,218,.14);--ease:cubic-bezier(.22,1,.36,1);--disp:Oswald,'Arial Narrow',sans-serif;--serif:'Cormorant Garamond',Georgia,serif;--ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--prose:Charter,Georgia,'Times New Roman',serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+:root{color-scheme:dark;--void:#0A0908;--ink:#14110E;--panel:#1B1712;--bone:#EDE6DA;--ash:#D6CBB8;--dim:#BCAE99;--rust:#B23E1E;--rust-tx:#DE9168;--red:#9E2A1B;--red-tx:#E08A76;--frost:#D8C3B2;--cream:#F3E7CE;--glass:rgba(24,20,16,.58);--glass-brd:rgba(237,230,218,.18);--line:rgba(237,230,218,.14);--ease:cubic-bezier(.22,1,.36,1);--disp:Oswald,'Arial Narrow',sans-serif;--serif:'Cormorant Garamond',Georgia,serif;--ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--prose:Charter,Georgia,'Times New Roman',serif;--mono:ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{background:var(--void);color:var(--bone);font:400 16px/1.6 var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased;font-synthesis:none}
@@ -761,7 +764,8 @@ html{scroll-behavior:auto}
 /* cadence chip in rust family, not frost */
 .cadence{color:var(--rust-tx);border-color:rgba(206,122,82,.45)}
 /* card deks clamp so foot chips align across a row */
-.card .dek{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:none}
+.card .dek{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:none;padding-bottom:0;margin-bottom:14px}
+.lane-banner h3{color:var(--bone)}
 /* article measure widened, sidebar void reduced */
 .art-layout{grid-template-columns:minmax(0,820px) 340px}
 article.prose{max-width:820px}
@@ -960,8 +964,8 @@ def og_png():
     """
     void, red, cream, rust = (10, 9, 8), (158, 42, 27), (243, 231, 206), \
         (143, 52, 24)
-    lane_rgb = [(204, 83, 64), (169, 192, 196), (201, 106, 62),
-                (217, 185, 106)]  # A1 lane brights, LANES order
+    lane_rgb = [(212, 95, 75), (201, 122, 94), (201, 106, 62),
+                (206, 138, 78)]  # A1 lane brights, LANES order
     px = bytearray(bytes(void) * OG_WIDTH * OG_HEIGHT)
 
     def rect(x0, y0, x1, y1, rgb):
@@ -1030,7 +1034,8 @@ def og_png():
     bone = (237, 230, 218)
     text(580, 150, "ALDEN", 11, bone)
     text(580, 252, "AI BRIEFS", 11, bone)
-    rect(580, 386, 1090, 392, (178, 62, 30))
+    for i, rgb in enumerate(lane_rgb):  # four lane stripes, rust family
+        rect(580 + i * 128, 386, 580 + (i + 1) * 128 - 6, 392, rgb)
     text(580, 424, "TRY. WATCH.", 8, bone)
     text(580, 496, "SKIP.", 8, (194, 74, 36))
     raw = b"".join(b"\x00" + bytes(px[y * OG_WIDTH * 3:(y + 1) * OG_WIDTH * 3])
@@ -3240,10 +3245,10 @@ def _article_json_ld(a, section, tags, upd):
 # ---- Cover wall (pass 5): seeded 600x800 volume covers, A1 engine ----
 # Lane palettes: sky-top, sky-bottom, accent, bright, silhouette.
 _COVER_PAL = {
-    "claude-code-agents": ("#160B0C", "#2E0E0D", "#8E1B22", "#CC5340", "#0A0606"),
-    "skills-plugins-mcp": ("#0B1013", "#18262A", "#6E8B91", "#A9C0C4", "#06090B"),
+    "claude-code-agents": ("#160B0C", "#2E0E0D", "#8E1B22", "#D45F4B", "#0A0606"),
+    "skills-plugins-mcp": ("#120808", "#26100E", "#7E3524", "#C97A5E", "#0A0505"),
     "design-ui-agents": ("#150E09", "#2E1A0D", "#8F3418", "#C96A3E", "#0B0705"),
-    "workflow-optimization": ("#130F09", "#281D0E", "#A67C2E", "#D9B96A", "#0A0805"),
+    "workflow-optimization": ("#120C08", "#2B1A0E", "#9C5A28", "#CE8A4E", "#0A0805"),
 }
 _BONE, _ASH = "#EDE6DA", "#C9BFAE"
 COMPS = ["moon", "wave", "slash", "enso", "gate", "rain", "cliff", "stairs"]
@@ -3866,7 +3871,7 @@ def rss_xsl():
 <style>
 @font-face{font-family:Oswald;font-style:normal;font-weight:500 700;font-display:swap;src:url(__OSWALD__) format('woff2')}
 @font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500 600;font-display:swap;src:url(__CORMORANT__) format('woff2')}
-:root{color-scheme:dark;--void:#0A0908;--ink:#14110E;--panel:#1B1712;--bone:#EDE6DA;--ash:#D6CBB8;--dim:#BCAE99;--rust:#B23E1E;--rust-tx:#DE9168;--red:#9E2A1B;--cream:#F3E7CE;--frost:#CBD9DB;--line:rgba(237,230,218,.14);--glass:rgba(24,20,16,.58);--glass-brd:rgba(237,230,218,.18);--disp:Oswald,'Arial Narrow',sans-serif;--serif:'Cormorant Garamond',Georgia,serif;--ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+:root{color-scheme:dark;--void:#0A0908;--ink:#14110E;--panel:#1B1712;--bone:#EDE6DA;--ash:#D6CBB8;--dim:#BCAE99;--rust:#B23E1E;--rust-tx:#DE9168;--red:#9E2A1B;--cream:#F3E7CE;--frost:#D8C3B2;--line:rgba(237,230,218,.14);--glass:rgba(24,20,16,.58);--glass-brd:rgba(237,230,218,.18);--disp:Oswald,'Arial Narrow',sans-serif;--serif:'Cormorant Garamond',Georgia,serif;--ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--void);color:var(--bone);font:400 16px/1.6 var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased}
 ::selection{background:var(--red);color:var(--bone)}
@@ -3986,7 +3991,7 @@ def rss_css():
 @font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500 600;font-display:swap;src:url(__CORMORANT__) format('woff2')}
 rss{display:block;min-height:100vh;background:radial-gradient(560px 560px at 88% -6%,rgba(178,62,30,.45),rgba(178,62,30,0) 62%),radial-gradient(900px 520px at 4% 30%,rgba(158,42,27,.22),rgba(158,42,27,0) 60%),#0A0908;color:#EDE6DA;font:400 16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:clamp(28px,5vw,64px) clamp(16px,4vw,48px) 72px}
 channel{display:block;max-width:1100px;margin:0 auto}
-channel::before{content:"ALDEN · AI BRIEFS — RSS";display:flex;align-items:center;min-height:44px;padding-left:58px;background:url(/logo.png) left center/44px 44px no-repeat;font:600 13px system-ui,sans-serif;letter-spacing:.3em;color:#CBD9DB;margin-bottom:26px}
+channel::before{content:"ALDEN · AI BRIEFS — RSS";display:flex;align-items:center;min-height:44px;padding-left:58px;background:url(/logo.png) left center/44px 44px no-repeat;font:600 13px system-ui,sans-serif;letter-spacing:.3em;color:#D8C3B2;margin-bottom:26px}
 channel>title{display:block;font-family:Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;font-weight:700;font-size:clamp(46px,8.5vw,104px);line-height:.95}
 channel>title::after{content:"TRY. WATCH. SKIP.";display:block;color:#C24A24;font-size:.62em;margin-top:10px}
 channel>description{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:clamp(21px,2.6vw,30px);line-height:1.35;max-width:44ch;margin-top:18px}

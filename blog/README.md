@@ -244,3 +244,11 @@ stranded single cards), article panel fills the shell with centred
 74ch measure, related = 4 filling the row, try thumbs full 16/9 cover
 (no cropped lettering), lane panel art uncropped. Detector clean,
 check-ui 0 failures, overflow none 412-2560 light+dark.
+
+## Art direction (2026-12-24 eighth pass)
+A1 Cover Wall principle applied to every lane: Extensions slate and
+Workflow gold removed; all lane accents and cover palettes now sit in
+the black / dark-rust / ink-red family, distinguished by shade
+(Agents ink-red, Extensions oxblood-rust, Design burnt rust, Workflow
+tan-rust) plus seal letter and cover motif. Frost token warmed to
+bone-rose; OG lane stripes, chips, banners and styled RSS follow.
