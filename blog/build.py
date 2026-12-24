@@ -4403,10 +4403,9 @@ _SEAL_PATHS = (
     '<path d="M18.8 45 L26.9 29.4 L32 21.6 L34.1 25 L40.6 38.1 '
     'L45.3 45 L40.6 43.1 L35 35 L32 40.6 L26.3 46.6 L21.6 47.5 Z" '
     'fill="#F3E7CE"/>'
-    '<rect x="18.8" y="49.4" width="26.5" height="2.2" rx="1.1" '
+    '<rect x="22" y="49.4" width="20" height="2.2" rx="1.1" '
     'fill="#F3E7CE"/>'
-    '<circle cx="50.3" cy="13.7" r="2.1" fill="#F3E7CE" '
-    'opacity=".85"/>')
+    '<circle cx="46.2" cy="17.8" r="2.4" fill="#F3E7CE"/>')
 
 
 def logo_svg(size=44):
@@ -7000,7 +6999,7 @@ def logo_png(size=144, scale=1.0, bg=None, simple=None):
         simple = size <= 48  # favicon sizes: drop hairline/dot/slash
     red, cream = (158, 42, 27), (243, 231, 206)
     hair = tuple(int(red[i] * .55 + cream[i] * .45) for i in range(3))
-    ss = 4 if size <= 256 else 3 if size <= 512 else 2
+    ss = 4 if size <= 256 else 3
     n = size * ss
     px = bytearray(n * n * 4)
     if bg is not None:
@@ -7072,9 +7071,9 @@ def logo_png(size=144, scale=1.0, bg=None, simple=None):
             fill(y, off + hits[i] * unit, off + hits[i + 1] * unit,
                  cream)
         if not simple and 49.4 <= gy <= 51.6:           # ground slash
-            fill(y, off + 18.8 * unit, off + 45.3 * unit, cream)
+            fill(y, off + 22 * unit, off + 42 * unit, cream)
         if not simple:
-            disc_row(y, 50.3, 13.7, 2.1, cream, alpha=217)  # dot
+            disc_row(y, 46.2, 17.8, 2.4, cream)  # dot on enso track
     # box downsample, premultiplied so edges don't fringe dark
     out = bytearray(size * size * 4)
     area = ss * ss
@@ -7091,6 +7090,8 @@ def logo_png(size=144, scale=1.0, bg=None, simple=None):
                     b += px[i + 2] * alpha
                     a += alpha
             o = (oy * size + ox) * 4
+            if not a:
+                out[o:o + 3] = bytes(red)  # bleed vs dark fringe
             if a:
                 out[o] = r // a
                 out[o + 1] = g // a
@@ -9673,7 +9674,8 @@ def build_into(out, articles, source_hashes=None):
     (out / "icon-512.png").write_bytes(logo_png(512))
     (out / "icon-maskable-512.png").write_bytes(
         logo_png(512, scale=0.8, bg=(10, 9, 8)))
-    (out / "profile-round-1024.png").write_bytes(logo_png(1024))
+    (out / "profile-round-1024.png").write_bytes(
+        logo_png(1024, scale=32 / 31))  # disc bleeds to crop edge
     (out / "manifest.webmanifest").write_text(json.dumps({
         "name": SITE, "short_name": "Alden Briefs",
         "start_url": "/", "display": "standalone",
