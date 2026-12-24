@@ -230,7 +230,7 @@ a.chip:hover{border-color:rgba(206,122,82,.6)}
 .card .foot-chips{display:flex;gap:7px;flex-wrap:wrap;padding:0 18px 18px}
 .card .card-cad{display:flex;gap:10px;align-items:center;padding:14px 18px 0;color:var(--dim);font-size:13px}
 .card .card-meta{display:flex;gap:10px;align-items:center;padding:14px 18px 0;color:var(--dim);font-size:13px}
-.lane-name{font:600 11.5px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--rust-tx)}
+.lane-name{font:600 11.5px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--accent,var(--rust-tx))}
 .cadence{font:600 11px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--frost);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
 .vpill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:600;background:rgba(237,230,218,.08);border:1px solid var(--glass-brd);color:var(--ash)}
 .vpill i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
@@ -2726,13 +2726,10 @@ function fitGrid(box,shown,total){
   if(box.classList.contains("wall")&&shown===total){
     box.classList.remove("is-filtered");box.style.gridTemplateColumns="";return}
   if(box.classList.contains("wall"))box.classList.add("is-filtered");
-  var cols=Math.min(base,shown),best=1e9;
-  for(var c=base;c>=2;c--){
-    if(shown<=c)continue;
-    var rem=shown%c,score=(rem===0?0:c-rem)+(base-c)*0.5;
-    if(score<best){best=score;cols=c}
-  }
-  box.style.gridTemplateColumns="repeat("+Math.max(2,cols)+",1fr)";
+  var cols=Math.min(base,shown);
+  box.style.gridTemplateColumns=shown<base?
+    "repeat("+cols+",minmax(0,340px))":"repeat("+base+",1fr)";
+  box.style.justifyContent=shown<base?"start":"";
 }
 var refitters=[];
 /* A2 filter/search bars (button variant: wall + lane shelf) */
@@ -2925,26 +2922,21 @@ if(form){
     var hits=hitsFor(index,q);
     status.textContent=hits.length+" result"+(hits.length===1?"":"s")+
       " for \u201c"+q+"\u201d";
-    var comps=["moon","wave","slash","enso","gate","rain","cliff","stairs"];
-    var prev=[];
+    if(!hits.length){results.innerHTML='<p class="empty">'
+      +'No briefs match \u201c'+esc(q)+'\u201d. '
+      +'<a href="search">Clear the search</a> or try a lane, '
+      +'a tool name, or \u201ccache\u201d.</p>';return}
     results.innerHTML=hits.map(function(a){
-      var comp=a.motif||comps[0];
-      if(prev.slice(-4).indexOf(comp)>-1){
-        for(var k=0;k<comps.length;k++){
-          var cand=comps[(comps.indexOf(comp)+k)%comps.length];
-          if(prev.slice(-4).indexOf(cand)<0){comp=cand;break}
-        }
-      }
-      prev.push(comp);
-      var art=a.cover?a.cover.replace(/\.svg$/,"-"+comp+"-art.svg"):"";
+      var art=a.cover||"";
       return '<article class="card lane-'+a.laneKey+'">'+
-      (art?'<div class="artbox"><img class="cover-art" src="'+art+
-        '" alt="" loading="lazy" width="600" height="800"></div>':"")+
+      (art?'<a class="artbox" href="'+a.url+'" aria-label="'+esc(a.title)+
+        '"><img class="cover-art" src="'+art+
+        '" alt="" loading="lazy" width="600" height="800"></a>':"")+
       '<div class="card-meta"><span class="lane-name">'+esc(a.lane)+
       '</span><time datetime="'+a.date+'">'+esc(a.dateLabel)+"</time>"+
       (a.cadence!=="Daily"?'<span class="cadence">'+esc(a.cadence)+
         "</span>":"")+"</div>"+
-      '<h3><a href="'+a.url+'">'+esc(a.title)+"</a></h3>"+
+      '<h3 class="sr-only"><a href="'+a.url+'">'+esc(a.title)+"</a></h3>"+
       '<p class="dek">'+esc(a.dek)+"</p>"+
       '<div class="foot-chips">'+pill("try",a.try)+pill("watch",a.watch)+
       pill("skip",a.skip)+"</div></article>";
