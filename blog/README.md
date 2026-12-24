@@ -212,3 +212,18 @@ time (slug-seeded ink wash, lane accent, title, seal) at
 `/covers/<slug>.svg` (~1.5 KB, lazy-loaded, cached a day); og:image stays
 the PNG because SVG og support is spotty in social scrapers. Site chrome
 uses neutral voice and carries no personal name.
+
+## Art direction (2026-12-24 third pass)
+Whole-site murim ink, not accents: ink-black masthead/hero/lane-hero/
+footer in both modes, parchment rice-paper ground with fibre + aura
+washes in light, deep ink black in dark, vertical abstract brush-stroke
+marginalia (no fake calligraphy), seal stamps, brush-stroke heading
+rules, manhwa panel framing (2px ink borders, offset ink shadows).
+Logo is an enso ring broken by a sword-slash crossbar over a brush A
+(masthead, favicon, cover seal). Covers: 8 compositions (moon/mountains,
+wave, sword slash, enso, panel split, gate, rain, brush glyph) x 4
+palettes per lane, seeded by slug+lane+verdicts, deterministic SVG
+~7 KB avg; contact sheet in redesign-2026-12-24/pass3-covers-contact-sheet.png.
+Link soup replaced with pills/chips; lane/topic/digest grids flatten
+across days so sparse pages fill the width; hero carries a Worth-trying
+rail; lane heroes carry the latest cover. URLs/RSS GUIDs unchanged.

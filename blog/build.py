@@ -554,6 +554,302 @@ nav.primary,nav.lanes{mask-image:linear-gradient(90deg,#000 92%,transparent)}
 @media(prefers-reduced-motion:reduce){.card,.lane-panel{transition:none}
 .card:hover,.lane-panel:hover{transform:none}}
 footer a{color:var(--muted)}
+
+/* ===== Pass 3: whole-site murim ink (2026-12-24) =====
+   Ink-black masthead/hero/footer in both modes, parchment ground in
+   light, deep ink + aura in dark, panel framing with offset ink
+   shadows, brush dividers, seal stamps, vertical marginalia. */
+:root{--bg:light-dark(#f1e7d0,#07090d);--surface:light-dark(#fbf4e2,#10141b);
+--surface2:light-dark(#e9dcbc,#1a2029);--border:light-dark(#cdbb92,#2a3240);
+--border-strong:light-dark(#8f7c52,#546276);--text:light-dark(#221a10,#f2ecdc);
+--muted:light-dark(#5c4f36,#b3ab97);--ink:#0a0c10;--cream:#f6ecd4;--gold2:#e7c46a}
+body{background-image:
+ radial-gradient(60rem 26rem at 12% -6rem,light-dark(rgba(125,211,252,.28),rgba(56,150,220,.20)),transparent 65%),
+ radial-gradient(48rem 22rem at 92% -4rem,light-dark(rgba(231,196,106,.34),rgba(190,145,55,.18)),transparent 65%),
+ radial-gradient(light-dark(rgba(90,70,38,.16),rgba(230,215,180,.10)) 1px,transparent 1.5px);
+background-size:auto,auto,26px 26px}
+/* vertical calligraphy-style marginalia: abstract brush strokes */
+@media(min-width:1100px){body::before,body::after{content:"";position:fixed;
+top:9rem;bottom:4rem;width:14px;z-index:0;pointer-events:none;opacity:.5;
+background:var(--border-strong);
+clip-path:polygon(30% 0,75% 4%,55% 30%,85% 55%,45% 78%,70% 100%,25% 96%,40% 60%,15% 35%)}
+body::before{left:.9rem}body::after{right:.9rem;transform:scaleX(-1)}}
+main{position:relative;z-index:1;padding-top:1.4rem;max-width:92rem}
+/* Ink masthead */
+header.site{background:linear-gradient(180deg,#12151d,#07090d);
+border-bottom:3px solid var(--seal);color:var(--cream)}
+.masthead{max-width:92rem}
+.site-title a,header.site h1 a{color:var(--cream);font-family:var(--serif);
+font-size:1.3rem;letter-spacing:.01em}
+.mark{width:40px;height:40px;background:none;box-shadow:none;transform:rotate(-3deg);
+border-radius:8px;overflow:hidden}
+.mark svg{width:100%;height:100%;display:block}
+nav.primary a{color:#cfc7ae}
+nav.primary a[aria-current]{color:#fff;box-shadow:inset 0 -3px 0 var(--gold2)}
+.theme-toggle{color:var(--cream);border:1px solid #4a4436;border-radius:999px;
+padding:.3rem .85rem;min-height:40px;margin-left:.4rem}
+@media(hover:hover) and (pointer:fine){
+nav.primary a:hover,.theme-toggle:hover{color:#fff;background:#1d222d}}
+.lane-strip{background:light-dark(#e7d9b8,#0d1016);
+border-top:1px solid light-dark(#c9b586,#232a36)}
+.lane-strip .inner{max-width:92rem;gap:.4rem;padding:.45rem clamp(1rem,4vw,2.5rem)}
+.lane-strip a{border:1.5px solid var(--border-strong);border-radius:999px;
+min-height:40px;padding:.3rem .85rem;color:var(--text);
+background:light-dark(rgba(251,244,226,.75),rgba(20,25,34,.8))}
+.lane-strip a[aria-current]{background:var(--ink);color:var(--cream);
+border-color:var(--ink)}
+@media(hover:hover) and (pointer:fine){
+.lane-strip a:hover{border-color:var(--text);background:var(--surface2)}
+.lane-strip a[aria-current]:hover{background:var(--ink);color:var(--cream)}}
+/* Hero: ink panel, aura, seal, tries rail */
+.hero{display:grid;gap:1.5rem;position:relative;overflow:hidden;
+background:radial-gradient(34rem 18rem at 8% 0%,rgba(56,150,220,.34),transparent 65%),
+radial-gradient(28rem 16rem at 96% 12%,rgba(231,196,106,.30),transparent 65%),
+radial-gradient(20rem 14rem at 62% 110%,rgba(179,53,43,.30),transparent 65%),
+linear-gradient(135deg,#141926,#07090d 62%);
+color:var(--cream);border:2px solid #000;border-radius:10px;
+box-shadow:8px 8px 0 light-dark(rgba(34,26,16,.85),rgba(231,196,106,.35));
+padding:clamp(1.4rem,4vw,2.6rem);margin-bottom:2rem}
+.hero::before{display:none}
+.hero::after{content:"";position:absolute;right:1.2rem;top:1.2rem;width:54px;
+height:54px;margin:0;background:var(--seal);border-radius:7px;transform:rotate(-4deg);
+box-shadow:inset 0 0 0 3px rgba(255,243,218,.5);opacity:.95}
+.hero .kicker{color:var(--gold2);letter-spacing:.14em;text-transform:uppercase;
+font-size:.8rem}
+.hero h1{color:#fff}
+.hero .tagline{color:#d9d0b8}
+@media(min-width:980px){.hero{grid-template-columns:minmax(0,1.55fr) minmax(17rem,1fr)}}
+.hero-tries{background:rgba(246,236,212,.07);border:1px solid rgba(231,196,106,.45);
+border-radius:8px;padding:1rem 1.1rem;align-self:start}
+.hero-tries h2{margin:0 0 .6rem;font:700 .85rem var(--sans);letter-spacing:.14em;
+text-transform:uppercase;color:var(--gold2)}
+.hero-tries ul{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
+.hero-tries a{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;
+color:var(--cream);text-decoration:none;font-weight:650;line-height:1.35;
+padding:.5rem .65rem;border-radius:6px;background:rgba(0,0,0,.28);
+border:1px solid rgba(246,236,212,.16)}
+.hero-tries small{color:var(--gold2);font-weight:700;flex:none}
+@media(hover:hover) and (pointer:fine){
+.hero-tries a:hover{border-color:var(--gold2);background:rgba(0,0,0,.45)}}
+.browse a{background:transparent;color:inherit;border:1.5px solid currentColor;
+border-radius:999px}
+.hero .browse a{color:var(--cream);border-color:rgba(246,236,212,.6)}
+.hero .browse a strong{color:var(--gold2)}
+@media(hover:hover) and (pointer:fine){
+.browse a:hover{border-color:var(--seal);color:var(--seal)}
+.hero .browse a:hover{border-color:var(--gold2);color:#fff}}
+/* Page titles + lane hero */
+main>h1,.lane-hero h1{position:relative;padding-bottom:.7rem}
+main>h1::after,.lane-hero h1::after{content:"";display:block;height:9px;
+margin-top:.55rem;max-width:26rem;
+background:linear-gradient(90deg,var(--seal),var(--gold2) 55%,transparent);
+clip-path:polygon(0 35%,96% 0,100% 55%,4% 100%,0 70%)}
+.lane-hero{position:relative;overflow:hidden;border:2px solid #000;
+border-radius:10px;color:var(--cream);padding:clamp(1.3rem,3.5vw,2.2rem);
+margin-bottom:1.4rem;
+background:radial-gradient(30rem 16rem at 92% 0%,color-mix(in srgb,var(--accent) 55%,transparent),transparent 65%),
+linear-gradient(135deg,#151a26,#07090d 65%);
+box-shadow:8px 8px 0 light-dark(rgba(34,26,16,.85),rgba(231,196,106,.30))}
+.lane-hero .kicker{color:var(--gold2);font:700 .8rem var(--sans);
+letter-spacing:.16em;text-transform:uppercase;margin:0 0 .4rem}
+.lane-hero h1{font-family:var(--serif);font-size:clamp(2rem,4.5vw,3.1rem);
+line-height:1.08;margin:0;color:#fff}
+.lane-hero .page-dek{color:#d9d0b8;margin:.6rem 0 1rem}
+.lane-hero .browse a{color:var(--cream);border-color:rgba(246,236,212,.6)}
+.lane-hero .browse a:hover{color:#fff;border-color:var(--gold2)}
+.lane-hero .tags{margin-top:1rem}
+.lane-hero .pill{color:var(--cream);border-color:rgba(246,236,212,.45);
+background:rgba(0,0,0,.3)}
+.lane-hero .tags-label{color:var(--gold2)}
+.stat-row{display:flex;gap:.7rem;flex-wrap:wrap;margin:0 0 1.1rem;padding:0;border:0}
+.stat-row div{display:flex;align-items:baseline;gap:.5rem;
+border:1.5px solid var(--border-strong);border-radius:999px;
+padding:.35rem .95rem;background:var(--surface)}
+.lane-hero .stat-row div,.hero .stat-row div{background:rgba(0,0,0,.35);
+border-color:rgba(231,196,106,.5);color:var(--cream)}
+.stat-row b{font-size:1.25rem}
+.stat-row span{color:inherit;opacity:.85}
+/* Pills everywhere links were soup */
+.pill,.tags a{display:inline-flex;align-items:center;min-height:38px;
+padding:.32rem .85rem;border:1.5px solid var(--border-strong);
+border-radius:999px;background:var(--surface);color:var(--text);
+text-decoration:none;font:650 .875rem var(--sans);
+transition:border-color 150ms ease,transform 120ms var(--ease-out),background-color 150ms ease}
+@media(hover:hover) and (pointer:fine){
+.pill:hover,.tags a:hover{border-color:var(--seal);color:var(--seal);
+transform:translateY(-1px)}}
+.tags{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.tags-label{font:700 .8rem var(--sans);letter-spacing:.12em;
+text-transform:uppercase;color:var(--seal);margin-right:.2rem}
+.crumbs{gap:.5rem;align-items:center}
+.crumbs a{border:1.5px solid var(--border-strong);border-radius:999px;
+padding:.3rem .85rem;min-height:38px;display:inline-flex;align-items:center;
+background:var(--surface);color:var(--text);text-decoration:none;font-weight:700}
+.crumbs a:hover{border-color:var(--seal);color:var(--seal)}
+.page-dek a{display:inline-flex;align-items:center;min-height:38px;
+padding:.3rem .9rem;border:1.5px solid var(--border-strong);border-radius:999px;
+background:var(--surface);color:var(--text);text-decoration:none;font-weight:700;
+font-size:.95rem;vertical-align:middle}
+.page-dek a:hover{border-color:var(--seal);color:var(--seal)}
+footer{background:linear-gradient(180deg,#10131a,#07090d);color:#cfc7ae;
+border-top:3px solid var(--seal)}
+.foot{max-width:92rem;align-items:center}
+footer a{border:1.5px solid #4a4436;border-radius:999px;padding:.35rem .9rem;
+color:var(--cream);text-decoration:none;display:inline-flex;min-height:40px;
+align-items:center;margin:.15rem .1rem}
+footer a:hover{border-color:var(--gold2);color:#fff}
+/* Day headings: seal + brush */
+.day{margin-top:2.2rem}
+.day>h2{font-family:var(--serif);font-size:1.6rem;align-items:center}
+.day>h2::before{content:"";width:16px;height:16px;flex:none;background:var(--seal);
+border-radius:3px;transform:rotate(-4deg);
+box-shadow:inset 0 0 0 2px rgba(255,243,218,.55)}
+.day>h2 .count{margin-left:auto}
+/* Cards: manhwa panel framing, denser */
+.grid{gap:1.15rem}
+@media(min-width:1240px){.grid{grid-template-columns:repeat(4,1fr)}
+.grid.today{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:720px) and (max-width:1239px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:720px) and (max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}}
+.card{border:2px solid light-dark(#2a2114,#39424f);border-radius:8px;
+padding:1rem 1rem .95rem;gap:.5rem;
+box-shadow:5px 5px 0 light-dark(rgba(42,33,20,.28),rgba(0,0,0,.55))}
+.card.lead{padding:1rem 1rem .95rem}
+.card .cover,.card.lead .cover{width:calc(100% + 2rem);margin:-1rem -1rem .3rem;
+aspect-ratio:16/10;border-radius:5px 5px 0 0;border-bottom:2px solid light-dark(#2a2114,#39424f)}
+.card h2,.card h3,.card.lead h2,.card.lead h3{font-family:var(--serif);
+font-size:1.22rem;line-height:1.25}
+.card p{-webkit-line-clamp:2;font-size:.92rem}
+.card .tagrow{gap:.35rem}
+.card .tagrow span{border:1px solid var(--border);border-radius:999px;
+padding:.12rem .6rem;background:var(--surface2);font-size:.75rem}
+.chips{gap:.45rem}
+.chip{border:1.5px solid currentColor;border-radius:999px;padding:.18rem .7rem;
+background:light-dark(rgba(255,255,255,.55),rgba(0,0,0,.3))}
+@media(hover:hover) and (pointer:fine){
+.card:hover{transform:translate(-2px,-2px);
+box-shadow:8px 8px 0 light-dark(rgba(169,44,34,.45),rgba(231,196,106,.35));
+border-color:light-dark(#2a2114,#546276)}}
+/* Lane panels with cover art */
+.lane-panels{margin-top:1.6rem}
+.lane-panel{border:2px solid light-dark(#2a2114,#39424f);border-radius:8px;
+min-height:13.5rem;color:var(--cream);justify-content:flex-end;
+box-shadow:5px 5px 0 light-dark(rgba(42,33,20,.28),rgba(0,0,0,.55))}
+.lane-panel .panel-art{position:absolute;inset:0;width:100%;height:100%;
+object-fit:cover}
+.lane-panel::before{display:none}
+.lane-panel::after{content:"";position:absolute;inset:0;
+background:linear-gradient(180deg,transparent 30%,rgba(4,6,10,.88))}
+.lane-panel>*{position:relative;z-index:1}
+.lane-panel .glyph{color:var(--gold2);font-size:2rem;
+text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.lane-panel h2{color:#fff;font-family:var(--serif)}
+.lane-panel p{color:#e2d9c2}
+.lane-panel .n{color:var(--gold2);font-weight:750}
+@media(hover:hover) and (pointer:fine){
+.lane-panel:hover{transform:translate(-2px,-2px);
+box-shadow:8px 8px 0 light-dark(rgba(169,44,34,.45),rgba(231,196,106,.35))}}
+/* Filters compact panel */
+.filter-bar{background:var(--surface);border:1.5px solid var(--border-strong);
+border-radius:8px;padding:.7rem .9rem;margin-bottom:1.2rem;align-items:center}
+.filter-bar label{display:flex;align-items:center;gap:.5rem}
+.filter-bar select{min-height:42px;border-radius:999px;font-weight:650}
+.filter-count{padding-bottom:0}
+/* Tries: chapter rows with thumbs, two-up desktop */
+.try-list{gap:.9rem}
+@media(min-width:980px){.try-list{grid-template-columns:1fr 1fr}}
+.try-row{display:flex;gap:1rem;align-items:stretch;border:2px solid light-dark(#2a2114,#39424f);
+border-radius:8px;padding:.8rem;box-shadow:4px 4px 0 light-dark(rgba(42,33,20,.25),rgba(0,0,0,.5))}
+.try-thumb{width:9.5rem;flex:none;object-fit:cover;border-radius:5px;
+border:1.5px solid light-dark(#2a2114,#39424f)}
+.try-main{display:grid;gap:.3rem;align-content:start;min-width:0}
+.try-row .from a{color:var(--accent);font-weight:700}
+@media(max-width:560px){.try-thumb{width:6.2rem}}
+/* Article: framed parchment panel */
+.article-layout{max-width:78rem;gap:2rem}
+article.prose{background:var(--surface);border:2px solid light-dark(#2a2114,#39424f);
+border-radius:10px;padding:clamp(1.2rem,3.5vw,2.4rem);
+box-shadow:7px 7px 0 light-dark(rgba(42,33,20,.30),rgba(0,0,0,.55))}
+.article-cover{aspect-ratio:16/8;border:2px solid light-dark(#2a2114,#39424f);
+border-radius:7px;margin-bottom:1.1rem}
+.verdicts{border:0;padding:.2rem 0 .6rem;gap:.5rem}
+article.prose a{color:var(--accent);font-weight:600;
+text-decoration:underline;text-decoration-thickness:2px;
+text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent);
+text-underline-offset:3px;border-radius:3px}
+article.prose a:hover{text-decoration-color:var(--seal);color:var(--seal);
+background:light-dark(rgba(231,196,106,.30),rgba(231,196,106,.16))}
+article.prose h2{position:relative;padding-bottom:.45rem}
+article.prose h2::after{content:"";display:block;height:7px;margin-top:.4rem;
+max-width:15rem;background:linear-gradient(90deg,var(--seal),var(--gold2) 60%,transparent);
+clip-path:polygon(0 35%,96% 0,100% 55%,4% 100%,0 70%)}
+.toc{background:var(--surface);border:1.5px solid var(--border-strong);
+border-radius:8px;padding:.9rem 1rem}
+.pager a{border:2px solid light-dark(#2a2114,#39424f);border-radius:8px;
+box-shadow:4px 4px 0 light-dark(rgba(42,33,20,.25),rgba(0,0,0,.5))}
+.tag-list a{border-width:1.5px;border-color:var(--border-strong);
+box-shadow:3px 3px 0 light-dark(rgba(42,33,20,.22),rgba(0,0,0,.45))}
+.tag-list a:hover{border-color:var(--seal);color:var(--seal)}
+.search-box input{border:2px solid var(--border-strong);border-radius:999px;
+background:var(--surface)}
+.search-box button{border-radius:999px;background:var(--seal);border-color:var(--seal);
+color:#fff3da}
+@media(max-width:719px){
+.hero{padding:1.25rem 1.1rem;box-shadow:5px 5px 0 light-dark(rgba(34,26,16,.85),rgba(231,196,106,.35))}
+.hero::after{width:38px;height:38px;right:.9rem;top:.9rem}
+article.prose{padding:1.1rem 1rem;box-shadow:4px 4px 0 light-dark(rgba(42,33,20,.30),rgba(0,0,0,.55))}
+main{padding-top:1rem}}
+
+/* Pass 3 iteration 2 */
+.hero::after{display:none}
+.hero-main{min-width:0}
+.lane-hero{display:grid;gap:1.4rem}
+@media(min-width:980px){.lane-hero{grid-template-columns:minmax(0,1.5fr) minmax(18rem,.9fr)}
+.lane-hero-art{align-self:center;order:2}}
+.lane-hero-art{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:7px;
+border:2px solid rgba(246,236,212,.5);box-shadow:6px 6px 0 rgba(0,0,0,.5)}
+.grid.flat{margin-top:.4rem}
+.day-head{grid-column:1/-1;font-family:var(--serif);font-size:1.45rem;
+margin:1.6rem 0 .2rem;display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.day-head:first-child{margin-top:.4rem}
+.day-head::before{content:"";width:15px;height:15px;background:var(--seal);
+border-radius:3px;transform:rotate(-4deg);flex:none;
+box-shadow:inset 0 0 0 2px rgba(255,243,218,.55)}
+.day-head .count{font:550 .8125rem var(--sans);color:var(--muted);margin-left:auto}
+.day-head::after{content:"";flex-basis:100%;height:8px;
+background:linear-gradient(90deg,var(--seal),var(--gold2) 45%,transparent 80%);
+clip-path:polygon(0 35%,98% 0,100% 55%,2% 100%,0 70%)}
+.lane-panel .glyph{display:none}
+.lane-panel{min-height:15rem}
+.lane-panel::after{background:linear-gradient(180deg,transparent 22%,rgba(4,6,10,.92) 78%)}
+
+
+/* Pass 3 iteration 3: art crops show motif, not cover lettering */
+.try-thumb{object-position:84% 50%}
+.lane-panel .panel-art{object-position:82% 50%;transform:scale(1.55);
+transform-origin:82% 50%}
+.lane-panel h2{font-size:1.45rem}
+
+
+/* Pass 3 iteration 4: detector clean (no eyebrow caps, no repeating stripes) */
+.hero .kicker,.lane-hero .kicker{text-transform:none;letter-spacing:.02em;
+font-size:.95rem;font-weight:700}
+body{background-image:
+ radial-gradient(60rem 26rem at 12% -6rem,light-dark(rgba(125,211,252,.28),rgba(56,150,220,.20)),transparent 65%),
+ radial-gradient(48rem 22rem at 92% -4rem,light-dark(rgba(231,196,106,.34),rgba(190,145,55,.18)),transparent 65%),
+ radial-gradient(light-dark(rgba(90,70,38,.16),rgba(230,215,180,.10)) 1px,transparent 1.5px);
+background-size:auto,auto,26px 26px}
+@media(min-width:1100px){body::before,body::after{
+background:
+ linear-gradient(var(--border-strong),var(--border-strong)) 50% 0/100% 9% no-repeat,
+ linear-gradient(var(--seal),var(--seal)) 50% 14%/100% 2.5% no-repeat,
+ linear-gradient(var(--border-strong),var(--border-strong)) 50% 30%/100% 13% no-repeat,
+ linear-gradient(var(--gold2),var(--gold2)) 50% 52%/100% 2.5% no-repeat,
+ linear-gradient(var(--border-strong),var(--border-strong)) 50% 68%/100% 10% no-repeat,
+ linear-gradient(var(--seal),var(--seal)) 50% 88%/100% 2.5% no-repeat,
+ linear-gradient(var(--border-strong),var(--border-strong)) 50% 100%/100% 7% no-repeat}}
+.hero-tries h2,.tags-label{text-transform:none;letter-spacing:.02em}
+
 @media print{
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;
 --bg:#fff;--surface:#fff;--surface2:#fff;--text:#000;--muted:#44403a;
@@ -1571,7 +1867,23 @@ def _feed_links(feed="rss.xml"):
 # 404'd /favicon.ico). Data URI keeps dist self-contained; cobalt
 # matches the link accent. Spaces are %20 -- a raw space in a data
 # URI href is not a valid URL character.
-FAVICON = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2710%27%20fill%3D%27%23b3352b%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%275%27%20width%3D%2754%27%20height%3D%2754%27%20rx%3D%276%27%20fill%3D%27none%27%20stroke%3D%27%23fff8ec%27%20stroke-opacity%3D%27.65%27%20stroke-width%3D%272.5%27%2F%3E%3Ctext%20x%3D%2732%27%20y%3D%2745%27%20text-anchor%3D%27middle%27%20font-family%3D%27Georgia%2Cserif%27%20font-size%3D%2736%27%20font-weight%3D%27700%27%20fill%3D%27%23fff8ec%27%3EA%3C%2Ftext%3E%3Cpath%20d%3D%27M10%2054%20C24%2050%2042%2056%2056%2052%27%20stroke%3D%27%23fff8ec%27%20stroke-width%3D%273%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.8%27%2F%3E%3C%2Fsvg%3E">')
+FAVICON = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%279%27%20fill%3D%27%23a92c22%27%2F%3E%3Cpath%20d%3D%27M50%2020%20A20%2020%200%201%200%2054%2038%27%20fill%3D%27none%27%20stroke%3D%27%23fff3da%27%20stroke-width%3D%275.5%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M21%2046%20L32%2019%20L43%2046%27%20fill%3D%27none%27%20stroke%3D%27%23fff3da%27%20stroke-width%3D%275%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M13%2039%20C26%2034%2040%2041%2053%2034%27%20fill%3D%27none%27%20stroke%3D%27%23e7c46a%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E">')
+
+def logo_svg(cls="mark"):
+    """Enso ring broken by a sword-slash crossbar over a brush A.
+    Reads at 16px (ring + A) and at masthead size (slash + seal)."""
+    return (f'<span class="{cls}" aria-hidden="true"><svg viewBox="0 0 64 64" '
+            'focusable="false"><rect width="64" height="64" rx="9" '
+            'fill="#a92c22"/><rect x="4" y="4" width="56" height="56" rx="6" '
+            'fill="none" stroke="#fff3da" stroke-opacity=".45" '
+            'stroke-width="2"/>'
+            '<path d="M50 20 A20 20 0 1 0 54 38" fill="none" '
+            'stroke="#fff3da" stroke-width="5.5" stroke-linecap="round"/>'
+            '<path d="M21 46 L32 19 L43 46" fill="none" stroke="#fff3da" '
+            'stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
+            '<path d="M13 39 C26 34 40 41 53 34" fill="none" '
+            'stroke="#e7c46a" stroke-width="4" stroke-linecap="round"/>'
+            '</svg></span>')
 
 
 def lane_css():
@@ -1836,7 +2148,7 @@ def page(title, body, accent="#7c3aed", feed="rss.xml", canonical=None,
 </head><body>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site"><div class="masthead">
-<{site_tag}{site_cls}><a href="{BASE}/"><span class="mark" aria-hidden="true">A</span>{SITE}</a></{site_tag}>
+<{site_tag}{site_cls}><a href="{BASE}/">{logo_svg()}{SITE}</a></{site_tag}>
 <nav class="primary" aria-label="Site">{nav}</nav>{theme_btn}</div>
 <div class="lane-strip"><div class="inner">
 <nav aria-label="Lanes" style="display:contents">{lane_strip}</nav>
@@ -1923,49 +2235,171 @@ def _article_json_ld(a, section, tags, upd):
     return f'<script type="application/ld+json">{payload}</script>'
 
 
+_COVER_PAL = {
+    # lane -> variants (bg1, bg2, accent, accent2, title ink, paper?)
+    "claude-code-agents": [
+        ("#0a0f1e", "#131b36", "#7dd3fc", "#a78bfa", "#f2f7ff", False),
+        ("#150e2a", "#241447", "#a78bfa", "#7dd3fc", "#f5f0ff", False),
+        ("#071418", "#0d2b33", "#67e8f9", "#a78bfa", "#ecfeff", False),
+        ("#efe6d0", "#e3d3ae", "#4338ca", "#b3352b", "#1d1830", True),
+    ],
+    "skills-plugins-mcp": [
+        ("#04150f", "#0a2e22", "#2dd4bf", "#a3e635", "#ecfdf5", False),
+        ("#0b1a12", "#173d2a", "#6ee7b7", "#e7c46a", "#f0fdf4", False),
+        ("#071a1c", "#0e3438", "#22d3ee", "#2dd4bf", "#ecfeff", False),
+        ("#ece5cf", "#ddd0ab", "#0f766e", "#b3352b", "#12241c", True),
+    ],
+    "design-ui-agents": [
+        ("#1c0710", "#3b0f22", "#fb7185", "#e7c46a", "#fff1f2", False),
+        ("#200a08", "#42150e", "#fda4af", "#fb923c", "#fff7ed", False),
+        ("#160a24", "#2e1450", "#f0abfc", "#fb7185", "#fdf4ff", False),
+        ("#f2e7d3", "#e6d2b4", "#be123c", "#4338ca", "#2a0f18", True),
+    ],
+    "workflow-optimization": [
+        ("#180f02", "#3a2405", "#fbbf24", "#f59e0b", "#fffbeb", False),
+        ("#140b1e", "#2c1a08", "#e7c46a", "#fbbf24", "#fefce8", False),
+        ("#0d1305", "#27330c", "#a3e635", "#fbbf24", "#f7fee7", False),
+        ("#efe4c8", "#e0cb9c", "#92400e", "#b3352b", "#2a1a05", True),
+    ],
+}
+
+
+def _cover_art(rng, tpl, acc, acc2, paper):
+    """Murim motifs, original geometry only. 800x450 canvas."""
+    ink = "#241d12" if paper else "#05070a"
+    glow = f'filter="url(#b)"'
+    o = []
+    if tpl == 0:  # moon over layered mountains
+        mx, my = rng.randint(520, 680), rng.randint(80, 150)
+        o.append(f'<circle cx="{mx}" cy="{my}" r="86" fill="{acc}" opacity=".9"/>'
+                 f'<circle cx="{mx}" cy="{my}" r="130" fill="{acc}" opacity=".28" {glow}/>')
+        for i, (base, op) in enumerate(((300, .45), (345, .65), (392, .9))):
+            pts = " ".join(f"{x},{base - rng.randint(0, 90)}"
+                           for x in range(-40, 881, 115))
+            o.append(f'<polygon points="{pts} 840,450 -40,450" fill="{ink}" opacity="{op}"/>')
+        o.append(f'<path d="M{mx-150} {my+120} q60 -26 120 0 q60 26 130 2" stroke="{acc2}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>')
+    elif tpl == 1:  # great wave arcs
+        for i in range(7):
+            r = 90 + i * 62
+            o.append(f'<path d="M{-80+i*26} 470 A{r} {r} 0 0 1 {r-40} {450-r}" fill="none" stroke="{acc if i % 2 else acc2}" stroke-width="{13-i}" opacity="{.85-i*.09:.2f}" stroke-linecap="round"/>')
+        o.append(f'<circle cx="{rng.randint(600,700)}" cy="105" r="52" fill="{acc2}" opacity=".9"/>')
+        for _ in range(26):
+            o.append(f'<circle cx="{rng.randint(30,770)}" cy="{rng.randint(30,300)}" r="{rng.randint(2,6)}" fill="{acc}" opacity=".65"/>')
+    elif tpl == 2:  # sword slash diagonal + speed lines
+        o.append(f'<polygon points="0,450 800,60 800,450" fill="{ink}" opacity=".55"/>')
+        o.append(f'<path d="M-20 430 L820 40" stroke="{acc}" stroke-width="16" stroke-linecap="round"/>'
+                 f'<path d="M-20 448 L820 58" stroke="{acc2}" stroke-width="5" stroke-linecap="round" opacity=".85"/>')
+        for i in range(9):
+            y = 60 + i * 42 + rng.randint(-8, 8)
+            x = rng.randint(380, 620)
+            o.append(f'<path d="M{x} {y} L{x+rng.randint(90,200)} {y-rng.randint(18,44)}" stroke="{acc}" stroke-width="4" stroke-linecap="round" opacity=".55"/>')
+        o.append(f'<circle cx="640" cy="330" r="120" fill="{acc}" opacity=".30" {glow}/>')
+    elif tpl == 3:  # enso ring + aura
+        cx, cy = rng.randint(560, 660), rng.randint(150, 220)
+        o.append(f'<circle cx="{cx}" cy="{cy}" r="165" fill="{acc}" opacity=".30" {glow}/>')
+        o.append(f'<path d="M{cx+118} {cy-88} A148 148 0 1 0 {cx+140} {cy+52}" fill="none" stroke="{acc}" stroke-width="30" stroke-linecap="round" opacity=".92"/>')
+        o.append(f'<path d="M{cx-90} {cy+40} C{cx-20} {cy+8} {cx+60} {cy+58} {cx+128} {cy+18}" stroke="{acc2}" stroke-width="9" fill="none" stroke-linecap="round"/>')
+        for _ in range(18):
+            o.append(f'<circle cx="{rng.randint(20,780)}" cy="{rng.randint(20,430)}" r="{rng.randint(2,5)}" fill="{acc2}" opacity=".6"/>')
+    elif tpl == 4:  # manhwa panel split
+        split = rng.randint(430, 540)
+        o.append(f'<polygon points="{split},0 800,0 800,450 {split-130},450" fill="{ink}" opacity=".62"/>')
+        o.append(f'<path d="M{split} 0 L{split-130} 450" stroke="{acc}" stroke-width="7"/>')
+        o.append(f'<circle cx="{split+150}" cy="140" r="74" fill="{acc2}" opacity=".9"/>')
+        for i in range(5):
+            y = 280 + i * 34
+            o.append(f'<path d="M{split-40+i*18} {y} L800 {y-46}" stroke="{acc}" stroke-width="5" opacity=".5" stroke-linecap="round"/>')
+        o.append(f'<rect x="0" y="398" width="800" height="52" fill="{ink}" opacity=".7"/>')
+    elif tpl == 5:  # gate pillars + hanging moon
+        for x in (560, 680):
+            o.append(f'<rect x="{x}" y="90" width="34" height="360" fill="{ink}" opacity=".88"/>')
+        o.append(f'<path d="M520 96 C620 66 720 66 790 92 L790 122 C700 98 610 98 520 124 Z" fill="{ink}" opacity=".92"/>')
+        o.append(f'<circle cx="622" cy="215" r="58" fill="{acc}" opacity=".95"/>'
+                 f'<circle cx="622" cy="215" r="105" fill="{acc}" opacity=".28" {glow}/>')
+        o.append(f'<path d="M0 420 C200 398 420 430 800 404 L800 450 L0 450 Z" fill="{ink}" opacity=".8"/>')
+        for _ in range(14):
+            o.append(f'<circle cx="{rng.randint(20,500)}" cy="{rng.randint(24,240)}" r="{rng.randint(2,4)}" fill="{acc2}" opacity=".7"/>')
+    elif tpl == 6:  # rain / aura vertical strokes
+        for i in range(34):
+            x = rng.randint(0, 800); y = rng.randint(-40, 320)
+            ln = rng.randint(50, 150)
+            o.append(f'<path d="M{x} {y} L{x-14} {y+ln}" stroke="{acc if i % 3 else acc2}" stroke-width="{rng.randint(3,7)}" stroke-linecap="round" opacity="{rng.uniform(.25,.8):.2f}"/>')
+        o.append(f'<ellipse cx="620" cy="400" rx="300" ry="90" fill="{acc}" opacity=".32" {glow}/>')
+        o.append(f'<path d="M0 416 C220 394 480 428 800 400 L800 450 L0 450 Z" fill="{ink}" opacity=".82"/>')
+    else:  # big brush glyph stroke + rays
+        cx, cy = 615, 205
+        for i in range(12):
+            import math
+            ang = i * math.pi / 6 + rng.uniform(-.06, .06)
+            x2 = cx + 340 * math.cos(ang); y2 = cy + 340 * math.sin(ang)
+            o.append(f'<path d="M{cx} {cy} L{x2:.0f} {y2:.0f}" stroke="{acc}" stroke-width="10" opacity=".20" stroke-linecap="round"/>')
+        o.append(f'<path d="M{cx-95} {cy+130} C{cx-40} {cy-40} {cx+30} {cy-120} {cx+95} {cy-150}" stroke="{acc}" stroke-width="34" fill="none" stroke-linecap="round" opacity=".92"/>')
+        o.append(f'<path d="M{cx-120} {cy+30} C{cx-30} {cy-6} {cx+70} {cy+44} {cx+135} {cy-6}" stroke="{acc2}" stroke-width="13" fill="none" stroke-linecap="round"/>')
+        o.append(f'<circle cx="{cx}" cy="{cy}" r="150" fill="{acc2}" opacity=".22" {glow}/>')
+    # ink splatter, every template
+    for _ in range(16):
+        o.append(f'<circle cx="{rng.randint(0,800)}" cy="{rng.randint(0,450)}" r="{rng.randint(1,5)}" fill="{acc}" opacity="{rng.uniform(.25,.75):.2f}"/>')
+    return "".join(o)
+
+
 def cover_svg(a):
-    """Deterministic murim ink-wash cover, seeded by slug. SVG only:
-    small, cached, no external art. og:image stays the PNG (SVG og
-    support is spotty in social scrapers)."""
-    emoji, name, color, dark = LANES[a["lane"]]
-    seed = int(hashlib.sha256(str(a["slug"]).encode()).hexdigest()[:8], 16)
-    cx1, cy1 = 120 + seed % 420, 40 + (seed >> 4) % 140
-    cx2, cy2 = 480 + (seed >> 8) % 260, 240 + (seed >> 12) % 150
+    """Deterministic murim cover: 8 compositions x 4 lane palettes,
+    seeded by slug+lane+verdicts. Adjacent articles differ in template,
+    palette and geometry. SVG only, few KB, cached; og:image stays PNG."""
+    import random
     title = str(a["title"]).strip()
+    seed_src = f"{a['slug']}|{a['lane']}|{a.get('try')}|{a.get('watch')}"
+    seed = int(hashlib.sha256(seed_src.encode()).hexdigest()[:12], 16)
+    rng = random.Random(seed)
+    pals = _COVER_PAL[a["lane"]]
+    bg1, bg2, acc, acc2, ink_text, paper = pals[(seed >> 5) % len(pals)]
+    tpl = seed % 8
     words, lines, cur = title.split(), [], ""
     for w in words:
-        if len(cur) + len(w) + 1 > 24 and cur:
+        if len(cur) + len(w) + 1 > 23 and cur:
             lines.append(cur); cur = w
         else:
             cur = (cur + " " + w).strip()
     if cur:
         lines.append(cur)
     lines = lines[:3]
+    size = 47 if max(len(x) for x in lines) <= 20 else 41
     tspans = "".join(
-        f'<tspan x="56" dy="{0 if i == 0 else 52}">{html.escape(ln)}</tspan>'
-        for i, ln in enumerate(lines))
+        f'<tspan x="54" dy="{0 if i == 0 else size + 9}">'
+        f'{html.escape(ln)}</tspan>' for i, ln in enumerate(lines))
     cad = cadence(a)
     meta = f"{LANE_SHORT[a['lane']]} · {_fmt_date(a['date'])}"
     if cad != "Daily":
         meta += f" · {cad}"
+    tries = verdict_count(a, "try")
+    pips = "".join(
+        f'<circle cx="{58 + i * 26}" cy="402" r="8" fill="{acc}"/>'
+        for i in range(min(tries, 6)))
+    scrim = "#f6ecd4" if paper else "#04060a"
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="{html.escape(title, quote=True)}">
 <defs><filter id="b" x="-40%" y="-40%" width="180%" height="180%">
-<feGaussianBlur stdDeviation="46"/></filter>
+<feGaussianBlur stdDeviation="42"/></filter>
 <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="#101318"/><stop offset="1" stop-color="#07090c"/>
+<stop offset="0" stop-color="{bg2}"/><stop offset="1" stop-color="{bg1}"/>
+</linearGradient>
+<linearGradient id="s" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="{scrim}" stop-opacity=".72"/>
+<stop offset=".62" stop-color="{scrim}" stop-opacity=".28"/>
+<stop offset="1" stop-color="{scrim}" stop-opacity="0"/>
 </linearGradient></defs>
 <rect width="800" height="450" fill="url(#g)"/>
-<circle cx="{cx1}" cy="{cy1}" r="190" fill="{dark}" opacity=".38" filter="url(#b)"/>
-<circle cx="{cx2}" cy="{cy2}" r="150" fill="#e7c46a" opacity=".16" filter="url(#b)"/>
-<path d="M0 392 C180 372 360 402 540 384 C650 373 740 382 800 376 L800 450 L0 450 Z" fill="#000" opacity=".45"/>
-<path d="M40 356 C220 344 420 362 620 350 C690 346 750 350 790 347" stroke="{dark}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/>
-<text x="56" y="86" font-family="Georgia,serif" font-size="25" fill="{dark}" letter-spacing="2">{html.escape(meta.upper())}</text>
-<text x="56" y="168" font-family="Georgia,serif" font-size="46" font-weight="700" fill="#f4f6f8">{tspans}</text>
-<g transform="translate(688 330) rotate(-3)"><rect width="62" height="62" rx="7" fill="#b3352b"/>
-<rect x="5" y="5" width="52" height="52" rx="4" fill="none" stroke="#fff8ec" stroke-opacity=".6" stroke-width="2"/>
-<text x="31" y="44" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="700" fill="#fff8ec">A</text></g>
+{_cover_art(rng, tpl, acc, acc2, paper)}
+<rect width="800" height="450" fill="url(#s)"/>
+<rect x="14" y="14" width="772" height="422" fill="none" stroke="{acc}" stroke-opacity=".55" stroke-width="3"/>
+<text x="54" y="72" font-family="Georgia,serif" font-size="24" font-weight="700" fill="{acc}" letter-spacing="3">{html.escape(meta.upper())}</text>
+<path d="M54 92 C150 84 260 98 360 88" stroke="{acc2}" stroke-width="6" fill="none" stroke-linecap="round"/>
+<text x="54" y="168" font-family="Georgia,serif" font-size="{size}" font-weight="800" fill="{ink_text}">{tspans}</text>
+{pips}
+<g transform="translate(692 356) rotate(-4)"><rect width="64" height="64" rx="8" fill="#a92c22"/>
+<path d="M50 16 A16 16 0 1 0 54 32" fill="none" stroke="#fff3da" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M20 46 L32 18 L44 46" fill="none" stroke="#fff3da" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M11 39 C24 34 40 41 54 33" fill="none" stroke="#e7c46a" stroke-width="3.5" stroke-linecap="round"/></g>
 </svg>"""
-
 
 def cover_url(a):
     root = "" if urlparse(BASE).path in ("", "/") else BASE
@@ -2243,7 +2677,20 @@ def _toc(body_html):
             + "</ol></details></nav>")
 
 
-def _day_groups(arts, heading=2, lead_first=False):
+def _day_groups(arts, heading=2, lead_first=False, flat=False):
+    if flat:
+        out, i = [], 0
+        while i < len(arts):
+            date = str(arts[i]["date"])
+            group = [a for a in arts if str(a["date"]) == date]
+            i += len(group)
+            out.append(
+                f'<h{heading} class="day-head">{_rel_date(date)}'
+                f'<span class="count">{_fmt_date(date)} · {len(group)} '
+                f'brief{"s" if len(group) != 1 else ""}</span></h{heading}>'
+                + "".join(card(a, heading + 1) for a in group))
+        return f'<div class="grid flat">{"".join(out)}</div>' if out else ""
+
     """Cards grouped by date, newest first (articles pre-sorted)."""
     out, i = [], 0
     while i < len(arts):
@@ -2286,7 +2733,7 @@ def _headers():
 def favicon_ico():
     """64x64 ICO wrapping a PNG (cobalt square, white A) so clients
     that request /favicon.ico get 200, not a 14 KB 404 page."""
-    size, cobalt, white = 64, (30, 64, 216), (255, 255, 255)
+    size, cobalt, white = 64, (169, 44, 34), (255, 243, 218)
     px = bytearray(bytes(cobalt) * size * size)
     glyph = (".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#")
     cell = 7
@@ -2379,8 +2826,10 @@ def build_into(out, articles, source_hashes=None):
         emoji, name, color, dark = LANES[a["lane"]]
         author = ""
         tags = _tags(a)
-        tags_html = ('<p class="tags">Topics: ' + " · ".join(
-            f'<a href="{BASE}/topics/{tag_slug(t)}">{html.escape(t)}</a>'
+        tags_html = ('<p class="tags"><span class="tags-label">Topics</span>'
+                     + "".join(
+            f'<a class="pill" href="{BASE}/topics/{tag_slug(t)}">'
+            f'{html.escape(t)}</a>'
             for t in tags) + "</p>" if tags else "")
         upd = updated_datetime(a)
         updated_html = (f' · updated <time datetime="{upd.date().isoformat()}">'
@@ -2458,21 +2907,31 @@ def build_into(out, articles, source_hashes=None):
         tag_links = " · ".join(
             f'<a href="{BASE}/topics/{tag_slug(t)}">{html.escape(t)}</a>'
             for t in lane_tags)
-        lane_body = (f'<h1>{name}</h1><p class="page-dek">'
-                     f'{len(lane_arts)} briefs, newest first. '
-                     f'<a href="{BASE}/feeds/{lane}.xml">RSS for this lane</a> · '
-                     f'<a href="{BASE}/tries?lane={lane}">Tries in this lane</a></p>'
-                     f'<div class="stat-row"><div><b>{len(lane_arts)}</b>'
-                     f'<span>briefs</span></div><div><b>{lane_tries}</b>'
-                     f'<span>tries</span></div><div><b>'
-                     f'{sum(cadence(a) != "Daily" for a in lane_arts)}</b>'
-                     f'<span>digests</span></div></div>'
-                     + (f'<p class="tags">Topics: {tag_links}</p>'
-                        if tag_links else "")
-                     + '<div data-filter-root>'
-                     + filter_bar(lane_arts, lane=False)
-                     + (_day_groups(lane_arts, heading=2)
-                        or "<p>No articles yet.</p>") + "</div>")
+        tag_chips = "".join(
+            f'<a class="pill" href="{BASE}/topics/{tag_slug(t)}">'
+            f'{html.escape(t)}</a>' for t in lane_tags)
+        lane_body = (
+            f'<section class="lane-hero lane-{lane}">'
+            + (f'<img class="lane-hero-art" src="{cover_url(lane_arts[0])}" alt="" width="800" height="450">' if lane_arts else "")
+            + f'<div class="lane-hero-main"><p class="kicker">'
+            f'Lane</p><h1>{name}</h1>'
+            f'<p class="page-dek">{len(lane_arts)} briefs, newest first.</p>'
+            f'<div class="stat-row"><div><b>{len(lane_arts)}</b>'
+            f'<span>briefs</span></div><div><b>{lane_tries}</b>'
+            f'<span>tries</span></div><div><b>'
+            f'{sum(cadence(a) != "Daily" for a in lane_arts)}</b>'
+            f'<span>digests</span></div></div>'
+            f'<nav class="browse" aria-label="Lane actions">'
+            f'<a href="{BASE}/tries?lane={lane}">Tries in this lane</a>'
+            f'<a href="{BASE}/feeds/{lane}.xml">RSS for this lane</a>'
+            f'<a href="{BASE}/topics">All topics</a></nav>'
+            + (f'<p class="tags"><span class="tags-label">Topics</span>'
+               f'{tag_chips}</p>' if tag_chips else "")
+            + '</div></section>'
+            + '<div data-filter-root>'
+            + filter_bar(lane_arts, lane=False)
+            + (_day_groups(lane_arts, heading=2, flat=True)
+               or "<p>No articles yet.</p>") + "</div>")
         (out / "lanes" / f"{lane}.html").write_text(page(
             name, lane_body, color, f"feeds/{lane}.xml",
             canonical=f"{BASE}/lanes/{lane}",
@@ -2487,8 +2946,12 @@ def build_into(out, articles, source_hashes=None):
         today_arts = [a for a in articles if str(a["date"]) == latest]
         earlier = [a for a in articles if str(a["date"]) != latest]
         tries = sum(int(_scalar(a.get("try", 0)) or 0) for a in today_arts)
-        hero = f"""<section class="hero"><p class="kicker">
-{_fmt_date(latest)} · {len(today_arts)} briefs · {tries} to try</p>
+        today_try_rows = "".join(
+            f'<li><a href="{article_url(a)}"><span>{html.escape(n)}</span>'
+            f'<small>{LANE_SHORT[a["lane"]]}</small></a></li>'
+            for a in today_arts for n, _e, _v in verdict_items(a, "try"))
+        hero = f"""<section class="hero"><div class="hero-main">
+<p class="kicker">{_fmt_date(latest)} · {len(today_arts)} briefs · {tries} to try</p>
 <h1>{_rel_date(latest)}&rsquo;s briefs</h1>
 <p class="tagline">{TAGLINE} Verdicts first, evidence attached,
 nothing padded.</p>
@@ -2496,11 +2959,16 @@ nothing padded.</p>
 <a href="{BASE}/tries"><strong>{tries}</strong> tries today</a>
 <a href="{BASE}/topics">Browse topics</a>
 <a href="{BASE}/digests">Weekly digests</a>
-<a href="{BASE}/search">Search briefs</a></nav></section>
+<a href="{BASE}/search">Search briefs</a></nav></div>
+<aside class="hero-tries" aria-label="Tries in the latest briefs">
+<h2>Worth trying</h2><ul>{today_try_rows or "<li>Quiet day.</li>"}</ul>
+</aside></section>
 <div class="grid today">{"".join(card(a, 2, lead=True) for a in today_arts)}</div>
 <section class="lane-panels" aria-label="Lanes">{"".join(
     f'<a class="lane-panel lane-{k}" href="{BASE}/lanes/{k}">'
-    f'<span class="glyph" aria-hidden="true">{LANE_SHORT[k][0]}</span>'
+    + (f'<img class="panel-art" src="{cover_url(next(x for x in articles if x["lane"] == k))}" alt="" loading="lazy" width="800" height="450">'
+       if any(x["lane"] == k for x in articles) else "")
+    + f'<span class="glyph" aria-hidden="true">{LANE_SHORT[k][0]}</span>'
     f'<h2>{LANE_SHORT[k]}</h2><p>{name}</p>'
     f'<span class="n">{sum(x["lane"] == k for x in articles)} briefs · '
     f'{sum(verdict_count(x, "try") for x in articles if x["lane"] == k)} tries</span></a>'
@@ -2552,7 +3020,10 @@ nothing padded.</p>
                 f'<li class="try-row lane-{a["lane"]}" data-card '
                 f'data-lane="{a["lane"]}" '
                 f'data-cadence="{cadence(a).split()[0].lower()}" '
-                f'data-verdict="try"><div class="meta">'
+                f'data-verdict="try">'
+                f'<img class="try-thumb" src="{cover_url(a)}" alt="" '
+                f'loading="lazy" width="800" height="450">'
+                f'<div class="try-main"><div class="meta">'
                 f'<span class="lane-name">{LANE_SHORT[a["lane"]]}</span>'
                 + (f'<span class="cadence">{cadence(a)}</span>'
                    if cadence(a) != "Daily" else "")
@@ -2561,7 +3032,7 @@ nothing padded.</p>
                   f'<p class="from">Effort: {html.escape(effort)} · '
                   f'Evidence: {html.escape(evidence)} · from '
                   f'<a href="{article_url(a)}">'
-                  f'{html.escape(str(a["title"]))}</a></p></li>')
+                  f'{html.escape(str(a["title"]))}</a></p></div></li>')
         sections.append(
             f'<section class="day"><h2>{_rel_date(date)}'
             f'<span class="count">{_fmt_date(date)} · {len(rows)} '
@@ -2624,7 +3095,7 @@ nothing padded.</p>
                 f'{html.escape(tag_names[slug])}, newest first.</p>'
                 '<div data-filter-root>'
                 + filter_bar(tagged)
-                + _day_groups(tagged, heading=2) + "</div>")
+                + _day_groups(tagged, heading=2, flat=True) + "</div>")
         (out / "topics" / f"{slug}.html").write_text(page(
             tag_names[slug], body, canonical=f"{BASE}/topics/{slug}",
             current="topics", app_js=True,
@@ -2641,7 +3112,7 @@ nothing padded.</p>
         'briefs live in the <a href="' + BASE + '/archive">archive</a>.</p>'
         '<div data-filter-root>'
         + filter_bar(digests, cadence_f=False)
-        + (_day_groups(digests, heading=2)
+        + (_day_groups(digests, heading=2, flat=True)
            or '<p class="empty">No digests yet.</p>') + "</div>",
         canonical=f"{BASE}/digests", current="digests", app_js=True,
         description=f"Weekly and monthly digests from {SITE}."),
