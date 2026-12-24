@@ -59,6 +59,7 @@ before that pinned time even when dist holds older bytes (cron6).
 import base64
 import binascii
 import datetime
+import functools
 import hashlib
 import html
 import html.entities
@@ -162,7 +163,7 @@ frontmatter = _load_module("frontmatter", ROOT.parent / "tools" / "frontmatter.p
 CSS = """
 @font-face{font-family:Oswald;font-style:normal;font-weight:500 700;font-display:swap;src:url(__OSWALD__) format('woff2')}
 @font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500 600;font-display:swap;src:url(__CORMORANT__) format('woff2')}
-:root{color-scheme:dark;--void:#0A0908;--ink:#14110E;--panel:#1B1712;--bone:#EDE6DA;--ash:#D6CBB8;--dim:#BCAE99;--rust:#B23E1E;--rust-tx:#DE9168;--red:#9E2A1B;--red-tx:#E08A76;--frost:#D8C3B2;--cream:#F3E7CE;--glass:rgba(24,20,16,.58);--glass-brd:rgba(237,230,218,.18);--line:rgba(237,230,218,.14);--ease:cubic-bezier(.22,1,.36,1);--disp:Oswald,'Arial Narrow',sans-serif;--serif:'Cormorant Garamond',Georgia,serif;--ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--prose:Charter,Georgia,'Times New Roman',serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+:root{color-scheme:dark;--void:#0A0908;--ink:#14110E;--panel:#1B1712;--bone:#EDE6DA;--ash:#D6CBB8;--dim:#BCAE99;--rust:#B23E1E;--rust-tx:#DE9168;--red:#9E2A1B;--frost:#D8C3B2;--cream:#F3E7CE;--glass:rgba(24,20,16,.58);--glass-brd:rgba(237,230,218,.18);--line:rgba(237,230,218,.14);--ease:cubic-bezier(.22,1,.36,1);--disp:Oswald,'Arial Narrow',sans-serif;--serif:'Cormorant Garamond',Georgia,serif;--ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--prose:Charter,Georgia,'Times New Roman',serif;--mono:ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{background:var(--void);color:var(--bone);font:400 16px/1.6 var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased;font-synthesis:none}
@@ -174,7 +175,7 @@ img,svg{display:block;max-width:100%}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip-link{position:fixed;top:-80px;left:16px;z-index:100;background:var(--red);color:var(--cream);padding:12px 20px;border-radius:999px;font-weight:600;transition:top .25s}
 .skip-link:focus{top:14px}
-h1,h2,h3,.disp{font-family:var(--disp);text-transform:uppercase;letter-spacing:.01em}
+h1,h2,h3{font-family:var(--disp);text-transform:uppercase;letter-spacing:.01em}
 .wrap{max-width:1440px;margin:0 auto;padding:0 clamp(16px,4vw,56px)}
 section.blk{padding:clamp(44px,6vw,84px) 0 0}
 .js .rv{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
@@ -257,7 +258,6 @@ a.vpill:hover{border-color:rgba(206,122,82,.6);color:var(--bone)}
 .watch-panel{border:1px solid var(--line);border-radius:16px;padding:20px 22px;background:rgba(10,9,8,.35)}
 .watch-panel h3{font-size:22px;font-weight:600}
 .watch-panel .sub{color:var(--dim);font-size:14px;margin:6px 0 4px}
-.watch-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 /* wall */
 .wall{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .tile{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);display:block;background:var(--ink)}
@@ -273,7 +273,6 @@ a.vpill:hover{border-color:rgba(206,122,82,.6);color:var(--bone)}
 .fbar button{border:1px solid var(--glass-brd);background:rgba(237,230,218,.08);color:var(--ash);border-radius:999px;padding:10px 16px;font:600 13.5px var(--ui);cursor:pointer;min-height:44px;box-shadow:inset 0 1px 0 rgba(243,231,206,.18)}
 .fbar button:hover{color:var(--bone)}
 .fbar button[aria-pressed=true]{background:#8F3418;color:#FFF6EC;border-color:transparent}
-.fbar .sep{width:1px;height:22px;background:var(--line)}
 .fbar input[type=search]{margin-left:0;border:1px solid var(--glass-brd);background:rgba(237,230,218,.08);color:var(--bone);border-radius:999px;padding:10px 16px;font:500 13.5px var(--ui);min-width:170px;min-height:44px}
 .fbar input::placeholder{color:var(--dim)}
 .fbar label{display:inline-flex;align-items:center;gap:8px;color:var(--ash);font-size:13.5px;font-weight:600}
@@ -445,7 +444,6 @@ footer{margin-top:clamp(60px,8vw,110px);border-top:1px solid var(--line);padding
 .tries-grid{grid-template-columns:1fr}
 .art-layout{grid-template-columns:1fr}
 .side{position:static}
-.rail-grid{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:900px){
 .nav nav a{padding:11px 10px;font-size:14px}
@@ -1087,6 +1085,7 @@ def _norm(s):
     return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
 
 
+@functools.lru_cache(maxsize=512)
 def clean_body(body, title="", lane=""):
     """Strip chat feedback footer + kicker/duplicate H1 from the body.
 
@@ -1307,6 +1306,49 @@ def _plain_alt(text):
     return text.strip()
 
 
+# Inline patterns, precompiled once. inline() dispatches on the first
+# character and matches with pattern.match(s, i): the old loop copied
+# s[i:] and tried ~13 re.match calls for every character, which was
+# ~84% of build time. Dispatch is exact because every pattern below
+# can only match when its first character is the dispatch character
+# (re.match anchors at i), so a character that starts no pattern is
+# plain text and a whole run of them escapes in one go.
+_INLINE_CODE_RE = re.compile(r"(`+)(.+?)\1", re.S)
+_INLINE_FOOTNOTE_RE = re.compile(r"\[\^([^\]]+)\]")
+_INLINE_AUTOLINK_RE = re.compile(r"<((?:https?://|mailto:)[^>\s]+)>")
+_INLINE_EMAIL_RE = re.compile(r"<([\w.+-]+@[\w-]+(?:\.[\w-]+)+)>")
+_INLINE_BARE_URL_RE = re.compile(r"https?://[^\s<]+")
+_INLINE_ENTITY_RE = re.compile(r"&[#\w]+;")
+_INLINE_URL_TAIL_ENTITY_RE = re.compile(
+    r"&(?:quot|apos|gt|#39|#x27);$", re.I)
+_INLINE_TAG_RE = re.compile(r"<[^>]+>")
+_INLINE_ALT_RE = re.compile(r'alt="[^"]+"')
+# Emphasis, in the original precedence order within each first char.
+# The single-underscore pattern drops its (?<![\w]) lookbehind: the
+# old code matched against s[i:], where that lookbehind is always
+# vacuous, while match(s, i) would make it see the real preceding
+# character and change output (a_b_ c emphasised before, and still
+# does). The trailing (?![\w]) is unchanged.
+_INLINE_EMPHASIS = {
+    "*": ((re.compile(r"\*\*\*(.+?)\*\*\*", re.S), ("strong", "em")),
+          (re.compile(r"\*\*(.+?)\*\*", re.S), ("strong",)),
+          # Flanking: "* 3 *" in "2 * 3 * 4" is math, not emphasis;
+          # ** pairs may nest inside *…*.
+          (re.compile(r"\*(?=\S)((?:[^*]|\*\*(?:[^*]|\*(?!\*))+?\*\*)+?)"
+                      r"(?<=\S)\*", re.S), ("em",))),
+    "_": ((re.compile(r"___(.+?)___", re.S), ("strong", "em")),
+          (re.compile(r"__(.+?)__", re.S), ("strong",)),
+          (re.compile(r"_([^_]+)_(?![\w])", re.S), ("em",))),
+    "~": ((re.compile(r"~~(.+?)~~", re.S), ("del",)),),
+}
+# Characters that can start an inline construct (or a hard break).
+# "h" is here because a bare URL can start mid-word ("xhttps://…"
+# autolinked before); " " because of the two-space hard break.
+_INLINE_SPECIAL = frozenset(" `!\\[<h&*_~\n")
+_INLINE_SPECIAL_RE = re.compile(r"[ `!\\[<h&*_~\n]")
+_INLINE_ESCAPABLE = frozenset(r"!\"#$%&'()*+,-./:;<=>?@[\]^_`{|}~")
+
+
 def inline(s, footnotes=None, refs=None, frag_base="", _in_link=False):
     """Inline Markdown -> HTML. Code spans are protected from formatting.
 
@@ -1317,23 +1359,44 @@ def inline(s, footnotes=None, refs=None, frag_base="", _in_link=False):
     refs = refs or {}
     out, i, n = [], 0, len(s)
     while i < n:
-        rest = s[i:]
-        if rest.startswith("  \n") or rest.startswith("\\\n"):
-            out.append("<br>"); i += 3 if rest[0] == " " else 2; continue
-        if s[i] == "\n":
+        c = s[i]
+        if c not in _INLINE_SPECIAL:
+            # Plain run up to the next possible construct start.
+            m = _INLINE_SPECIAL_RE.search(s, i)
+            j = m.start() if m else n
+            out.append(html.escape(s[i:j])); i = j; continue
+        if c == " ":
+            if s.startswith("  \n", i):
+                out.append("<br>"); i += 3
+            else:
+                out.append(" "); i += 1
+            continue
+        if c == "\n":
             out.append(" "); i += 1; continue
-        if s[i] == "\\" and i + 1 < n and s[i + 1] in r"!\"#$%&'()*+,-./:;<=>?@[\]^_`{|}~":
-            out.append(html.escape(s[i + 1])); i += 2; continue
-        m = re.match(r"(`+)(.+?)\1", rest, re.S)
-        if m and rest.startswith("`"):
+        if c == "\\":
+            if s.startswith("\\\n", i):
+                out.append("<br>"); i += 2
+            elif i + 1 < n and s[i + 1] in _INLINE_ESCAPABLE:
+                out.append(html.escape(s[i + 1])); i += 2
+            else:
+                out.append("\\"); i += 1
+            continue
+        if c == "`":
+            m = _INLINE_CODE_RE.match(s, i)
+            if not m:
+                out.append("`"); i += 1; continue
             code = m.group(2).replace("\n", " ")
             if len(code) > 2 and code[0] == code[-1] == " " and code.strip():
                 code = code[1:-1]
             out.append(f"<code>{html.escape(code)}</code>")
-            i += m.end(); continue
-        # Image / link: inline dest, full/collapsed reference, shortcut.
-        is_image = rest.startswith("![")
-        if is_image or rest.startswith("["):
+            i = m.end(); continue
+        if c == "!" or c == "[":
+            # Image / link: inline dest, full/collapsed reference,
+            # shortcut. A failed image is a plain "!" and the "["
+            # is retried as a link/footnote on the next pass.
+            is_image = c == "!"
+            if is_image and not s.startswith("![", i):
+                out.append("!"); i += 1; continue
             bracket = _parse_bracket(s, i + (1 if is_image else 0))
             if bracket:
                 text, end = bracket
@@ -1377,8 +1440,8 @@ def inline(s, footnotes=None, refs=None, frag_base="", _in_link=False):
                         # title is hover-only, absent for keyboard/
                         # touch/screen-reader name computation), so
                         # promote it to the aria-label when present.
-                        named = (re.sub(r"<[^>]+>", "", inner).strip()
-                                 or re.search(r'alt="[^"]+"', inner))
+                        named = (_INLINE_TAG_RE.sub("", inner).strip()
+                                 or _INLINE_ALT_RE.search(inner))
                         label = ("" if named else
                                  f' aria-label="'
                                  f'{html.escape(title or url, quote=True)}"')
@@ -1386,74 +1449,84 @@ def inline(s, footnotes=None, refs=None, frag_base="", _in_link=False):
                             f'<a href="{html.escape(_href(url, frag_base), quote=True)}"'
                             f"{t}{label}>{inner}</a>")
                     i = consumed; continue
-        m = re.match(r"\[\^([^\]]+)\]", rest)
-        if m and footnotes is not None:
-            ref = footnotes.ref(m.group(1))
-            if ref:
-                out.append(ref); i += m.end(); continue
-        m = re.match(r"<((?:https?://|mailto:)[^>\s]+)>", rest)
-        if m and not _in_link:
-            url = html.escape(_href(m.group(1), frag_base), quote=True)
-            label = re.sub(r"^mailto:", "", m.group(1))
-            out.append(f'<a class="autolink" href="{url}">{html.escape(label)}</a>')
-            i += m.end(); continue
-        m = re.match(r"<([\w.+-]+@[\w-]+(?:\.[\w-]+)+)>", rest)
-        if m and not _in_link:
-            out.append(f'<a class="autolink" href="mailto:{html.escape(m.group(1), quote=True)}">'
-                       f"{html.escape(m.group(1))}</a>")
-            i += m.end(); continue
-        m = re.match(r"https?://[^\s<]+", rest)
-        if m and not _in_link:  # bare URL autolink; trim trailing punctuation/parens
-            url = m.group(0)
-            # Trailing prose delimiters are not part of the URL
-            # (round24): [see https://e/x], {https://e/z} and
-            # 'https://e/w' shipped the closer/quote inside the
-            # href (…/x%5D-style wrong destinations). Bracket
-            # closers trim only when unmatched, like ) already did,
-            # so a balanced (…) / […] in the path survives; quote
-            # entities (&quot; etc.) trim as the quote they render.
-            while url:
-                ent = re.search(r"&(?:quot|apos|gt|#39|#x27);$", url, re.I)
-                if ent:
-                    url = url[:ent.start()]; continue
-                if url[-1] in ".,;:!?*_~\"'":
-                    url = url[:-1]; continue
-                if url[-1] in ")]}" and \
-                        url.count({")": "(", "]": "[", "}": "{"}[url[-1]]) \
-                        < url.count(url[-1]):
-                    url = url[:-1]; continue
-                break
-            if url:
-                # &amp; in the source is the entity for & (round24):
-                # left raw it double-escaped to &amp;amp; in the
-                # href, corrupting the query (?a=1&amp;b=2). The
-                # consumed length stays the source length.
-                display = url.replace("&amp;", "&")
-                out.append(f'<a class="autolink" href="{html.escape(_href(display, frag_base), quote=True)}">'
-                           f"{html.escape(display)}</a>")
-                i += len(url); continue
-        m = re.match(r"&[#\w]+;", rest)
-        if m and _entity(m.group(0)):
-            out.append(m.group(0)); i += m.end(); continue
-        for pat, tags in ((r"\*\*\*(.+?)\*\*\*", ("strong", "em")),
-                          (r"___(.+?)___", ("strong", "em")),
-                          (r"\*\*(.+?)\*\*", ("strong",)),
-                          (r"__(.+?)__", ("strong",)),
-                          (r"~~(.+?)~~", ("del",)),
-                          # Flanking: "* 3 *" in "2 * 3 * 4" is math,
-                          # not emphasis; ** pairs may nest inside *…*.
-                          (r"\*(?=\S)((?:[^*]|\*\*(?:[^*]|\*(?!\*))+?\*\*)+?)"
-                           r"(?<=\S)\*", ("em",)),
-                          (r"(?<![\w])_([^_]+)_(?![\w])", ("em",))):
-            m = re.match(pat, rest, re.S)
+            if c == "[" and footnotes is not None:
+                m = _INLINE_FOOTNOTE_RE.match(s, i)
+                if m:
+                    ref = footnotes.ref(m.group(1))
+                    if ref:
+                        out.append(ref); i = m.end(); continue
+            out.append(html.escape(c)); i += 1; continue
+        if c == "<":
+            if not _in_link:
+                m = _INLINE_AUTOLINK_RE.match(s, i)
+                if m:
+                    url = html.escape(_href(m.group(1), frag_base),
+                                      quote=True)
+                    label = re.sub(r"^mailto:", "", m.group(1))
+                    out.append(f'<a class="autolink" href="{url}">'
+                               f"{html.escape(label)}</a>")
+                    i = m.end(); continue
+                m = _INLINE_EMAIL_RE.match(s, i)
+                if m:
+                    out.append(
+                        f'<a class="autolink" href="mailto:'
+                        f'{html.escape(m.group(1), quote=True)}">'
+                        f"{html.escape(m.group(1))}</a>")
+                    i = m.end(); continue
+            out.append("&lt;"); i += 1; continue
+        if c == "h":
+            # Bare URL autolink; trim trailing punctuation/parens.
+            m = (_INLINE_BARE_URL_RE.match(s, i)
+                 if not _in_link and s.startswith("http", i) else None)
             if m:
-                inner = inline(m.group(1), footnotes, refs, frag_base, _in_link)
+                url = m.group(0)
+                # Trailing prose delimiters are not part of the URL
+                # (round24): [see https://e/x], {https://e/z} and
+                # 'https://e/w' shipped the closer/quote inside the
+                # href (…/x%5D-style wrong destinations). Bracket
+                # closers trim only when unmatched, like ) already did,
+                # so a balanced (…) / […] in the path survives; quote
+                # entities (&quot; etc.) trim as the quote they render.
+                while url:
+                    ent = _INLINE_URL_TAIL_ENTITY_RE.search(url)
+                    if ent:
+                        url = url[:ent.start()]; continue
+                    if url[-1] in ".,;:!?*_~\"'":
+                        url = url[:-1]; continue
+                    if url[-1] in ")]}" and \
+                            url.count({")": "(", "]": "[", "}": "{"}[url[-1]]) \
+                            < url.count(url[-1]):
+                        url = url[:-1]; continue
+                    break
+                if url:
+                    # &amp; in the source is the entity for & (round24):
+                    # left raw it double-escaped to &amp;amp; in the
+                    # href, corrupting the query (?a=1&amp;b=2). The
+                    # consumed length stays the source length.
+                    display = url.replace("&amp;", "&")
+                    out.append(f'<a class="autolink" href="{html.escape(_href(display, frag_base), quote=True)}">'
+                               f"{html.escape(display)}</a>")
+                    i += len(url); continue
+            out.append("h"); i += 1; continue
+        if c == "&":
+            m = _INLINE_ENTITY_RE.match(s, i)
+            if m and _entity(m.group(0)):
+                out.append(m.group(0)); i = m.end()
+            else:
+                out.append("&amp;"); i += 1
+            continue
+        # "*", "_" or "~": emphasis only.
+        for pat, tags in _INLINE_EMPHASIS[c]:
+            m = pat.match(s, i)
+            if m:
+                inner = inline(m.group(1), footnotes, refs, frag_base,
+                               _in_link)
                 for tag in reversed(tags):
                     inner = f"<{tag}>{inner}</{tag}>"
                 out.append(inner)
-                i += m.end(); break
+                i = m.end(); break
         else:
-            out.append(html.escape(s[i])); i += 1
+            out.append(html.escape(c)); i += 1
     return "".join(out)
 
 
@@ -1757,19 +1830,9 @@ def md_to_html(md, frag_base="", id_prefix="", _state=None):
                                 f'{cell}</span>')
                     cells.append(f"<{tag}{align}>{cell}</{close}>")
                 trs.append("<tr>" + "".join(cells) + "</tr>")
-            # Scrollable region must be keyboard-focusable (web only;
-            # feed readers strip tabindex/role anyway). Only >=4-col
-            # tables get the min-width that can overflow (CSS :has
-            # rule); narrower ones wrap, so no tab stop/landmark.
-            if True:  # fixed layout wraps at every width (loop4)
-                wrap = '<div class="table-wrap">'
-            else:
-                regions = _state.setdefault("regions", {})
-                regions["table"] = regions.get("table", 0) + 1
-                wrap = ('<div class="table-wrap" tabindex="0" '
-                        'role="region" '
-                        f'aria-label="Table {regions["table"]}, '
-                        'scrollable horizontally">')
+            # Fixed layout wraps at every width (loop4), so the
+            # wrapper needs no scrollable-region tab stop/landmark.
+            wrap = '<div class="table-wrap">'
             tcls = (' class="verdict-table"' if any(
                 c.strip().lower() == "verdict" for c in header)
                 and not frag_base else "")
@@ -2626,20 +2689,27 @@ _FONT_B64 = {
 }
 
 
+@functools.lru_cache(maxsize=None)
 def _font_files():
-    """[(filename, bytes)] for the two embedded woff2 fonts."""
+    """((filename, bytes), ...) for the two embedded woff2 fonts.
+
+    Cached: css_text()/css_href() run per page, and decoding the
+    base64 fonts (plus hashing them) each time was pure repeat work.
+    """
     out = []
     for name, b64 in _FONT_B64.items():
         raw = base64.b64decode(b64)
         digest = hashlib.sha256(raw).hexdigest()[:10]
         out.append((f"font-{name}-{digest}.woff2", raw))
-    return out
+    return tuple(out)
 
 
+@functools.lru_cache(maxsize=None)
 def _asset_root():
     return "" if urlparse(BASE).path in ("", "/") else BASE
 
 
+@functools.lru_cache(maxsize=None)
 def css_text():
     text = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S)
     for filename, _raw in _font_files():
@@ -2648,11 +2718,13 @@ def css_text():
     return text + lane_css()
 
 
+@functools.lru_cache(maxsize=None)
 def lane_css():
     return "".join(f".lane-{k}{{--accent:{d}}}"
                    for k, (_, _, _c, d) in LANES.items())
 
 
+@functools.lru_cache(maxsize=None)
 def css_href():
     digest = hashlib.sha256(css_text().encode()).hexdigest()[:10]
     return f"{_asset_root()}/assets/site-{digest}.css", digest
@@ -3016,6 +3088,7 @@ if(overlay){
 })();"""
 
 
+@functools.lru_cache(maxsize=None)
 def app_js_href():
     digest = hashlib.sha256(APP_JS.encode()).hexdigest()[:10]
     return f"{_asset_root()}/assets/app-{digest}.js", digest
@@ -3252,17 +3325,14 @@ _COVER_PAL = {
 }
 _BONE, _ASH = "#EDE6DA", "#C9BFAE"
 COMPS = ["moon", "wave", "slash", "enso", "gate", "rain", "cliff", "stairs"]
-# Editorial motif pins (A3, mapped onto A1 compositions: torii->gate;
-# the Wake brief's lanterns have no A1 twin, so it takes the seeded
-# probe in assign_today_motifs). Pins accumulate; never delete one or
-# an archive cover changes motif.
+# Editorial motif pins (A3, mapped onto A1 compositions: torii->gate).
+# Pins accumulate; never delete one or an archive cover changes motif.
 PINNED_MOTIFS = {
     "checker-caught-gradient-missed-text": "enso",
     "discount-dies-on-lost-cache-reads": "wave",
     "quiet-day-two-harnesses-to-watch": "gate",
 }
 _VOL = {}           # slug -> volume number, set by build_into
-_TODAY_MOTIFS = {}  # slug -> composition for today's row
 _MOTIFS = {}        # slug -> composition, adjacency-coloured (loop4)
 _UID = [0]          # per-instance SVG id counter (no duplicate ids)
 
@@ -3271,35 +3341,8 @@ def _seed(slug):
     return int(hashlib.md5(slug.encode()).hexdigest()[:8], 16)
 
 
-def assign_today_motifs(today):
-    """Deterministic distinct compositions for today's row (A3 merge
-    algorithm): reserve editorial pins first, then seeded pick with
-    +1 mod 8 linear probing in display order. A pin collision among
-    today's briefs fails the build -- pins are editorial, fix the dict."""
-    assert len(today) <= len(COMPS)
-    used, out = set(), {}
-    for a in today:
-        pin = PINNED_MOTIFS.get(a["slug"])
-        if pin is not None:
-            assert pin in COMPS and pin not in used, \
-                f"motif pin collision: {a['slug']}"
-            out[a["slug"]] = pin
-            used.add(pin)
-    for a in today:
-        if a["slug"] in out:
-            continue
-        i = _seed(a["slug"]) % len(COMPS)
-        while COMPS[i] in used:
-            i = (i + 1) % len(COMPS)
-        out[a["slug"]] = COMPS[i]
-        used.add(COMPS[i])
-    assert len(set(out.values())) == len(today)
-    return out
-
-
 def _comp_for(a, comp=None):
     return (comp or _MOTIFS.get(a["slug"])
-            or _TODAY_MOTIFS.get(a["slug"])
             or PINNED_MOTIFS.get(a["slug"])
             or COMPS[_seed(a["slug"]) % len(COMPS)])
 
@@ -3313,9 +3356,9 @@ def assign_motifs(articles, today_display):
     within 4 places in any sequence. DSATUR backtracking with
     seeded preference order and editorial pins pre-coloured; a
     visit budget falls back to greedy min-conflict so a future
-    denser corpus can never hang or fail the build. Search results
-    are a dynamic subset, so the search JS re-picks from the
-    per-motif cover variants with the same +-4 rule at render."""
+    denser corpus can never hang or fail the build. Tries-page
+    thumbs re-pick per row with the same +-4 rule (see
+    _try_row_comps); only those cover variants are emitted."""
     seqs = [articles, today_display,
             [a for a in articles if cadence(a) != "Daily"],
             [a for a in articles if cadence(a) == "Daily"][:12]]
@@ -3573,6 +3616,24 @@ def _cover_art(a, comp, uid, hero=False):
     return "".join(s)
 
 
+# Cover geometry is seeded floats; repr() shipped ~14 decimal places
+# per coordinate (900 of them on the index alone). Round attribute
+# numbers to 2dp at generation -- sub-pixel at any render size, and
+# the single biggest page-weight cut available without externalising
+# the inline covers. Tag-scoped so cover lettering (title text nodes)
+# is never rewritten; trailing zeros trim (300.00 -> 300).
+_SVG_TAG_RE = re.compile(r"<[^>]+>")
+_SVG_NUM_RE = re.compile(r"-?(?:\d+\.\d{3,}|\.\d{3,})")
+
+
+def _round_cover_numbers(svg):
+    def num(m):
+        v = f"{float(m.group(0)):.2f}"
+        return v.rstrip("0").rstrip(".")
+    return _SVG_TAG_RE.sub(
+        lambda m: _SVG_NUM_RE.sub(num, m.group(0)), svg)
+
+
 def cover_svg(a, art_only=False, comp=None, vb="0 0 600 800",
               cls="cover-art", hero=False, standalone=False,
               seal_units=34):
@@ -3637,9 +3698,10 @@ def cover_svg(a, art_only=False, comp=None, vb="0 0 600 800",
             f'font-size="{max(12, u*.42):.0f}" letter-spacing="2" '
             f'fill="{_ASH}">№ {vol:02d}</text>')
     xmlns = ' xmlns="http://www.w3.org/2000/svg"' if standalone else ""
-    return (f'<svg class="{cls}"{xmlns} viewBox="{vb}" '
-            f'preserveAspectRatio="xMidYMid slice" aria-hidden="true" '
-            f'focusable="false">{inner}{extra}</svg>')
+    return _round_cover_numbers(
+        f'<svg class="{cls}"{xmlns} viewBox="{vb}" '
+        f'preserveAspectRatio="xMidYMid slice" aria-hidden="true" '
+        f'focusable="false">{inner}{extra}</svg>')
 
 
 def cover_url(a, art=False, comp=None):
@@ -4013,6 +4075,25 @@ channel::after{content:"Try. Watch. Skip. — verdicts first, evidence attached,
             .replace("__CORMORANT__", fonts.get("cormorant", "")))
 
 
+# (slug, title, lane, body) -> rendered feed body HTML. Main and lane feeds carry the
+# identical item body, so without this every article rendered twice.
+# The key also carries title/lane/body: a slug reused with different
+# content in one process (tests build fixture articles back to back)
+# must never serve the previous article's body.
+_RSS_BODY_CACHE = {}
+
+
+def _rss_body_html(a, url):
+    key = (str(a["slug"]), str(a["title"]), a["lane"], a["body"])
+    body_html = _RSS_BODY_CACHE.get(key)
+    if body_html is None:
+        body_html = md_to_html(
+            clean_body(a["body"], str(a["title"]), a["lane"]),
+            frag_base=url, id_prefix=f"{a['slug']}-")
+        _RSS_BODY_CACHE[key] = body_html
+    return body_html
+
+
 def rss(articles, title, channel_link, feed_url, desc, cap):
     """channel_link (human page) is split from feed_url (atom:self).
 
@@ -4043,9 +4124,7 @@ def rss(articles, title, channel_link, feed_url, desc, cap):
         upd = updated_datetime(a)
         atom_updated = (f"<atom:updated>{upd.isoformat()}</atom:updated>"
                         if upd else "")
-        body_html = md_to_html(
-            clean_body(a["body"], str(a["title"]), a["lane"]),
-            frag_base=url, id_prefix=f"{a['slug']}-")
+        body_html = _rss_body_html(a, url)
         items.append(f"""<item><title>{_x(str(a['title']).strip())}</title><link>{_x(url)}</link>
 <guid isPermaLink="true">{_x(url)}.html</guid><pubDate>{format_datetime(pub_datetime(a))}</pubDate>{atom_updated}
 {creator}{cat_xml}
@@ -4207,26 +4286,14 @@ def _toc(body_html):
             + "</ol></details></nav>")
 
 
-def _day_groups(arts, heading=2, lead_first=False, flat=False):
-    if flat:
-        return ('<div class="grid flat">'
-                + "".join(card(a, heading) for a in arts)
-                + "</div>") if arts else ""
-    """Cards grouped by date, newest first (articles pre-sorted)."""
-    out, i = [], 0
-    while i < len(arts):
-        date = str(arts[i]["date"])
-        group = [a for a in arts if str(a["date"]) == date]
-        i += len(group)
-        cards = "".join(card(a, heading + 1, lead=lead_first and not out)
-                        for a in group)
-        out.append(
-            f'<section class="day"><div class="day-head">'
-            f'<h{heading}>{_rel_date(date)}</h{heading}>'
-            f'<span class="count">{_fmt_date(date)} · {len(group)} brief'
-            f'{"s" if len(group) != 1 else ""}</span></div>'
-            f'<div class="grid">{cards}</div></section>')
-    return "".join(out)
+def _day_groups(arts, heading=2):
+    """Flat card grid (archive/topics/digests); "" when empty."""
+    if not arts:
+        return ""
+    return ('<div class="grid flat">'
+            + "".join(card(a, heading) for a in arts)
+            + "</div>")
+
 
 def _headers():
     return """\
@@ -4325,15 +4392,46 @@ _VERDICT_RE = re.compile(
     r"Evidence:\s*(.+)$", re.M)
 
 
+# (cleaned body, kind) -> tuple of verdict items. verdict_items runs
+# per article from the index, tries, search index and verify; the
+# cleaned body is already memoized, so its (cached) hash is the key.
+_VERDICT_CACHE = {}
+
+
 def verdict_items(a, kind="try"):
     body = clean_body(a["body"], str(a["title"]), a["lane"])
-    out = []
-    for verdict, name, effort, evidence in _VERDICT_RE.findall(body):
-        if verdict.startswith(kind):
-            clean = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", name)
-            clean = re.sub(r"[*_`]", "", clean).strip()
-            out.append((clean, effort.strip(), evidence.strip()))
-    return out
+    key = (body, kind)
+    out = _VERDICT_CACHE.get(key)
+    if out is None:
+        items = []
+        for verdict, name, effort, evidence in _VERDICT_RE.findall(body):
+            if verdict.startswith(kind):
+                clean = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", name)
+                clean = re.sub(r"[*_`]", "", clean).strip()
+                items.append((clean, effort.strip(), evidence.strip()))
+        out = _VERDICT_CACHE[key] = tuple(items)
+    return list(out)
+
+
+def _try_rows(articles):
+    """[(article, name, effort, evidence)] for every try verdict,
+    in article order -- the tries page's rows."""
+    return [(a, name, effort, evidence)
+            for a in articles
+            for name, effort, evidence in verdict_items(a, "try")]
+
+
+def _try_row_comps(try_rows):
+    """Cover composition per tries row: the article's motif, moved
+    to the first composition not used by the previous 4 rows when it
+    would repeat within +-4 (the assign_motifs rule, per row)."""
+    comps, prev = [], []
+    for a, *_ in try_rows:
+        comp = _comp_for(a)
+        if comp in prev[-4:]:
+            comp = next(c for c in COMPS if c not in prev[-4:])
+        comps.append(comp); prev.append(comp)
+    return comps
 
 
 def picks_all(a):
@@ -4367,9 +4465,10 @@ def build_into(out, articles, source_hashes=None):
                            key=lambda a: DISPLAY_ORDER.index(a["lane"]))
     _MOTIFS.clear()
     _MOTIFS.update(assign_motifs(articles, today_display))
-    _TODAY_MOTIFS.clear()
-    _TODAY_MOTIFS.update({a["slug"]: _MOTIFS[a["slug"]]
-                          for a in today_display})
+    # Tries rows/comps are needed early: they decide which standalone
+    # cover variants are referenced (and therefore emitted) below.
+    try_rows = _try_rows(articles)
+    row_comps = _try_row_comps(try_rows)
     _SITE_STATS.update(
         briefs=len(articles),
         latest=_fmt_date(latest) if latest else "")
@@ -4382,15 +4481,27 @@ def build_into(out, articles, source_hashes=None):
         (out / "assets" / filename).write_bytes(raw)
     (out / "_headers").write_text(_headers(), encoding="utf-8")
     (out / "favicon.ico").write_bytes(favicon_ico())
+    # Standalone covers: only the referenced ones. The full cover is
+    # the RSS thumbnail + search-index cover; art variants are the
+    # tries-page thumbs (one per distinct row composition). Emitting
+    # every composition for every article shipped hundreds of
+    # unreferenced files that nothing linked to. Skipped slots still
+    # advance _UID so inline cover ids (url(#gN)) stay stable and
+    # rebuild diffs show only intended changes.
+    cover_variants = {(a["slug"], comp)
+                      for (a, *_), comp in zip(try_rows, row_comps)}
     for a in articles:
         (out / "covers" / f"{a['slug']}.svg").write_text(
             cover_svg(a, standalone=True), encoding="utf-8")
-        (out / "covers" / f"{a['slug']}-art.svg").write_text(
-            cover_svg(a, art_only=True, standalone=True), encoding="utf-8")
-        for comp in COMPS:  # search/tries +-4 re-pick variants
-            (out / "covers" / f"{a['slug']}-{comp}-art.svg").write_text(
-                cover_svg(a, art_only=True, comp=comp, standalone=True),
-                encoding="utf-8")
+        _UID[0] += 1  # the unreferenced {slug}-art.svg slot
+        for comp in COMPS:
+            if (a["slug"], comp) in cover_variants:
+                (out / "covers" / f"{a['slug']}-{comp}-art.svg").write_text(
+                    cover_svg(a, art_only=True, comp=comp,
+                              standalone=True),
+                    encoding="utf-8")
+            else:
+                _UID[0] += 1
 
     # ---- Article pages: 88svh poster hero + prose/picks sidebar ----
     for idx, a in enumerate(articles):
@@ -4452,7 +4563,6 @@ def build_into(out, articles, source_hashes=None):
                     + '<div class="grid">'
                     + "".join(card(x, 3) for x in more_arts)
                     + "</div></section>")
-        cad = cadence(a)
         # Sidebar: verdict dashboard (the one aggregate statement),
         # the picks, same-day minis, contents.
         counts = {k: verdict_count(a, k) for k in ("try", "watch", "skip")}
@@ -4813,7 +4923,7 @@ def build_into(out, articles, source_hashes=None):
                                 for a in articles), "tries")])
         + '<section class="blk" style="padding-top:26px">'
           '<div data-filter-root>' + filter_bar(articles)
-        + (_day_groups(articles, heading=2, flat=True)
+        + (_day_groups(articles, heading=2)
            or '<p class="empty">No articles yet.</p>')
         + "</div></section></div>",
         canonical=f"{BASE}/archive", current="archive", app_js=True,
@@ -4821,10 +4931,7 @@ def build_into(out, articles, source_hashes=None):
         encoding="utf-8")
 
     # ---- Tries: chapter rows, item level ----
-    try_rows = []
-    for a in articles:
-        for name_, effort, evidence in verdict_items(a, "try"):
-            try_rows.append((a, name_, effort, evidence))
+    # try_rows/row_comps computed before cover emission (above).
     week_ago = ""
     if latest:
         week_ago = (datetime.date.fromisoformat(latest)
@@ -4833,12 +4940,6 @@ def build_into(out, articles, source_hashes=None):
                       if str(a["date"]) == latest)
     week_tries = sum(1 for a, *_ in try_rows
                      if str(a["date"]) >= week_ago)
-    row_comps, _prev = [], []
-    for a, *_ in try_rows:  # +-4 motif rule across thumb rows
-        comp = _comp_for(a)
-        if comp in _prev[-4:]:
-            comp = next(c for c in COMPS if c not in _prev[-4:])
-        row_comps.append(comp); _prev.append(comp)
     sections, seen_dates = [], []
     for a, name_, effort, evidence in try_rows:
         if str(a["date"]) not in seen_dates:
@@ -4947,7 +5048,7 @@ def build_into(out, articles, source_hashes=None):
                 + '<section class="blk" style="padding-top:26px">'
                 '<div data-filter-root>'
                 + filter_bar(tagged)
-                + _day_groups(tagged, heading=2, flat=True)
+                + _day_groups(tagged, heading=2)
                 + "</div></section></div>")
         (out / "topics" / f"{slug}.html").write_text(page(
             tag_names[slug], body, canonical=f"{BASE}/topics/{slug}",
@@ -4974,7 +5075,7 @@ def build_into(out, articles, source_hashes=None):
                                 if cadence(a).startswith("Monthly")),
                             "monthly")])
         + '<section class="blk" style="padding-top:26px">'
-        + (_day_groups(digests, heading=2, flat=True)
+        + (_day_groups(digests, heading=2)
            or '<p class="empty">No digests yet.</p>')
         + "</section></div>", 
         canonical=f"{BASE}/digests", current="digests", app_js=True,
@@ -5205,10 +5306,17 @@ def verify(out, articles):
                 problems.append("search-index.json: entry count != articles")
         except ValueError as e:
             problems.append(f"search-index.json: invalid JSON: {e}")
-    want_covers = ({f"{a['slug']}.svg" for a in articles}
-                   | {f"{a['slug']}-{c}-art.svg"
-                      for a in articles for c in COMPS}
-                   | {f"{a['slug']}-art.svg" for a in articles})
+    # Referenced covers only: every article's full cover (RSS
+    # thumbnail + search index) plus the art variants the tries page
+    # actually links. Read from tries.html rather than recomputing
+    # row compositions, so verify stays independent of motif state
+    # and catches emission/tries drift either way (orphan or missing).
+    want_covers = {f"{a['slug']}.svg" for a in articles}
+    tries_path = out / "tries.html"
+    if tries_path.exists():
+        want_covers |= set(re.findall(
+            r'src="[^"]*covers/([^"/]+\.svg)"',
+            tries_path.read_text(encoding="utf-8")))
     got_covers = ({f.name for f in (out / "covers").glob("*.svg")}
                   if (out / "covers").exists() else set())
     if got_covers != want_covers:

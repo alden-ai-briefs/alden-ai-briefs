@@ -5,8 +5,8 @@ Cloudflare Pages deploy, live at alden-ai-briefs.pages.dev.
 
 ## Layout
 - `drafts/*.md` — staging. Articles are written here first and moved to
-  `content/` only after every gate passes (see Pipeline below and
-  `drafts/README.md`). `build.py` never reads `drafts/`, so a held or
+  `content/` only after every gate passes (see Pipeline below).
+  `build.py` never reads `drafts/`, so a held or
   in-progress article cannot be shipped by another lane's build.
 - `content/*.md` — published articles, Markdown + frontmatter
   (`title, date, lane, dek, description, author, slug, tags, scale,
@@ -17,7 +17,7 @@ Cloudflare Pages deploy, live at alden-ai-briefs.pages.dev.
   include them in a new draft — lint ERRORs if any is missing on an
   article dated >= 2026-12-18 and WARNs on earlier dates (the cutover
   is never a retroactive rewrite of the 2026-12-17 articles). Per
-  blog-writer skill v2.15.0: `scale` is exactly one of
+  blog-writer skill (v2.27.0 at last update): `scale` is exactly one of
   `normal|quiet|watch-only|big|weekly|monthly`, chosen by cadence then
   counts (weekly/monthly digests always `weekly`/`monthly`; daily
   watch-only = 0 try and 1+ watch, quiet = 1-2 try/watch with at least
@@ -26,7 +26,7 @@ Cloudflare Pages deploy, live at alden-ai-briefs.pages.dev.
   `YYYY-MM-DD/YYYY-MM-DD` (real dates, start <= end <= `date`) — the
   coverage checked, not the calendar period or publication date unless
   that is what was checked; `skill_version` is the bare semver in the
-  skill's `metadata.version` at drafting (2.15.0 now, no `v` prefix,
+  skill's `metadata.version` at drafting (2.27.0 at last update, no `v` prefix,
   never copied stale from a template), unchanged by a later correction
   unless redrafted under a newer skill. Lint enforces presence (from
   the cutover), the scale enum, window shape/real dates/order and
@@ -35,10 +35,14 @@ Cloudflare Pages deploy, live at alden-ai-briefs.pages.dev.
   `claude-code-agents`, `skills-plugins-mcp`, `design-ui-agents`,
   `workflow-optimization`. Writing here *is* publishing.
 - `build.py` — Python stdlib-only generator (no installs).
-- `dist/` — built site: `index.html` (lane sections), `archive.html`,
-  `lanes/<lane>.html`, `articles/<slug>.html`, `rss.xml` (full-text RSS 2.0,
-  capped 100 items), `feeds/<lane>.xml` (per-lane, capped 50), `404.html`,
-  `.nojekyll`, `sitemap.xml` + `robots.txt` (BASE-relative; 404/feeds
+- `dist/` — built site (local build output, gitignored, rebuilt on
+  deploy): `index.html`, `tries.html`, `topics.html` + `topics/`,
+  `digests.html`, `archive.html`, `search.html` + `search-index.json`,
+  `lanes/<lane>.html`, `articles/<slug>.html`, `covers/<slug>.svg`,
+  hashed `assets/` (CSS/JS/fonts), `rss.xml` (full-text RSS 2.0,
+  capped 100 items) + styled-RSS assets, `feeds/<lane>.xml` (per-lane,
+  capped 50), `404.html`, `_headers`, `manifest.webmanifest`,
+  `sitemap.xml` + `robots.txt` (BASE-relative; 404/feeds
   excluded from the sitemap), `og.png` (generated 1200×630, referenced
   as `og:image` on canonical pages). Article h2s carry permalink
   anchors. Build is atomic: validate → tmp → verify (counts, XML, GUID
@@ -54,45 +58,40 @@ BLOG_BASE_URL=https://alden-ai-briefs.pages.dev \
   python3 build.py
 ```
 (Always via the build lock — see "Build lock / stagger" below.)
-Default base is the provisional `https://alden-ai-briefs.pages.dev`;
-update it if the real Pages project/custom domain differs, before
-sharing feed URLs widely (GUIDs change with base).
+Default base is the live `https://alden-ai-briefs.pages.dev`.
+Changing base (e.g. a custom domain) changes every GUID — rebuild
+with the new `BLOG_BASE_URL` and treat it as a feed migration.
 
 ## GUID / base URL
-Base URL is provisionally `https://alden-ai-briefs.pages.dev` (Cloudflare
-Pages project `alden-ai-briefs`). Article URLs are
+Base URL is `https://alden-ai-briefs.pages.dev` (Cloudflare
+Pages project `alden-ai-briefs`, live). Article URLs are
 `<base>/articles/<slug>.html`; RSS GUIDs are those URLs
-(`isPermaLink="true"`). If the real project name or a custom domain
-differs, rebuild with the correct `BLOG_BASE_URL` *before* sharing feed
-URLs widely — changing base later changes every GUID. RSS carries
+(`isPermaLink="true"`). Changing base later changes every GUID. RSS carries
 `dc:creator`, tag + lane categories, `description` (fallback dek);
 channel `<link>` is the site/lane page, `atom:link rel="self"` the feed.
 
 ## Deploy: GitHub repo + Cloudflare Pages
+Publishing is card-free via `tools/publish_gh.sh` (local workspace
+tool, not part of the published repo): it syncs the publish set into a
+dedicated clone (`publish-repo/`), commits if changed, and pushes to
+`github.com/alden-ai-briefs/alden-ai-briefs`; Cloudflare Pages then
+builds and deploys. Do not publish by pushing the whole workspace.
+
+Publish set (exactly these, per `tools/publish_gh.sh`):
+`README.md`, `wrangler.toml`, `blog/build.py`, `blog/README.md`,
+`tools/frontmatter.py`, and `blog/content/`. Everything else in the
+local workspace — ledgers, swarm notes, prototypes, redesign
+screenshots, sandbox tests, archives — is local-only and must not be
+linked to as if it were in the repo. `blog/dist/` is gitignored and
+rebuilt on deploy (build command `python3 blog/build.py`, output
+`blog/dist`, `BLOG_BASE_URL=https://alden-ai-briefs.pages.dev`).
 Repo root is `ai-briefs/` (not `blog/` alone) because `blog/build.py`
-imports `../tools/frontmatter.py`. Push to
-`github.com/alden-ai-briefs/alden-ai-briefs` (source only; `blog/dist/`
-is gitignored and rebuilt on deploy).
-
-Option A — Cloudflare Git integration (simplest, no secrets):
-1. Cloudflare dashboard → Workers & Pages → Create → Pages →
-   Connect to Git → `alden-ai-briefs/alden-ai-briefs`, project name
-   `alden-ai-briefs` (gives `alden-ai-briefs.pages.dev`).
-2. Build command: `python3 blog/build.py`
-   Build output directory: `blog/dist`
-   Environment variable: `BLOG_BASE_URL=https://alden-ai-briefs.pages.dev`
-3. Deploy; verify `/`, `/rss.xml`, `/feeds/<lane>.xml` load.
-
-Option B — GitHub Actions (`.github/workflows/cloudflare-pages.yml`,
-already in repo): builds then `wrangler pages deploy`. Needs repo
-secrets `CLOUDFLARE_API_TOKEN` (Pages edit) + `CLOUDFLARE_ACCOUNT_ID`,
-and the Pages project created once in Cloudflare. Use A *or* B, not both
-(double deploys).
+imports `../tools/frontmatter.py`.
 
 `wrangler.toml` at repo root pins project name + output dir for local
 `wrangler pages deploy blog/dist` / `wrangler pages dev blog/dist`.
-Custom domain later: add in Pages settings, rebuild with new
-`BLOG_BASE_URL` before sharing feeds.
+Custom domain later: add in Pages settings and rebuild with the new
+`BLOG_BASE_URL` (GUIDs change — see above).
 
 ## Pipeline (how daily/weekly/monthly tasks add articles)
 Gate order is fixed; writing to `content/` before the gates is publishing
@@ -167,19 +166,52 @@ Articles are quality-scored blind on the single /100 rubric in
 band gates publish-vs-hold (../README.md "Which score gates"). System
 health: `python3 ../tools/system_check.py` (read-only).
 
-## Design system (2026-12-24 redesign)
-Read surface, identity in the frame (Impeccable), type/spacing discipline
-(Taste), micro-motion only (Emil): slim sticky masthead, today-first index,
-date-grouped card grids (1/2/3/4 columns by width), article TOC rail on
-desktop, serif prose at ~66ch, sans frame, lane colour as label text only,
-one elevation (border), no gradients/side-tabs/emoji icons. Performance:
-clean URLs (no .html redirect tax; RSS GUIDs keep legacy .html), hashed
-external CSS cached immutable via `_headers`, speculation-rules prerender
-for article links, view transitions, zero webfonts/external requests.
-Detector: Impeccable pinned offline = 0 findings; check-ui rendered
-412/1024/1440 light+dark = 0 failures.
+## Design system — A1 Cover Wall (current, 2026-12-24)
 
-## Information architecture (2026-12-24 second pass)
+The current system is A1 Cover Wall. Earlier design passes
+(light/rice-paper themes, slate/gold lane hues, glass cards, compact
+hero) are superseded and are not described here; do not reintroduce
+them from old screenshots or notes.
+
+- **Character:** dark-only, cinematic manhwa-volume wall. Original
+  CSS/SVG only — no copyrighted artwork, no fake calligraphy.
+  Murim/manhwa references (Absolute Regression; The Regressed
+  Mercenary's Machinations) inform the ink/rust palette and seal
+  motifs, not copied art.
+- **Palette:** black void (`--void:#0A0908`), ink/panel browns, bone
+  text, dark rust (`--rust:#B23E1E`, text `--rust-tx:#DE9168`) and
+  ink red (`--red:#9E2A1B`). All four lane accents and cover palettes
+  sit in the black / dark-rust / ink-red family, distinguished by
+  shade — Agents ink-red, Extensions oxblood-rust, Design burnt rust,
+  Workflow tan-rust — plus seal letter (A/E/D/W) and cover motif.
+  No slate or gold lane hues. Bright orange from the first prototype
+  stays removed.
+- **Hero:** full poster hero (`min-height:100svh`, bottom-anchored)
+  on the index; briefs below the fold is intentional. Do not compact
+  the hero to pull cards above the fold. Article and lane heroes keep
+  their tall poster geometry.
+- **Covers:** every article gets a deterministic, slug-seeded SVG
+  cover generated at build time (8 compositions × lane palette,
+  integrated title lettering, volume number, lane seal) served from
+  `/covers/<slug>.svg`, lazy-loaded. `og:image` stays the generated
+  PNG because SVG og support is spotty in social scrapers.
+- **Logo/seal:** ink-red square seal with cream enso arc,
+  mountain-peak stroke and ground slash, in nav and footer; section
+  seals reuse the ink-red square. Favicon/OG follow the same mark.
+- **Type:** Oswald display (uppercase), Cormorant Garamond italic for
+  deks/pull-quotes, system-ui for UI/meta (no embedded Inter), Charter/
+  Georgia serif prose. The two display/serif fonts are self-hosted
+  woff2 subsets shared across pages, `font-display:swap`.
+- **Chrome:** frosted-glass polish on the sticky nav only (blur +
+  saturate, sheen, `@supports` and `prefers-reduced-transparency`
+  solid fallbacks). No glass cards or panels. Micro-motion only,
+  with a reduced-motion fallback; reveal animation never hides
+  content if JS fails.
+- **Voice:** neutral voice in site chrome and articles, byline
+  Alden AI, no personal name anywhere on the site.
+
+## Information architecture
+
 Primary nav: Latest, Tries, Topics, Digests, Archive, Search, RSS.
 Lane strip below the masthead carries the four lanes. Tries is
 verdict-first and item-level (parsed from verdict lines, verify-checked
@@ -189,66 +221,27 @@ from dailies; Archive filters by lane/cadence/verdict; Search runs on a
 pre-generated search-index.json (titles, deks, tags, headings, pick
 names). Filters/search are progressive enhancement via one hashed JS
 asset; every page works without JavaScript. Cards carry lane, cadence,
-tags and verdict counts. No personal name or byline anywhere on the
-site; neutral voice in site chrome.
+tags and verdict counts.
 
-## Art direction (2026-12-24 second pass)
+Performance: clean URLs (no .html redirect tax; RSS GUIDs keep legacy
+.html), hashed external CSS cached immutable via `_headers`,
+speculation-rules prerender for article links, view transitions, no
+external requests.
 
-Murim/manhwa-inspired, original CSS/SVG only — no copyrighted artwork,
-no fake calligraphy. References: Absolute Regression (near-black,
-ice-blue aura, ink splatter, distressed display type) and The Regressed
-Mercenary's Machinations (black/white/antique-gold, clock motifs,
-metallic title), plus the reader-app layout in reference screenshots
-(blurred atmospheric backdrop, cover panel + title/meta, one accent,
-chapter-list rows, rounded outline buttons).
+## Local-only design artifacts (not published)
 
-Translation: dark mode is near-black ink with a blurred ice/gold/cinnabar
-wash behind the hero; light mode is rice paper with fibre texture.
-Cinnabar seal-stamp "A" is the logo (masthead + favicon, brush underline).
-Serif display type, brush-stroke dividers, per-lane accents
-(violet/teal/cinnabar/amber), cover-like lane panels, chapter-row rhythm
-on Tries. Every article gets a deterministic SVG cover generated at build
-time (slug-seeded ink wash, lane accent, title, seal) at
-`/covers/<slug>.svg` (~1.5 KB, lazy-loaded, cached a day); og:image stays
-the PNG because SVG og support is spotty in social scrapers. Site chrome
-uses neutral voice and carries no personal name.
+Prototype sources and redesign evidence live in the local workspace
+only; they are **not** in the publish set (see Deploy) and are not in
+the published repo, so do not link to them from published pages:
 
-## Art direction (2026-12-24 third pass)
-Whole-site murim ink, not accents: ink-black masthead/hero/lane-hero/
-footer in both modes, parchment rice-paper ground with fibre + aura
-washes in light, deep ink black in dark, vertical abstract brush-stroke
-marginalia (no fake calligraphy), seal stamps, brush-stroke heading
-rules, manhwa panel framing (2px ink borders, offset ink shadows).
-Logo is an enso ring broken by a sword-slash crossbar over a brush A
-(masthead, favicon, cover seal). Covers: 8 compositions (moon/mountains,
-wave, sword slash, enso, panel split, gate, rain, brush glyph) x 4
-palettes per lane, seeded by slug+lane+verdicts, deterministic SVG
-~7 KB avg; contact sheet in redesign-2026-12-24/pass3-covers-contact-sheet.png.
-Link soup replaced with pills/chips; lane/topic/digest grids flatten
-across days so sparse pages fill the width; hero carries a Worth-trying
-rail; lane heroes carry the latest cover. URLs/RSS GUIDs unchanged.
-
-## Art direction (2026-12-24 fourth pass)
-Black / dark rust / ink red + Samsung One UI frosted glass, murim ink
-motifs retained. Ten-agent component audit in
-redesign-2026-12-24/pass4-audits/. Glass: translucent warm layers,
-backdrop blur+saturate only on sticky chrome and hero rail (bounded),
-translucent fills without blur on cards/rows/prose, rim highlight,
-20-24px radii, soft neutral shadows (no offset ink shadows).
-Lane accents harmonised inside rust/red family (cinnabar, dark rust,
-crimson ink, ember brown); covers recoloured to the same family.
-Alignment fixes: card cover edge-to-edge by construction (card padding
-0, cover 100% 16/9 — the old bleed was clamped by img max-width,
-leaving a 32px white strip), flat grids have no day-head rows (no
-stranded single cards), article panel fills the shell with centred
-74ch measure, related = 4 filling the row, try thumbs full 16/9 cover
-(no cropped lettering), lane panel art uncropped. Detector clean,
-check-ui 0 failures, overflow none 412-2560 light+dark.
-
-## Art direction (2026-12-24 eighth pass)
-A1 Cover Wall principle applied to every lane: Extensions slate and
-Workflow gold removed; all lane accents and cover palettes now sit in
-the black / dark-rust / ink-red family, distinguished by shade
-(Agents ink-red, Extensions oxblood-rust, Design burnt rust, Workflow
-tan-rust) plus seal letter and cover motif. Frost token warmed to
-bone-rose; OG lane stripes, chips, banners and styled RSS follow.
+- `prototypes/` — prototype sources (`a-cover-wall`,
+  `a1-cover-wall-pure`, `a2-cover-wall-glass`, `a3-cover-wall-scroll`,
+  `b-frosted-glass`, `c-ink-scroll`) and `merge-specs/` (the A1
+  production spec). Prototype screenshots were deleted in the
+  2026-12-24 cleanup; regenerate them with each prototype's shoot
+  script if needed.
+- `redesign-2026-12-24/` — retained evidence only: `before-*`
+  screenshots, the final `pass8-*` screenshot set,
+  `pass3-covers-contact-sheet.png`, `pass4-audits/` and
+  `skills-guidance.md`. Intermediate pass2–pass7 screenshots were
+  deleted in the 2026-12-24 cleanup.

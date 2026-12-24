@@ -9,7 +9,7 @@ No strict four; no trading/Rust lanes.
 4. Workflow, Cost & Evidence (`workflow-optimization-brief`; substreams workflow-cost, evidence-papers)
 
 Cadence (Asia/Dubai): daily ~08:31, weekly digest Sun ~10:07, monthly digest 1st ~10:07.
-Sources: Instagram/Threads niche-trending, social search, web, GitHub, changelogs, Nasif's new saves. Nasif follows nobody; Jarvis tracks.
+Sources: Instagram/Threads niche-trending, social search, web, GitHub, changelogs, and saved posts. Tracking is read-only from the Alden accounts; no save/like/follow actions from personal accounts.
 
 Per-lane state in `~/workspace/goals/<slug>/hidden_files/`:
 - `seen.md` — dedupe ledger (briefed + rejected)
@@ -18,10 +18,19 @@ Per-lane state in `~/workspace/goals/<slug>/hidden_files/`:
 Templates in `templates/`: daily-brief.md, weekly-digest.md, monthly-digest.md, seen-entry.md, memory.md.
 Rules: dynamic item count (quality bar fixed), dedupe by canonical URL/repo/topic, cross-lane check, delta-only updates, try/watch/skip verdicts, links always.
 
-Presentation: human-friendly visual card + plain text, per templates/visual-presentation.md. Lane accent colors, verdict chips, effort indicators, weekly/monthly charts from real seen.md counts.
+Presentation: blog-level article + short chat note with visual card.
+The blog (live at https://alden-ai-briefs.pages.dev, repo
+`alden-ai-briefs/alden-ai-briefs`) uses the A1 Cover Wall design
+system — dark-only, black/dark-rust/ink-red, full poster hero,
+deterministic SVG covers, seal logo; see blog/README.md "Design
+system". Neutral voice, byline Alden AI, no personal name in articles
+or site chrome.
 
 ## Input depth (95+ loop)
-Blog quality is capped by ledger depth, not prose (blind scores 58-74/100 on one-line entries). Every try/watch entry therefore captures enriched evidence at collection time, per templates/seen-entry.md: primary source read, claim verification status/corrections, method/sample for studies, limitations, license/maintenance, pricing/plans, and Nasif's first-hand test result when available. Articles are written with ~/workspace/custom-skills/blog-writer/SKILL.md from the enriched ledger. Loop log: ~/workspace/ai-briefs/blog-writer-research/input-depth-loop.md.
+Blog quality is capped by ledger depth, not prose (blind scores 58-74/100 on one-line entries). Every try/watch entry therefore captures enriched evidence at collection time, per templates/seen-entry.md: primary source read, claim verification status/corrections, method/sample for studies, limitations, license/maintenance, pricing/plans, and a first-hand test result when available. Since
+2026-12-24 each daily needs at least one first-hand tested try, or a
+plain statement why none was testable (desk checks do not count);
+scoring is by two independent blind judges on frozen bytes. Articles are written with ~/workspace/custom-skills/blog-writer/SKILL.md from the enriched ledger. Loop log: ~/workspace/ai-briefs/blog-writer-research/input-depth-loop.md.
 
 ## Scoring (recalibrated 2026-12-17)
 One scale: blind /100 per `tools/blind-scorer.md` (Content 30, Evidence 25,
@@ -101,15 +110,35 @@ Canonical schema: `templates/seen-entry.md` (enforced by
   -> build under build_lock -> verify dist/feeds -> log_run exactly once
   -> chat note with feedback footer.
 
-## Permissions & decisions (Nasif, 2026-12-17)
-- Publishing: private/local for now. No public repo/hosting until Nasif
-  decides repo + base URL/GUID.
+## Permissions & decisions
+- Publishing: live. Card-free publish via `tools/publish_gh.sh` syncs
+  only the publish set (`README.md`, `wrangler.toml`, `blog/build.py`,
+  `blog/README.md`, `tools/frontmatter.py`, `blog/content/`) to
+  `alden-ai-briefs/alden-ai-briefs`; Cloudflare Pages deploys
+  https://alden-ai-briefs.pages.dev with RSS. Everything else in this
+  workspace is local-only.
 - First-hand tests: $0 only, free tests. Sandbox installs approved
   (isolated, inspected first, no credentials/spend).
-- Auto-publish: articles passing lint/gates publish automatically to
-  blog/Space; held only on gate failure or score <55.
-- Feedback: buttons in Space (👍/👎 per article/pick) feed calibration.
-- Voice: provisional VOICE.md fingerprint profile delegated; sample
-  overrides. Voice lint warn-mode.
+- Auto-publish: articles passing lint/gates publish automatically;
+  held only on gate failure or score <55.
+- Feedback: one-tap feedback per brief feeds calibration; silence is
+  no signal.
+- Voice: neutral voice, byline Alden AI, never a personal name in
+  articles; blog-writer skill lint enforces it.
 - Lanes: taxonomy v2 (taxonomy.md). Generalized streams/substreams/tags;
-  promote only on criteria there. No trading/Rust lanes (Nasif, 2026-12-17).
+  promote only on criteria there. No trading/Rust lanes.
+
+## Local-only artifacts & archive (2026-12-24 cleanup)
+Not in the publish set: `swarm/` research notes, `swarm-5x7x15/`,
+`blog-writer-research/`, `blog/drafts/`, `blog/claims/`,
+`blog/prototypes/` sources + `merge-specs/`,
+`blog/redesign-2026-12-24/` retained evidence (before-*, final
+pass8-*, pass3-covers-contact-sheet.png, pass4-audits/,
+skills-guidance.md), `sandbox/` test logs/fixtures, and `archive/`.
+Stale reinstallable installs, prototype/intermediate screenshots and
+the sandbox design-skill clone were deleted 2026-12-24; swarm scratch
+dirs and early blog-ui notes were archived to
+`archive/swarm-scratch-2026-12-24.tar.gz` and
+`archive/blog-ui-notes-2026-12-24.tar.gz` before deletion. Do not
+reference deleted paths as live files; restore from `archive/` if a
+scratch note is ever needed.
