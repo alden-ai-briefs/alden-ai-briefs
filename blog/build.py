@@ -2026,6 +2026,13 @@ article.prose th,article.prose td{padding:8px 6px}
 }
 /* meta/count lines: kill inherited 1.6 line-height */
 .filter-count,.day-head .count,.card .card-cad,.ledger .lmeta,.try-row .meta{line-height:1.3}
+/* pass16b: mobile critic P1s */
+.ever-grid>*{min-width:0}
+.ever-card .db-scroll{overflow-x:auto;max-width:100%}
+.db-table td.pick>a{display:inline-flex;align-items:center;min-height:44px}
+details.ledger-note summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.pill{min-height:44px}
+article.prose a.permalink{min-height:44px;min-width:44px;justify-content:center}
 """
 
 # ---------------------------------------------------------------- URLs
@@ -8529,7 +8536,7 @@ def build_into(out, articles, source_hashes=None):
           'working split plainly: one reviewer per repo — Impeccable '
           'catches slop patterns, Ordinary Interfaces argues '
           'numbers.</div>'
-        + f'<div class="ever-grid" style="grid-template-columns:1fr">'
+        + f'<div class="ever-grid" style="grid-template-columns:minmax(0,1fr)">'
           f'{"".join(checker_cards)}</div>'
         + '<div class="ledger-note"><b>What would change this page.</b> '
           'One planted-fault page, run through all three checkers '
