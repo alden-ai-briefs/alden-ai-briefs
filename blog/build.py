@@ -1491,7 +1491,7 @@ article.prose h2:target{animation-duration:500ms}
 }
 
 /* ===== pass12b: swarm OCD fix loop ===== */
-.js-ready .rv{animation:rv-failsafe .01s linear 2.5s forwards}
+/* pass18: reveal failsafe re-arm deleted */
 .try-list .try-row:last-child:nth-child(odd){width:auto}
 .try-list:has(>.try-row:only-child){grid-template-columns:minmax(0,760px)}
 .tq-btn{flex:none}
@@ -2221,6 +2221,276 @@ details.watch-earlier>summary:hover{color:var(--rust-tx);border-color:rgba(206,1
 }
 .nav{view-transition-name:none}
 .hero-stats{flex-wrap:wrap}
+
+/* ===== pass18 (iteration 2): seal grammar, motion, tries, typo,
+   watch/best, spacing, buttons, utility, lane/home, subtraction.
+   Decisions: verdict stamps stay rectangular (seal-stamp, r4,
+   documented); interactive pills stay r999. Glass only on nav +
+   search overlay; panels flat. SKIP dim, TRY rust in hero. ===== */
+/* --- seal grammar: one ring, one rotation, cream, CJK stack --- */
+.sec-head .seal,.rail-head .seal,.util-seal,.seal-sm{
+  font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Songti SC",serif;
+  color:var(--cream);transform:rotate(-3deg);border-radius:50%;
+  background:var(--red);display:grid;place-items:center;flex:none;
+  box-shadow:inset 0 0 0 2px var(--red),inset 0 0 0 3.5px rgba(243,231,206,.45)}
+.sec-head .seal,.rail-head .seal{width:38px;height:38px;font-size:20px}
+.util-seal{width:clamp(34px,4.5vw,44px);height:clamp(34px,4.5vw,44px);
+  font-size:clamp(18px,2.4vw,23px)}
+.seal-sm{width:30px;height:30px;font-size:16px;display:inline-grid;
+  vertical-align:-8px;margin-right:10px}
+.chrome-seal,.seal-letter,.foot-lanes .seal-letter{
+  transform:rotate(-3deg);border-radius:50%;background:var(--red);
+  box-shadow:inset 0 0 0 2px var(--red),inset 0 0 0 3.5px rgba(243,231,206,.45),0 8px 24px rgba(0,0,0,.45)}
+.chrome-seal svg,.seal-letter svg{width:68%;height:68%}
+.brand .emblem,.foot-brand .emblem{transform:rotate(-3deg)}
+/* empty states: small round seal */
+.empty{position:relative}
+.empty::before{content:"空";display:grid;place-items:center;
+  width:34px;height:34px;margin:0 auto 12px;border-radius:50%;
+  background:var(--red);color:var(--cream);transform:rotate(-3deg);
+  font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  font-size:18px;box-shadow:inset 0 0 0 2px var(--red),inset 0 0 0 3.5px rgba(243,231,206,.45)}
+[data-search-results]>.empty .seal-sm{display:none}
+/* --- stamps: TRY/WATCH equal height, transparent border, right edges --- */
+.stamp,.try-stamp,.chapter .stamp,.watch-item .stamp{
+  box-sizing:border-box;border:1px solid transparent;border-radius:4px;
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:25px;line-height:1;padding:5px 12px;min-width:76px;
+  text-align:center;transform:rotate(-2deg)}
+.stamp.watch,.watch-item .stamp{border-color:var(--frost);background:transparent}
+.stamp.try,.try-stamp,.chapter .stamp{background:var(--red);color:var(--cream)}
+.chapter .stamp,.watch-item .stamp{margin-left:auto;flex:none}
+.try-row .meta .stamp{margin-left:0}
+.score-stamp{background:var(--red);color:var(--cream);border:1px solid transparent}
+.score-stamp.band-high,.score-stamp.band-mid,.score-stamp.band-low{
+  background:var(--red);color:var(--cream)}
+.score-stamp.band-high{border-color:rgba(243,231,206,.65)}
+.score-stamp.band-mid{border-color:rgba(243,231,206,.4)}
+.score-stamp.band-low{border-color:rgba(243,231,206,.22)}
+.score-stamp small{color:var(--cream);opacity:.85}
+/* --- motion: failsafe end state, reduced-motion hover gate --- */
+@keyframes rv-failsafe{to{opacity:1;transform:none}}
+.dd-menu{pointer-events:none;max-height:min(60vh,480px);overflow:auto;
+  width:max(100%,230px);max-width:min(86vw,340px)}
+.dd.open .dd-menu{pointer-events:auto}
+.dd.closing .dd-menu{pointer-events:none}
+.dd-menu li{position:relative}
+.dd-menu li[data-n]::before{content:attr(data-n);order:2;margin-left:auto;
+  padding-left:14px;font-size:12px;color:var(--dim);
+  font-variant-numeric:tabular-nums}
+.dd-menu li[aria-selected=true]::after{order:3;margin-left:8px}
+.dd-menu li.is-disabled{opacity:.38;cursor:not-allowed}
+.dd-menu li.is-disabled:hover{background:none;color:var(--ash)}
+@media(prefers-reduced-motion:reduce){
+  .card:hover,.tile:hover,.card.rv.in:hover,.foot-lanes a:hover,
+  .ledger a:hover,.lane-banner:hover{transform:none!important}
+  .card .cover-art,.tile .cover-art{transition:none}
+  .card:hover .cover-art,.tile:hover .cover-art{transform:none!important}
+  .nav,.nav nav,.dd-menu,.sheet,.overlay{transition:none!important}
+  .js .rv{opacity:1;transform:none;animation:none}
+}
+/* mobile nav: row-gap/radius in the transition, no snap;
+   compact nav stays keyboard-reachable (opacity, not visibility) */
+.nav{transition:transform 200ms var(--ease-out),padding 200ms var(--ease-out),
+  background-color 200ms var(--ease-out),row-gap 200ms var(--ease-out),
+  border-radius 200ms var(--ease-out)}
+@media(max-width:640px){
+  .nav.is-compact nav{visibility:visible;opacity:0;pointer-events:none;
+    max-height:0;padding-top:0}
+  .nav.is-compact:focus-within nav{opacity:1;pointer-events:auto;
+    max-height:51px;padding-top:6px}
+  .nav nav{transition:max-height 220ms var(--ease-out),opacity 160ms var(--ease-out),
+    padding-top 220ms var(--ease-out),border-top-color 220ms var(--ease-out)}
+}
+/* nav 1021-1100: Search stays inside the pill */
+@media(max-width:1100px){
+  .nav{gap:8px}
+  .nav nav{overflow-x:auto;min-width:0;scrollbar-width:none;margin-left:auto}
+  .nav nav::-webkit-scrollbar{display:none}
+  .nav nav a{white-space:nowrap;padding:9px 8px}
+  .search-btn{flex:none;white-space:nowrap}
+  .search-btn kbd{display:none}
+}
+/* --- tries: dropdown clip even/odd, queue on watch, 3+3 bar --- */
+@media(max-width:760px){
+  .db-filters{grid-template-columns:1fr 1fr}
+  .db-filters>label:first-child{grid-column:1/-1}
+  .db-filters>div.dd:nth-of-type(odd) .dd-menu,
+  .fbar-select>div.dd:nth-of-type(odd) .dd-menu{left:0;right:auto}
+  .db-filters>div.dd:nth-of-type(even) .dd-menu,
+  .fbar-select>div.dd:nth-of-type(even) .dd-menu{left:auto;right:0}
+  .fbar-select{grid-template-columns:1fr 1fr}
+}
+.tq-bar,.side .tq-bar,.db-table .tq-bar{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
+  width:100%}
+.tq-bar[data-tq-kind="watch"]{width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tq-bar[data-tq-kind="watch"] [data-tq-set],
+.tq-bar[data-tq-kind="watch"] [data-tq-ics],
+.tq-bar[data-tq-kind="watch"] a[target="_blank"]{display:inline-flex}
+.tq-btn .tq-lab{white-space:normal;overflow:visible;text-overflow:clip;
+  text-align:center;line-height:1.15}
+.tq-status{display:flex;align-items:center;justify-content:center;
+  text-align:center;font-size:11.5px;color:var(--dim);min-height:44px}
+.eff-m{display:none!important}
+@media(max-width:760px){
+  .eff-m{display:block!important;color:var(--dim);font-size:12.5px}
+  .tries-table .ev-class,.cheat-table .ev-class{display:block}
+}
+/* table column widths per type */
+.tries-table th:nth-child(1){width:38%}.tries-table th:nth-child(2){width:12%}
+.tries-table th:nth-child(3){width:14%}.tries-table th:nth-child(4){width:12%}
+.tries-table th:nth-child(5){width:24%}
+.cheat-table th:nth-child(1){width:38%}.cheat-table th:nth-child(2){width:14%}
+.cheat-table th:nth-child(3){width:12%}.cheat-table th:nth-child(4){width:28%}
+.cheat-table th:nth-child(5){width:8%}
+.cheat-table td:nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums}
+.cheat-table td:nth-child(5){text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+  .tries-table th:nth-child(1){width:42%}.tries-table th:nth-child(2){width:16%}
+  .tries-table th:nth-child(3){width:18%}.tries-table th:nth-child(5){width:24%}
+  .cheat-table th:nth-child(1){width:40%}.cheat-table th:nth-child(2){width:20%}
+  .cheat-table th:nth-child(4){width:28%}.cheat-table th:nth-child(5){width:12%}
+}
+/* --- typo: 11px floor un-flattened --- */
+.foot-panel .foot-group nav a,.foot-panel .foot-group.open nav a{font-size:13.5px}
+.stat-rail span,.stat-row span{font-size:12px;white-space:normal;overflow-wrap:break-word}
+@media(max-width:760px){.stat-rail span{font-size:11px;letter-spacing:.04em}}
+.card .vpill{font-size:12px}
+.card .cadence,.cadence{font-size:11px}
+.brand small{font-size:11px}
+h1,h2,h3,.sec-head h2,.day-head h2{text-wrap:balance}
+p,.dek,.page-dek,.sec-head p,.chapter p,.try-row .from{text-wrap:pretty}
+article.prose h2{overflow-wrap:break-word}
+article.prose h2 a.permalink{flex:none;white-space:nowrap}
+/* visible card microtype */
+.card-title{font-size:19px;line-height:1.18;font-weight:600;
+  padding:10px 14px 0;text-transform:none;letter-spacing:0;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-title a:hover{color:var(--rust-tx)}
+.card .card-meta{padding:12px 14px 0;min-height:0}
+.card .dek{padding-top:8px}
+.tile-cap{position:absolute;left:0;right:0;bottom:0;z-index:3;
+  padding:26px 12px 10px;display:block;color:var(--bone);
+  background:linear-gradient(180deg,transparent,rgba(6,5,4,.88) 55%)}
+.tile-cap b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;font-size:14.5px;line-height:1.25;font-weight:600}
+.tile-cap small{display:block;margin-top:3px;font-size:11.5px;color:var(--ash);
+  letter-spacing:.06em;text-transform:uppercase}
+.tile{position:relative}
+/* --- watch/best --- */
+[data-filter-root] .fbar-select{position:sticky;top:92px;z-index:45}
+@media(max-width:640px){
+  [data-filter-root] .fbar-select{top:104px;padding:8px;gap:6px}
+  [data-filter-root] .fbar-select .dd-btn{min-height:44px;height:44px}
+}
+.fbar-select [data-clear-filters][hidden]{
+  display:inline-flex!important;visibility:hidden}
+details.trigger-x summary{display:-webkit-box;-webkit-line-clamp:3;
+  -webkit-box-orient:vertical;overflow:hidden;cursor:pointer;
+  color:var(--ash);font-size:14.5px;line-height:1.5}
+details.trigger-x[open] summary{display:none}
+details.trigger-x summary::after{content:" Show full trigger";
+  color:var(--rust-tx);font-weight:600}
+.dup-badge{display:inline-flex;align-items:center;min-height:24px;
+  padding:3px 9px;border:1px dashed var(--line);border-radius:999px;
+  font-size:11px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--dim)}
+details.watch-earlier>summary{gap:10px}
+details.watch-earlier>summary .chev{transition:transform 180ms var(--ease-out)}
+details.watch-earlier[open]>summary .chev{transform:rotate(180deg)}
+details.ledger-note summary{cursor:pointer;min-height:44px;
+  display:flex;align-items:center}
+/* --- spacing --- */
+@media(max-width:760px){.util-hero{margin-top:140px}}
+.util-in{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:760px){.util-in{grid-template-columns:1fr}}
+.stat-rail{max-width:min(780px,100%)}
+.foot-panel{padding:clamp(18px,2.6vw,28px)}
+.foot .big{font-size:clamp(30px,4vw,46px)}
+.foot-groups{margin-top:16px;padding-top:14px}
+.foot-base{margin-top:14px;padding-top:12px}
+.hero-stats{flex-wrap:wrap}
+@media(min-width:1021px){
+  .hero-stats{display:grid;grid-template-columns:repeat(4,max-content);
+    gap:8px;padding-right:0}
+  .hero-stats .chip{white-space:nowrap}
+}
+/* --- buttons --- */
+.pill,.tags .pill{min-height:44px;align-items:center}
+.dd-btn{justify-content:space-between}
+.dd-value{flex:1;min-width:0;text-align:left;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.dd-chev{flex:none;margin-left:auto}
+.cadence{display:inline-flex;align-items:center;justify-content:center;
+  min-height:24px;padding:4px 10px;line-height:1}
+:focus-visible{outline:2px solid var(--rust-tx);outline-offset:3px}
+.pill:focus-visible,.chip:focus-visible,.browse a:focus-visible,
+.tag-list a:focus-visible,.fbar button:focus-visible,
+.clear-btn:focus-visible,.search-btn:focus-visible,
+.nav nav a:focus-visible,.foot-group nav a:focus-visible{border-radius:999px}
+.dd-btn:focus-visible,.tq-btn:focus-visible{border-radius:14px}
+.card:focus-within,.tile:focus-visible{border-radius:14px}
+/* static chips de-pilled: meta is a text row, not buttons */
+.meta-bar .chip,.counts .chip,.hero-stats .chip,.foot-stats span{
+  border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+  box-shadow:none;padding:4px 2px;min-height:0;border-radius:0}
+.meta-bar,.counts,.hero-stats{gap:8px 18px}
+.counts .vpill,.meta-bar .vpill{border:0;background:none;padding:4px 2px;min-height:0}
+/* --- utility --- */
+.ever-card pre,.code-wrap pre{white-space:pre-wrap;overflow-wrap:anywhere;
+  word-break:break-word}
+.code-wrap{position:relative}
+.copy-btn{margin-top:10px;min-height:44px}
+.ever-grid{align-items:start}
+.ever-card{position:relative;align-self:start}
+.ever-card:has(>a.more):not(:has(a.more~a.more)) a.more::after{
+  content:"";position:absolute;inset:0}
+.ever-grid>.ever-card:last-child:nth-child(odd){grid-column:span 1}
+@media(min-width:761px){
+  .ever-grid>.ever-card:last-child:nth-child(3n+1){grid-column:span 2}
+}
+.dl-list .dl-meta{font:600 12.5px var(--mono);color:var(--dim);
+  white-space:nowrap;font-variant-numeric:tabular-nums}
+.db-table td.mono,.mono{overflow-wrap:anywhere}
+/* --- lane/home --- */
+.rail-head{justify-content:flex-start;align-items:center}
+.rail-head p{margin-left:0;max-width:52ch}
+.fbar.search-only{justify-content:flex-start}
+.fbar.search-only input[type=search]{flex:1 1 auto}
+.filter-count{border:0;background:none;box-shadow:none;
+  padding:4px 2px;min-height:0;color:var(--dim)}
+.sheet{max-height:calc(100dvh - 140px);overflow:auto}
+@media(max-width:640px){.sheet{max-height:calc(100dvh - 48px)}}
+.sheet ul{min-height:0}
+.sheet .hint{min-height:0}
+.sheet-q{display:flex;gap:8px;align-items:stretch}
+.sheet-q input{flex:1;min-width:0}
+.sheet-q .clear-btn{flex:none;min-height:54px}
+.sheet label{display:flex;align-items:center}
+/* print footer colours */
+@media print{
+  footer,.foot-panel{background:#fff!important;color:#111!important;
+    box-shadow:none;border:0}
+  .foot .big,.foot .big span,.foot-panel a,.foot-panel p,
+  .foot-base,.foot-group h2{color:#111!important}
+  .foot-panel .seal-letter,.foot-brand .emblem{
+    print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+/* --- anti-slop subtraction --- */
+.hero h1 .w-try{color:var(--rust-tx)}
+.hero h1 .w-skip{color:var(--dim)}
+.foot .big span:last-child{color:var(--dim)}
+.vpill.skip{color:var(--dim)}
+.vpill.skip i{background:var(--dim)}
+.dash .num.skip b{color:var(--dim)}
+.glass:not(.nav){backdrop-filter:none;-webkit-backdrop-filter:none;
+  background:var(--ink);box-shadow:none}
+.chip,.stat-rail{backdrop-filter:none;-webkit-backdrop-filter:none}
+.stat-rail{background:var(--ink)}
+.stat-rail b,.stat-row b,.chip b,.foot-stats b,.ever-card .n{color:var(--bone)}
+.ledger .ld,time{color:var(--dim)}
+.tag-list .n,.tq-chip .n{color:var(--bone)}
 """
 
 # ---------------------------------------------------------------- URLs
@@ -2411,11 +2681,22 @@ def og_png():
             if 105 ** 2 < d2 < 128 ** 2 and not (x > 370 and y < 245):
                 start = (y * OG_WIDTH + x) * 3
                 px[start:start + 3] = bytes(cream)
-    # mountain peak (filled triangle) + ground slash
+    # pass18: notched peak + ground slash + dot, same geometry as
+    # the logo mark (_SEAL_PATHS, 64x64 scaled x6 about 300,315).
+    _peak = [(18.8,45),(26.9,29.4),(32,21.6),(34.1,25),(40.6,38.1),
+             (45.3,45),(40.6,43.1),(35,35),(32,40.6),(26.3,46.6),
+             (21.6,47.5)]
+    _peak = [(300+(x-32)*6, 315+(y-32)*6) for x, y in _peak]
     for y in range(240, 420):
-        half = int((y - 240) * 0.62)
-        rect(300 - half, y, 300 + half, y + 1, cream)
-    rect(205, 440, 395, 452, cream)
+        xs = []
+        for (x1,y1),(x2,y2) in zip(_peak, _peak[1:]+_peak[:1]):
+            if (y1 <= y < y2) or (y2 <= y < y1):
+                xs.append(x1 + (y-y1)*(x2-x1)/(y2-y1))
+        xs.sort()
+        for i in range(0, len(xs)-1, 2):
+            rect(int(xs[i]), y, int(xs[i+1])+1, y+1, cream)
+    rect(240, 419, 360, 433, cream)      # ground slash (22,49.4,20x2.2)
+    disc(385, 230, 15, cream)            # dot (46.2,17.8,r2.4)
     # wordmark + verdict line in a 5x7 block face (no font dep)
     glyphs = {
         "A": (".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"),
@@ -2619,7 +2900,7 @@ def article_og_png(a):
     disc(134, 126, 62, _OG_RED)
     for _ry in range(64, 188):          # cream hairline ring
         for _rx in range(72, 196):
-            if 52 ** 2 < (_rx - 134) ** 2 + (_ry - 126) ** 2 < 56 ** 2:
+            if 54 ** 2 < (_rx - 134) ** 2 + (_ry - 126) ** 2 < 57 ** 2:
                 rect(_rx, _ry, _rx + 1, _ry + 1, tuple(
                     int(_OG_RED[i] * .55 + _OG_CREAM[i] * .45)
                     for i in range(3)))
@@ -4495,7 +4776,7 @@ document.querySelectorAll("[data-filterbar]").forEach(function(bar){
   /* pass17: counts on buttons; no-op filters disabled */
   bar.querySelectorAll("button[data-f]").forEach(function(btn){
     var v=btn.dataset.f,n=items.filter(function(it){
-      return v==="all"||it.dataset.lane===v||
+      return v==="all"||it.dataset.lane===v||it.dataset.lead===v||
         (it.dataset.v||"").split(" ").indexOf(v)>-1}).length;
     var sp=document.createElement("span");sp.className="f-n";
     sp.textContent=n;btn.appendChild(sp);
@@ -4504,10 +4785,20 @@ document.querySelectorAll("[data-filterbar]").forEach(function(bar){
       btn.title=n===0?"Nothing matches this filter yet":
         "Everything here already matches";}
   });
+  /* pass18: if every non-All filter is a no-op, this bar is
+     search-only -- drop the dead buttons instead of showing them. */
+  var deadBtns=[].slice.call(bar.querySelectorAll("button[data-f]"))
+    .filter(function(b){return b.dataset.f!=="all"});
+  if(deadBtns.length&&deadBtns.every(function(b){return b.disabled})){
+    deadBtns.forEach(function(b){b.hidden=true});
+    var allBtn=bar.querySelector('button[data-f="all"]');
+    if(allBtn)allBtn.hidden=true;
+    bar.classList.add("search-only");}
   function apply(anim){
     /* two-phase: compute, write hidden, then read layout once */
     var shown=0,states=items.map(function(it){
       var ok=(cur==="all"||it.dataset.lane===cur||
+        it.dataset.lead===cur||
         (it.dataset.v||"").split(" ").indexOf(cur)>-1)&&
         (!query||(it.dataset.t||"").toLowerCase().indexOf(query)>-1);
       if(ok)shown++;return ok});
@@ -4618,7 +4909,40 @@ function applyFilters(root){
       sec.hidden=!any;
     });
     var earlier=root.querySelector("[data-watch-earlier]");
-    if(earlier&&active)earlier.open=true;
+    if(earlier){
+      if(active)earlier.open=true;
+      else if(write)earlier.open=false;
+      var visEarlier=0;
+      earlier.querySelectorAll("[data-card]").forEach(function(c){
+        if(!c.hidden)visEarlier++});
+      var lab=earlier.querySelector("[data-earlier-label]");
+      if(lab)lab.textContent=(earlier.open?"Hide":"Show")+
+        " earlier watches ("+visEarlier+")";
+      earlier.hidden=visEarlier===0;
+    }
+    /* pass18: options dead under the other active filters are
+       disabled with counts, never silently empty. */
+    selects.forEach(function(sel){
+      var k=sel.dataset.filter,dd=sel.closest("[data-dd]");
+      [].slice.call(sel.options).forEach(function(opt){
+        if(!opt.value)return;
+        var n=cards.filter(function(c){
+          if((c.dataset[k]||"").split(" ").indexOf(opt.value)<0)
+            return false;
+          for(var k2 in want){
+            if(k2===k||!want[k2])continue;
+            if((c.dataset[k2]||"").split(" ").indexOf(want[k2])<0)
+              return false;}
+          return true}).length;
+        var li=dd&&dd.querySelector(
+          'li[data-value="'+opt.value+'"]');
+        var dead=n===0&&sel.value!==opt.value;
+        opt.disabled=dead;
+        if(li){li.classList.toggle("is-disabled",dead);
+          li.setAttribute("aria-disabled",dead?"true":"false");
+          li.dataset.n=n;}
+      });
+    });
     if(count)count.textContent=shown+" of "+cards.length+" "+
       (count.dataset.unit||"briefs");
     if(empty)empty.hidden=shown>0;
@@ -4629,6 +4953,11 @@ function applyFilters(root){
     if(write)writeUrl();
   }
   refitters.push(run);
+  var earlierEl=root.querySelector("[data-watch-earlier]");
+  if(earlierEl)earlierEl.addEventListener("toggle",function(){
+    var lab=earlierEl.querySelector("[data-earlier-label]");
+    if(lab)lab.textContent=lab.textContent.replace(
+      /^(Show|Hide)/,earlierEl.open?"Hide":"Show");});
   selects.forEach(function(sel){
     sel.addEventListener("change",function(){run(true,true)})});
   root.querySelectorAll("[data-clear-filters]").forEach(function(b){
@@ -4682,15 +5011,17 @@ document.querySelectorAll("[data-dd]").forEach(function(dd){
     btn.setAttribute("aria-expanded","false");
     if(instant||matchMedia("(prefers-reduced-motion: reduce)").matches){
       dd.classList.remove("open","closing");menu.hidden=true;return}
-    if(!dd.classList.contains("open"))return;
+    if(!dd.classList.contains("open")){
+      dd.classList.remove("closing");menu.hidden=true;return}
     dd.classList.remove("open");dd.classList.add("closing");
     clearTimeout(closeT);
     closeT=setTimeout(function(){dd.classList.remove("closing");
       menu.hidden=true},130);
   }
   function open(){
-    document.querySelectorAll("[data-dd].open").forEach(function(o){
-      if(o!==dd){o.classList.remove("open");
+    document.querySelectorAll("[data-dd].open,[data-dd].closing")
+      .forEach(function(o){
+      if(o!==dd){o.classList.remove("open","closing");
         o.querySelector(".dd-menu").hidden=true;
         o.querySelector(".dd-btn").setAttribute("aria-expanded","false");}});
     clearTimeout(closeT);dd.classList.remove("closing");
@@ -4708,15 +5039,20 @@ document.querySelectorAll("[data-dd]").forEach(function(dd){
     items.forEach(function(x){x.classList.toggle("active",x===li)});
     menu.setAttribute("aria-activedescendant",li.id);
     btn.setAttribute("aria-activedescendant",li.id);
-    if(dd.classList.contains("open")&&li.scrollIntoView)
-      li.scrollIntoView({block:"nearest"});
+    if(dd.classList.contains("open")){
+      /* pass18: scroll the menu, never the page. */
+      var mt=li.offsetTop,mb=mt+li.offsetHeight;
+      if(mt<menu.scrollTop)menu.scrollTop=mt;
+      else if(mb>menu.scrollTop+menu.clientHeight)
+        menu.scrollTop=mb-menu.clientHeight;}
   }
   function choose(li){
+    if(li.classList.contains("is-disabled"))return;
     sel.value=li.dataset.value;sync();close();btn.focus();
     sel.dispatchEvent(new Event("change",{bubbles:true}));
   }
   btn.addEventListener("click",function(){
-    dd.classList.contains("open")?close():open();});
+    (dd.classList.contains("open")&&!menu.hidden)?close(true):open();});
   items.forEach(function(li){
     li.addEventListener("click",function(){choose(li)});
     li.addEventListener("mousemove",function(){setActive(li)});
@@ -4727,8 +5063,10 @@ document.querySelectorAll("[data-dd]").forEach(function(dd){
     if(e.key==="ArrowDown"||e.key==="ArrowUp"){
       e.preventDefault();
       if(!dd.classList.contains("open")){open();return}
-      var n=e.key==="ArrowDown"?Math.min(items.length-1,idx+1)
-                               :Math.max(0,idx-1);
+      var step=e.key==="ArrowDown"?1:-1,n=idx;
+      do{n=Math.max(0,Math.min(items.length-1,n+step))}
+      while(items[n]&&items[n].classList.contains("is-disabled")&&
+            n>0&&n<items.length-1);
       setActive(items[n]);
     }else if(e.key==="Home"&&dd.classList.contains("open")){
       e.preventDefault();setActive(items[0]);
@@ -4808,7 +5146,7 @@ if(form){
     status.textContent=hits.length+" result"+(hits.length===1?"":"s")+
       " for \u201c"+q+"\u201d";
     if(!hits.length){results.innerHTML='<p class="empty">'
-      +'No briefs match \u201c'+esc(q)+'\u201d. '
+      +'<span class="seal seal-sm" aria-hidden="true">\u7a7a</span>No briefs match \u201c'+esc(q)+'\u201d. '
       +'<a href="search">Clear the search</a> or try a lane, '
       +'a tool name, or \u201ccache\u201d.</p>';return}
     results.innerHTML=hits.map(function(a){
@@ -4820,7 +5158,7 @@ if(form){
       '</span><time datetime="'+a.date+'">'+esc(a.dateLabel)+"</time>"+
       (a.cadence!=="Daily"?'<span class="cadence">'+esc(a.cadence.split(" ")[0])+
         "</span>":"")+"</div>"+
-      '<h3 class="sr-only"><a href="'+a.url+'">'+esc(a.title)+"</a></h3>"+
+      '<h3 class="card-title"><a href="'+a.url+'">'+esc(a.title)+"</a></h3>"+
       '<p class="dek">'+esc(a.dek)+"</p>"+
       '<div class="foot-chips">'+pill("try",a.try)+pill("watch",a.watch)+
       pill("skip",a.skip)+"</div></article>";
@@ -4865,9 +5203,19 @@ if(overlay){
         "<span>"+esc(a.lane)+" · "+esc(a.dateLabel)+"</span></a></li>";
     }).join("");
   }
+  var oClear=overlay.querySelector("[data-overlay-clear]");
+  function syncClear(){if(oClear)oClear.hidden=!oInput.value}
+  if(oClear)oClear.addEventListener("click",function(){
+    oInput.value="";oRender("");syncClear();oInput.focus();});
+  function setInert(on){
+    document.querySelectorAll("header.nav,main,footer")
+      .forEach(function(el){
+        if(on)el.setAttribute("inert","");
+        else el.removeAttribute("inert");});
+  }
   function openOverlay(){
     lastFocus=document.activeElement;
-    overlay.classList.add("open");
+    overlay.classList.add("open");setInert(true);syncClear();
     document.body.classList.add("overlay-open");
     overlay.setAttribute("aria-hidden","false");
     document.querySelectorAll("[data-search-open]").forEach(function(b){
@@ -4878,7 +5226,9 @@ if(overlay){
       oHint.textContent="Search index failed to load."});
   }
   function closeOverlay(){
-    overlay.classList.remove("open");
+    overlay.classList.remove("open");setInert(false);
+    oInput.value="";syncClear();
+    if(oIndex)oRender("");
     document.body.classList.remove("overlay-open");
     overlay.setAttribute("aria-hidden","true");
     document.querySelectorAll("[data-search-open]").forEach(function(b){
@@ -4890,7 +5240,19 @@ if(overlay){
   overlay.querySelector("[data-search-close]").addEventListener("click",closeOverlay);
   overlay.addEventListener("click",function(e){
     if(e.target===overlay)closeOverlay()});
-  oInput.addEventListener("input",function(){oRender(oInput.value)});
+  oInput.addEventListener("input",function(){
+    oRender(oInput.value);syncClear();});
+  overlay.addEventListener("keydown",function(e){
+    if(e.key!=="ArrowDown"&&e.key!=="ArrowUp")return;
+    var links=[].slice.call(oList.querySelectorAll("a[href]"));
+    if(!links.length)return;
+    e.preventDefault();
+    var i=links.indexOf(document.activeElement);
+    if(e.key==="ArrowDown")
+      (i<0?links[0]:links[Math.min(links.length-1,i+1)]).focus();
+    else if(i<=0)oInput.focus();
+    else links[i-1].focus();
+  });
   overlay.addEventListener("keydown",function(e){
     if(e.key!=="Tab"||!overlay.classList.contains("open"))return;
     var f=[].slice.call(overlay.querySelectorAll(
@@ -4927,6 +5289,17 @@ if(overlay){
     try{mem=JSON.parse(localStorage.getItem(STORE)||"{}")||{}}
     catch(e){mem={}}
     if(typeof mem!=="object"||Array.isArray(mem))mem={};
+    /* pass18: migrate slug::name keys to pick::name (per-pick
+       identity); tried wins over queued on conflict. */
+    var migrated=false;
+    Object.keys(mem).forEach(function(k){
+      if(k.indexOf("pick::")===0)return;
+      var i=k.indexOf("::");if(i<0)return;
+      var nk="pick::"+k.slice(i+2);
+      if(mem[nk]!=="tried")mem[nk]=mem[k];
+      delete mem[k];migrated=true;});
+    if(migrated)try{localStorage.setItem(STORE,JSON.stringify(mem))}
+      catch(e){}
     return mem;
   }
   function save(){
@@ -5172,7 +5545,13 @@ if(overlay){
   function stateOf(k){
     try{
       var m=JSON.parse(localStorage.getItem(STORE)||"{}")||{};
-      var s=m[k];return (s==="queued"||s==="tried")?s:"";
+      if(m[k])return (m[k]==="queued"||m[k]==="tried")?m[k]:"";
+      /* pre-pass18 slug::name keys, if the tq IIFE has not run */
+      var suffix=k.slice(k.indexOf("::"));
+      for(var key in m)
+        if(key.slice(key.indexOf("::"))===suffix)
+          return (m[key]==="queued"||m[key]==="tried")?m[key]:"";
+      return "";
     }catch(e){return ""}
   }
   var EFF={"5 min":0,"15 min":1,"1 hour":2,"half-day":3,
@@ -5196,7 +5575,8 @@ if(overlay){
     rows.forEach(function(r){
       var ok=true;
       ["verdict","lane","evidence","effort","cadence"].forEach(function(k){
-        var v=f.get(k);if(v&&r.dataset[k]!==v)ok=false;
+        var v=f.get(k);
+        if(v&&v!=="all"&&r.dataset[k]!==v)ok=false;
       });
       var qu=f.get("queue");
       if(qu){var st=stateOf(r.dataset.tqKey);
@@ -5230,6 +5610,30 @@ if(overlay){
         "Nothing marked tried matches yet. Tap Tried on a pick once you have run it.":
         "No picks match those filters.";
     }
+    /* pass18: dead options under the other filters, with counts. */
+    ["verdict","lane","evidence","effort","cadence"].forEach(function(k){
+      var sel=form.elements[k];if(!sel||!sel.options)return;
+      var dd=sel.closest("[data-dd]");
+      [].slice.call(sel.options).forEach(function(opt){
+        if(!opt.value||opt.value==="all")return;
+        var n=rows.filter(function(r){
+          if(r.dataset[k]!==opt.value)return false;
+          var ok=true;
+          ["verdict","lane","evidence","effort","cadence"]
+            .forEach(function(k2){
+              if(k2===k)return;
+              var v=f.get(k2);
+              if(v&&v!=="all"&&r.dataset[k2]!==v)ok=false;});
+          return ok}).length;
+        var li=dd&&dd.querySelector(
+          'li[data-value="'+opt.value+'"]');
+        var dead=n===0&&sel.value!==opt.value;
+        opt.disabled=dead;
+        if(li){li.classList.toggle("is-disabled",dead);
+          li.setAttribute("aria-disabled",dead?"true":"false");
+          li.dataset.n=n;}
+      });
+    });
     var isDefault=!q&&f.get("verdict")==="try"&&!f.get("lane")&&
       !f.get("evidence")&&!f.get("effort")&&!f.get("cadence")&&
       !f.get("queue")&&f.get("sort")==="date";
@@ -5242,7 +5646,7 @@ if(overlay){
       .forEach(function(k){
         var v=f.get(k);
         if(v&&!(k==="verdict"&&v==="try")&&!(k==="sort"&&v==="date"))
-          p.set(k,v);
+          p.set(k,v); /* verdict=all round-trips explicitly */
       });
     history.replaceState(null,"",
       location.pathname+(p.toString()?"?"+p:""));
@@ -5346,7 +5750,8 @@ if(overlay){
     header.classList.toggle("is-compact",on);
   }
   function forcedFull(){
-    return header.contains(document.activeElement)||
+    var ae=document.activeElement;
+    return (ae&&ae.closest&&!!ae.closest("header.nav nav a"))||
       document.body.classList.contains("overlay-open");
   }
   var lastT=0;
@@ -5369,7 +5774,9 @@ if(overlay){
     acc=0;lastY=Math.max(0,window.scrollY);
     if(lastY<=24)setCompact(false);
   });
-  header.addEventListener("focusin",function(){acc=0;setCompact(false)});
+  header.addEventListener("focusin",function(e){
+    if(e.target.closest&&e.target.closest("nav a")){
+      acc=0;setCompact(false)}});
   document.body.classList.toggle("scrolled",lastY>40);
   if(lastY>160&&!mq.matches){
     header.style.transition="none";setCompact(true);
@@ -5378,6 +5785,22 @@ if(overlay){
   if(mq.addEventListener)mq.addEventListener("change",function(){
     if(mq.matches)setCompact(false)});
 })();
+/* copy buttons for code blocks (MCP config) */
+document.querySelectorAll("[data-copy-target]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var el=document.getElementById(btn.dataset.copyTarget);
+    if(!el)return;
+    var done=function(){btn.textContent="Copied";
+      setTimeout(function(){btn.textContent="Copy Config"},2200)};
+    if(navigator.clipboard&&window.isSecureContext)
+      navigator.clipboard.writeText(el.textContent).then(done,function(){});
+    else{
+      var ta=document.createElement("textarea");
+      ta.value=el.textContent;document.body.appendChild(ta);
+      ta.select();try{document.execCommand("copy");done()}catch(e){}
+      ta.remove();}
+  });
+});
 /* section brush draw-in */
 (function(){
   var heads=document.querySelectorAll(".sec-head");
@@ -5417,7 +5840,7 @@ def app_js_href():
 
 def cadence(a):
     scale = _scalar(a.get("scale") or "")
-    return {"weekly": "Weekly digest",
+    return {"weekly": "Weekly Digest",
             "monthly": "Monthly Digest"}.get(scale, "Daily")
 
 
@@ -5432,6 +5855,48 @@ _SLUG_LABELS = {
     "daily": "Daily", "weekly": "Weekly", "monthly": "Monthly",
     "try": "Try", "watch": "Watch", "skip": "Skip",
 }
+
+
+_EFFORT_LABELS = {"5 min": "5 Min", "15 min": "15 Min",
+                  "1 hour": "1 Hour", "half-day": "Half Day",
+                  "commitment": "Commitment"}
+_EVIDENCE_LABELS = {
+    "repo": "Repo Inspected", "primary changelog": "Primary Changelog",
+    "primary docs/changelog": "Primary Docs / Changelog",
+    "primary docs": "Primary Docs",
+    "primary release notes": "Primary Release Notes",
+    "repo release notes": "Repo Release Notes",
+    "measured study": "Measured Study",
+    "measured study, preprint": "Measured Study, Preprint",
+    "vendor": "Vendor Claim", "vendor changelog": "Vendor Changelog",
+    "vendor claim, unverified": "Vendor Claim, Unverified",
+    "vendor metadata": "Vendor Metadata",
+    "vendor, measured": "Vendor, Measured",
+    "vendor-run measured study": "Vendor-Run Measured Study",
+    "aggregator/synthesis": "Aggregator / Synthesis",
+    "social claim, unverified": "Social Claim, Unverified"}
+
+
+def effort_label(raw):
+    """Display label for a raw effort string (pass18: one map, every
+    surface; the raw string stays in data/dataset)."""
+    e = str(raw).strip()
+    if e.lower() in _EFFORT_LABELS:
+        return _EFFORT_LABELS[e.lower()]
+    for band, label in _EFFORT_LABELS.items():
+        if e.lower().startswith(band):
+            rest = e[len(band):].strip(" ,")
+            return label + (f", {rest[:1].upper()}{rest[1:]}" if rest else "")
+    return e[:1].upper() + e[1:] if e else e
+
+
+def evidence_label(raw):
+    e = str(raw).strip()
+    if e.lower() in _EVIDENCE_LABELS:
+        return _EVIDENCE_LABELS[e.lower()]
+    # Title-case the raw phrase, keeping small words small.
+    return " ".join(w if w in ("in", "of", "the", "a") else
+                    w[:1].upper() + w[1:] for w in e.split(" "))
 
 
 def slug_label(value):
@@ -5588,7 +6053,7 @@ def page(title, body, accent="#CE7A52", feed="rss.xml", canonical=None,
 <header class="nav">
 <a class="brand" href="{BASE}/" aria-label="Alden AI Briefs — home">{logo_svg(44)}<span><b>ALDEN</b><small>AI BRIEFS</small></span></a>
 <nav aria-label="Site">{nav}</nav>
-<button type="button" class="search-btn" data-search-open aria-expanded="false" aria-haspopup="dialog">Search <kbd>Ctrl K</kbd></button>
+<button type="button" class="search-btn" data-search-open aria-expanded="false" aria-haspopup="dialog">Search <kbd>Ctrl K</kbd></button><noscript><style>.search-btn[data-search-open]{{display:none}}</style><a class="search-btn" href="{BASE}/search">Search</a></noscript>
 </header>
 <main id="main" tabindex="-1">{body}</main>
 <footer><div class="wrap"><div class="foot foot-panel">
@@ -5614,8 +6079,8 @@ def page(title, body, accent="#CE7A52", feed="rss.xml", canonical=None,
 <span>{foot_right}</span></div>
 </div></div></footer>
 <div class="overlay" data-search-overlay data-index="{_asset_root()}/search-index.json" role="dialog" aria-modal="true" aria-label="Search briefs" aria-hidden="true">
-<div class="sheet"><button type="button" class="sheet-close" data-search-close aria-label="Close search">&times;</button><label for="overlay-q">Search briefs</label>
-<input id="overlay-q" type="search" autocomplete="off" placeholder="Search titles, topics and picks">
+<div class="sheet"><button type="button" class="sheet-close" data-search-close aria-label="Close search">&times;</button><label for="overlay-q"><span class="seal seal-sm" aria-hidden="true">索</span>Search Briefs</label>
+<div class="sheet-q"><input id="overlay-q" type="search" autocomplete="off" placeholder="Search titles, topics and picks"><button type="button" class="clear-btn" data-overlay-clear hidden>Clear</button></div>
 <p class="hint" data-overlay-hint role="status" aria-live="polite">Esc to close.</p>
 <ul data-overlay-results></ul></div></div>
 {analytics_config()}
@@ -5639,11 +6104,13 @@ def _fmt_date(iso):
     return d.strftime("%a %-d %b %Y")
 
 
-_STAT_SHORT = {"with a trigger": "Triggered",
-               "watches with a trigger": "Triggered",
-               "sandbox-tested rows": "Sandbox",
-               "ranked briefs": "Ranked",
-               "try appearances": "Appearances"}
+_STAT_SHORT = {"with a trigger": "With Trigger",
+               "watches with a trigger": "With Trigger",
+               "sandbox-tested rows": "Sandbox-Tested",
+               "sandbox": "Sandbox-Tested",
+               "latest": "Latest Day", "7 days": "Last 7 Days",
+               "ranked briefs": "Ranked Briefs",
+               "try appearances": "Try Appearances"}
 
 
 def _stat_label(label):
@@ -6769,7 +7236,7 @@ def _round_cover_numbers(svg):
 
 def cover_svg(a, art_only=False, comp=None, vb="0 0 600 800",
               cls="cover-art", hero=False, standalone=False,
-              seal_units=34, variant=None):
+              seal_units=34, variant=None, par="xMidYMid slice"):
     """Inline volume cover. Lettering carries lane/date/title/volume;
     verdict counts live once, as pills beside the cover (A1 defect
     fix: no triple statement). Decorative inside links: aria-hidden."""
@@ -6809,8 +7276,8 @@ def cover_svg(a, art_only=False, comp=None, vb="0 0 600 800",
             f'<text x="44" y="766" font-family="Oswald,\'Arial Narrow\',sans-serif" font-size="19" letter-spacing="3" fill="{_ASH}">ALDEN AI BRIEFS</text>'
             f'<text x="556" y="766" text-anchor="end" font-family="Oswald,\'Arial Narrow\',sans-serif" font-size="20" letter-spacing="2" fill="{_ASH}">№ {vol:02d}</text>'
             f'<g transform="rotate(-3 522 84)"><circle cx="522" cy="84" r="30" fill="#9E2A1B"/>'
-            f'<circle cx="522" cy="84" r="26" fill="none" stroke="#F3E7CE" stroke-opacity=".45" stroke-width="1.4"/>'
-            f'<g transform="translate(502.8 64.8) scale(.6)">{lane_glyph(a["lane"], _BONE)}</g></g>'
+            f'<circle cx="522" cy="84" r="26.9" fill="none" stroke="#F3E7CE" stroke-opacity=".45" stroke-width="1.4"/>'
+            f'<g transform="translate(501.6 63.6) scale(.6375)">{lane_glyph(a["lane"], "#F3E7CE")}</g></g>'
             f'<text transform="rotate(90 566 300)" x="566" y="300" text-anchor="middle" font-family="Oswald,\'Arial Narrow\',sans-serif" font-size="17" letter-spacing="7" fill="{_BONE}" opacity=".75">ALDEN AI BRIEFS</text>')
     if hero and comp != "moon":
         vol = _VOL.get(a["slug"], 1)
@@ -6819,20 +7286,25 @@ def cover_svg(a, art_only=False, comp=None, vb="0 0 600 800",
         # crops (mobile vb starts x=85); the volume number is
         # dropped here -- the breadcrumb already carries it and
         # the pair collided with the title on phones.
+        # pass18: mobile vb is 85..465, so the seal centre must sit
+        # at x<=425 (was 520: cropped off-canvas on phones).
         if comp == "enso":
-            hx, hy = (376, 210) if u >= 34 else (520, 150)
+            hx, hy = (376, 210) if u >= 34 else (425, 196)
         else:
-            hx, hy = (522, 150) if u >= 34 else (520, 138)
+            hx, hy = (522, 150) if u >= 34 else (425, 184)
+        _vbx, _vby, _vbw, _vbh = (float(x) for x in vb.split())
+        assert _vbx + u / 2 <= hx <= _vbx + _vbw - u / 2, (vb, hx, u)
+        assert _vby <= hy - u <= hy <= _vby + _vbh, (vb, hy, u)
         extra += (
             f'<g transform="rotate(-3 {hx} {hy-u//2})">'
             f'<circle cx="{hx}" cy="{hy-u/2:.0f}" r="{u/2:.0f}" fill="#9E2A1B"/>'
-            f'<circle cx="{hx}" cy="{hy-u/2:.0f}" r="{u/2-3:.0f}" fill="none" stroke="#F3E7CE" stroke-opacity=".45" stroke-width="1.2"/>'
-            f'<g transform="translate({hx-u*.3:.1f} {hy-u*.8:.1f}) '
-            f'scale({u*.6/64:.3f})">{lane_glyph(a["lane"], _BONE)}</g></g>')
+            f'<circle cx="{hx}" cy="{hy-u/2:.0f}" r="{u*.448:.1f}" fill="none" stroke="#F3E7CE" stroke-opacity=".45" stroke-width="{max(1.0,u*.022):.2f}"/>'
+            f'<g transform="translate({hx-u*.34:.1f} {hy-u*.84:.1f}) '
+            f'scale({u*.68/64:.3f})">{lane_glyph(a["lane"], "#F3E7CE")}</g></g>')
     xmlns = ' xmlns="http://www.w3.org/2000/svg"' if standalone else ""
     return _round_cover_numbers(
         f'<svg class="{cls}"{xmlns} viewBox="{vb}" '
-        f'preserveAspectRatio="xMidYMid slice" aria-hidden="true" '
+        f'preserveAspectRatio="{par}" aria-hidden="true" '
         f'focusable="false">{inner}{extra}</svg>')
 
 
@@ -6847,12 +7319,17 @@ def _data_attrs(a):
     cad = cadence(a)
     verdicts = " ".join(k for k in ("try", "watch")
                         if verdict_count(a, k)) or "skip"
+    lead = "lead-try" if verdict_count(a, "try") else "lead-watch"
+    hay = " ".join([str(a["title"]), LANE_SHORT[a["lane"]],
+                    _scalar(a.get("dek") or ""),
+                    " ".join(_tags(a)),
+                    " ".join(tag_label(t) for t in _tags(a))])
     return (f'data-card data-lane="{a["lane"]}" '
             f'data-cadence="{cad.split()[0].lower()}" '
             f'data-verdict="{"try" if verdict_count(a, "try") else "watch"}" '
-            f'data-v="{verdicts}" '
+            f'data-v="{verdicts}" data-lead="{lead}" '
             f'data-tags="{" ".join(tag_slug(t) for t in _tags(a))}" '
-            f'data-t="{html.escape(str(a["title"]) + " " + LANE_SHORT[a["lane"]], quote=True)}"')
+            f'data-t="{html.escape(hay, quote=True)}"')
 
 
 def card(a, heading=3, lead=False):
@@ -6867,10 +7344,14 @@ def card(a, heading=3, lead=False):
                 if cad != "Daily" else
                 f'<time class="sr-only" datetime="{a["date"]}">'
                 f'{_d.strftime("%a %-d %b")}</time>')
+    _meta = (f'<p class="card-meta"><span class="lane-name">'
+             f'{LANE_SHORT[a["lane"]]}</span>'
+             f'<time datetime="{a["date"]}">'
+             f'{_d.strftime("%a %-d %b %Y")}</time></p>')
     return f"""<article class="card rv lane-{a['lane']}" {_data_attrs(a)}>
 <div class="artbox">{cover_svg(a)}</div>
-<h{heading} class="sr-only"><a href="{article_url(a)}">{html.escape(str(a['title']))}</a></h{heading}>
-{cad_note}{dek_html}<div class="foot-chips">{vpills(a)}</div></article>"""
+{_meta}<h{heading} class="card-title"><a href="{article_url(a)}">{html.escape(str(a['title']))}</a></h{heading}>
+{cad_note if cad != "Daily" else ""}{dek_html}<div class="foot-chips">{vpills(a)}</div></article>"""
 
 
 def tile(a, span):
@@ -6889,9 +7370,12 @@ def tile(a, span):
                 f'<h3>{html.escape(str(a["title"]))}</h3>'
                 + (f'<p>{html.escape(dek)}</p>' if dek else "")
                 + '</span></a>')
+    _d = datetime.date.fromisoformat(str(a["date"]))
     return (f'<a class="tile s3 rv" href="{article_url(a)}" '
-            f'aria-label="{html.escape(str(a["title"]), quote=True)}" '
-            f'{_data_attrs(a)}>{cover_svg(a)}</a>')
+            f'{_data_attrs(a)}>{cover_svg(a)}'
+            f'<span class="tile-cap"><b>{html.escape(str(a["title"]))}</b>'
+            f'<small>{LANE_SHORT[a["lane"]]} · '
+            f'{_d.strftime("%-d %b %Y")}</small></span></a>')
 
 
 def ledger(arts, lane_label=True):
@@ -6932,7 +7416,7 @@ def fbar(target, buttons, search=True, count_total=None,
             f'{search_html}{count_html}</div>'
             '<p class="empty" data-fbar-empty hidden>'
             'No briefs match. <button type="button" class="clear-btn" '
-            'data-clear-fbar>Clear search and filters</button></p>')
+            'data-clear-fbar>Clear Search and Filters</button></p>')
 
 
 # ----------------------------------------------------------------- RSS
@@ -7174,7 +7658,8 @@ h1 .w-skip{color:#C24A24}
 .chip b{font-family:var(--disp);color:var(--rust-tx);letter-spacing:.06em}
 .feed-url{font:500 13.5px var(--mono);color:var(--ash);word-break:break-all}
 .sec-head{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;margin:8px 0 24px}
-.sec-head .seal{width:38px;height:38px;border-radius:50%;background:var(--red);color:var(--cream);font-family:var(--disp);font-weight:700;font-size:19px;transform:rotate(5deg);display:grid;place-items:center;flex:none}
+.sec-head .seal{width:38px;height:38px;border-radius:50%;background:var(--red);color:var(--cream);font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;font-weight:700;font-size:20px;transform:rotate(-3deg);display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 2px var(--red),inset 0 0 0 3.5px rgba(243,231,206,.45)}
+.brand .emblem,footer>svg{transform:rotate(-3deg)}
 .sec-head h2{font-family:var(--disp);text-transform:uppercase;font-size:clamp(32px,4.6vw,54px);line-height:1;font-weight:600}
 .sec-head .brush{flex:1;height:10px;min-width:40px;margin-bottom:12px;color:var(--bone);opacity:.65}
 .rows{display:grid;gap:14px;padding-bottom:clamp(48px,7vw,84px)}
@@ -7674,8 +8159,9 @@ def dropdown(key, label, options, name=None, data_filter=None,
     return (f'<div class="dd" data-dd '
             f'data-dd-default="{html.escape(str(selected), quote=True)}">'
             f'<span class="dd-label" id="dd-{key}-label">{label}</span>'
-            f'<button type="button" class="dd-btn" '
+            f'<button type="button" class="dd-btn" role="combobox" '
             f'aria-haspopup="listbox" aria-expanded="false" '
+            f'aria-autocomplete="none" '
             f'aria-controls="dd-{key}-menu" '
             f'aria-activedescendant="dd-{key}-{_id(selected)}" '
             f'aria-labelledby="dd-{key}-label dd-{key}-value">'
@@ -7715,14 +8201,14 @@ def filter_bar(articles, lane=True, cadence_f=True, verdict=True,
     return (f'<div class="fbar fbar-select fbar-n{len(opts)} glass">'
             + "".join(opts)
             + '<button type="button" class="clear-btn" '
-              'data-clear-filters hidden>Clear filters</button>'
+              'data-clear-filters hidden>Clear Filters</button>'
             + f'<span class="filter-count" data-filter-count '
               f'role="status" data-unit="{unit}">'
               f'{n} of {n} {unit}</span></div>'
             '<p class="empty" data-filter-empty hidden>'
             f'No {unit} match those filters. '
             '<button type="button" class="clear-btn" '
-            'data-clear-filters>Clear filters</button></p>')
+            'data-clear-filters>Clear Filters</button></p>')
 
 _VERDICT_RE = re.compile(
     r"^\*\*Verdict: (try(?: first| second| third)?|watch),?\s*"
@@ -7793,7 +8279,10 @@ def picks_all(a):
 # slug+normalized-name: stable across rebuilds and identical on
 # /tries and the article page, so state persists across pages.
 def _try_key(a, name):
-    return f"{a['slug']}::{tag_slug(name) or 'pick'}"
+    # pass18: identity is the pick name, not slug+name -- the same
+    # pick re-listed in a weekly digest shares queue state with the
+    # daily. APP_JS migrates old slug::name keys into pick::name.
+    return f"pick::{tag_slug(name) or 'pick'}"
 
 
 def action_bar(a, name, effort, evidence, kind="try"):
@@ -7801,8 +8290,8 @@ def action_bar(a, name, effort, evidence, kind="try"):
     return (f'<div class="tq-bar" data-tq hidden '
             f'data-tq-key="{q(_try_key(a, name))}" '
             f'data-tq-name="{q(name)}" data-tq-kind="{q(kind)}" '
-            f'data-tq-effort="{q(effort)}" '
-            f'data-tq-evidence="{q(evidence)}" '
+            f'data-tq-effort="{q(effort_label(effort))}" '
+            f'data-tq-evidence="{q(evidence_label(evidence))}" '
             f'data-tq-url="{q(article_url(a))}"></div>')
 
 
@@ -8144,6 +8633,13 @@ def build_into(out, articles, source_hashes=None):
         read_min = max(1, round(words / 220))
         body_html = md_to_html(clean_body(a["body"], str(a["title"]),
                                           a["lane"]))
+        # pass18: verdict effort/evidence labels normalized in prose
+        # too (render only; content/GUID untouched).
+        def _norm_verdict(m):
+            return (f"Effort: {effort_label(m.group(1))} · "
+                    f"Evidence: {evidence_label(m.group(2))}")
+        body_html = re.sub(r"Effort: ([^·<]+?) · Evidence: ([^<]+?)(?=</|\n|$)",
+                           _norm_verdict, body_html)
         # Sparing brush: one under each prose h2 (A3).
         body_html = re.sub(r'(<h2 id="[^"]+">.*?</h2>)',
                            lambda m: m.group(1) + brush(),
@@ -8190,7 +8686,7 @@ def build_into(out, articles, source_hashes=None):
         counts = {k: verdict_count(a, k) for k in ("try", "watch", "skip")}
         total = max(1, sum(counts.values()))
         dash = (
-            '<div class="panel glass dash"><h2>Verdict dashboard</h2>'
+            '<div class="panel glass dash"><h2>Verdict Dashboard</h2>'
             '<div class="nums">'
             + "".join(f'<div class="num {k}"><b>{counts[k]}</b>'
                       f'<span>{k}</span></div>'
@@ -8206,13 +8702,13 @@ def build_into(out, articles, source_hashes=None):
             rows = "".join(
                 f'<div class="pick-row {kind}"><span class="n">{i}</span>'
                 f'<span><b>{html.escape(pname)}</b>'
-                f'<small>Effort: {html.escape(effort)} · '
-                f'Evidence: {html.escape(evidence)}</small></span>'
+                f'<small>Effort: {html.escape(effort_label(effort))} · '
+                f'Evidence: {html.escape(evidence_label(evidence))}</small></span>'
                 f'<span class="vpill {kind}"><i></i>{kind.title()}</span></div>'
                 + action_bar(a, pname, effort, evidence, kind)
                 for i, (kind, pname, effort, evidence)
                 in enumerate(picks, 1))
-            picks_html = (f'<div class="panel glass picks-panel"><h2>The picks</h2>'
+            picks_html = (f'<div class="panel glass picks-panel"><h2>The Picks</h2>'
                           f'{rows}</div>')
         same_day = [x for x in articles
                     if str(x["date"]) == str(a["date"]) and x is not a]
@@ -8227,7 +8723,7 @@ def build_into(out, articles, source_hashes=None):
                 f'{verdict_count(x, "watch")} watch</span></span></a>'
                 for x in same_day[:3])
             same_html = (f'<div class="panel glass">'
-                         f'<h2>Same day, other lanes</h2>{minis}</div>')
+                         f'<h2>Same Day, Other Lanes</h2>{minis}</div>')
         toc = _toc(body_html)
         toc_html = (f'<div class="panel glass toc-panel">{toc}</div>' if toc else "")
         keep_html = ""
@@ -8242,11 +8738,11 @@ def build_into(out, articles, source_hashes=None):
                 f'{verdict_count(x, "skip")} skip</span></span></a>'
                 for x in more_arts[:3])
             keep_html = (f'<div class="panel glass keep">'
-                         f'<h2>Keep reading</h2>{kminis}</div>')
+                         f'<h2>Keep Reading</h2>{kminis}</div>')
         tag_chips = "".join(
             f'<a class="chip" href="{BASE}/topics/{tag_slug(t)}">'
             f'{html.escape(tag_label(t))}</a>' for t in tags[:3])
-        body = f"""<div class="art-hero">{cover_svg(a, art_only=True, vb="0 40 600 520", hero=True, cls="cover-art hero-d")}{cover_svg(a, art_only=True, vb="85 40 380 520", hero=True, cls="cover-art hero-m", seal_units=26)}
+        body = f"""<div class="art-hero">{cover_svg(a, art_only=True, vb="0 40 600 520", hero=True, cls="cover-art hero-d")}{cover_svg(a, art_only=True, vb="85 40 380 520", hero=True, cls="cover-art hero-m", seal_units=26, par="xMaxYMid slice")}
 <div class="wrap in">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="{BASE}/">Latest</a><span aria-hidden="true">·</span><a href="{BASE}/lanes/{a['lane']}">{LANE_SHORT[a['lane']]}</a><span aria-hidden="true">·</span><span>№ {_VOL.get(a['slug'], 1):02d}</span></nav>
 <h1>{html.escape(str(a['title']))}</h1>
@@ -8294,8 +8790,11 @@ def build_into(out, articles, source_hashes=None):
         tag_chips = "".join(
             f'<a class="pill" href="{BASE}/topics/{tag_slug(t)}">'
             f'{html.escape(tag_label(t))}</a>' for t in lane_tags)
+        _hvb = {"gate": "0 110 600 440", "enso": "50 80 500 440",
+                "wave": "0 170 600 440", "rain": "0 80 600 440"}
         hero_art = (cover_svg(lane_arts[0], art_only=True,
-                              comp=lane_comp[lane], vb="0 150 600 420")
+                              comp=lane_comp[lane],
+                              vb=_hvb.get(lane_comp[lane], "0 150 600 420"))
                     if lane_arts else "")
         latest_chip = (f'<span class="chip">Updated '
                        f'<b>{_fmt_date(lane_arts[0]["date"])}</b></span>'
@@ -8325,7 +8824,7 @@ def build_into(out, articles, source_hashes=None):
                 tile(x, "s3") for x in row[1:])
             sections.append(
                 '<section class="blk" style="padding-top:10px">'
-                + sec_head("Latest volume",
+                + sec_head("Latest Volume",
                            f'{_fmt_date(row[0]["date"])} · '
                            f'{html.escape(str(row[0]["title"]))}', "今")
                 + f'<div class="wall">{tiles}</div></section>')
@@ -8333,14 +8832,15 @@ def build_into(out, articles, source_hashes=None):
             if shelf:
                 sections.append(
                     '<section class="blk">'
-                    + sec_head("The shelf",
+                    + sec_head("The Shelf",
                                f"The {len(shelf)} earlier {LANE_SHORT[lane]} "
                                f"briefs below, newest first. Search covers "
                                f"this shelf; the archive searches every brief.",
                                "壁")
                     + fbar(".shelf-card",
-                           [("all", "All Briefs"), ("try", "With a Try"),
-                            ("watch", "With a Watch")],
+                           [("all", "All Briefs"),
+                            ("lead-try", "Try-Led"),
+                            ("lead-watch", "Watch-Led")],
                            count_total=len(shelf),
                            count_unit="briefs",
                            search_label=f"Search these {len(shelf)} shelf briefs")
@@ -8351,7 +8851,7 @@ def build_into(out, articles, source_hashes=None):
                     + "</div></section>")
             sections.append(
                 '<section class="blk">'
-                + sec_head("Every verdict",
+                + sec_head("Every Verdict",
                            "The full lane ledger, weekly digest included.",
                            "録")
                 + ledger(lane_arts) + "</section>")
@@ -8414,8 +8914,8 @@ def build_into(out, articles, source_hashes=None):
                 f'<div class="chapter"><span class="no">{i:02d}</span>'
                 f'<div><h3><a href="{article_url(a)}">'
                 f'{html.escape(n)}</a></h3>'
-                f'<p>{LANE_SHORT[a["lane"]]} · {html.escape(e)} · '
-                f'Evidence: {html.escape(v)}</p></div>'
+                f'<p>{LANE_SHORT[a["lane"]]} · {html.escape(effort_label(e))} · '
+                f'Evidence: {html.escape(evidence_label(v))}</p></div>'
                 f'<span class="stamp">Try</span></div>'
                 for i, (a, n, e, v) in enumerate(try_items[:6], 1))
             more_tries = (f'<p class="sub" style="margin-top:12px">'
@@ -8433,7 +8933,7 @@ def build_into(out, articles, source_hashes=None):
             watch_panel = ""
             if watch_items:
                 watch_panel = (
-                    '<div class="watch-panel"><h3>On watch</h3>'
+                    '<div class="watch-panel"><h3>On Watch</h3>'
                     f'<p class="sub">{len(watch_items)} of '
                     f'{watch_total} watches in today&rsquo;s briefs, '
                     f'all named — no silent upgrades:</p>'
@@ -8457,7 +8957,7 @@ def build_into(out, articles, source_hashes=None):
                 '<section class="blk" style="padding-top:'
                 'clamp(28px,3.5vw,44px)"><div class="rail glass rv">'
                 '<div class="rail-head"><span class="seal" '
-                'aria-hidden="true">試</span><h2>Try first today</h2>'
+                'aria-hidden="true">試</span><h2>Try First Today</h2>'
                 '<p>Each one tested or measured before it earned the '
                 'verdict. Effort and evidence attached.</p></div>'
                 f'<div class="tries-grid"><div>{chapters or "<p class=empty>Quiet day — no tries.</p>"}{more_tries}{chapter_foot}</div>'
@@ -8468,14 +8968,14 @@ def build_into(out, articles, source_hashes=None):
         if wall_arts:
             wall_sec = (
                 '<section class="blk" id="wall">'
-                + sec_head("The wall",
-                           "Every brief is a volume. Covers are generated "
-                           "per article — composition, palette and seal "
-                           "follow the lane.", "壁")
+                + sec_head("The Wall",
+                           f"Latest {len(wall_arts)} earlier briefs. "
+                           "Every brief is a volume; covers are "
+                           "generated per article — composition, "
+                           "palette and seal follow the lane.", "壁")
                 + fbar(".tile",
                        [("all", "All")]
-                       + [(k, LANE_SHORT[k]) for k in DISPLAY_ORDER]
-                       + [("try", "With a Try")],
+                       + [(k, LANE_SHORT[k]) for k in DISPLAY_ORDER],
                        count_total=len(wall_arts))
                 + '<div class="wall wall-uniform">'
                 + "".join(tile(a, rhythm[i])
@@ -8486,10 +8986,13 @@ def build_into(out, articles, source_hashes=None):
             lane_arts = [a for a in articles if a["lane"] == lane]
             if not lane_arts:
                 continue
+            _bvb = {"gate": "0 120 600 420", "enso": "60 90 480 420",
+                    "wave": "0 180 600 420", "rain": "0 90 600 420"}
             banners += (
                 f'<a class="lane-banner rv" href="{BASE}/lanes/{lane}">'
                 + cover_svg(lane_arts[0], art_only=True,
-                            comp=lane_comp[lane], vb="0 150 600 420")
+                            comp=lane_comp[lane],
+                            vb=_bvb.get(lane_comp[lane], "0 150 600 420"))
                 + lane_seal(lane, "chrome-seal")
                 + f'<span class="chrome-vert" aria-hidden="true">'
                   f'Alden AI Briefs</span>'
@@ -8503,12 +9006,12 @@ def build_into(out, articles, source_hashes=None):
                   f'{sum(verdict_count(x, "watch") for x in lane_arts if cadence(x) == "Daily")} Watches</span>'
                   f'</span></span></a>')
         lanes_sec = ('<section class="blk" id="lanes">'
-                     + sec_head("Four lanes",
+                     + sec_head("Four Lanes",
                                 "One question each, answered daily.", "道")
                      + f'<div class="lanes">{banners}</div></section>')
         dailies = [a for a in articles if cadence(a) == "Daily"][:12]
         ledger_sec = ('<section class="blk" id="ledger">'
-                      + sec_head("The ledger",
+                      + sec_head("The Ledger",
                                  "Recent briefs, newest first — for "
                                  "scanning, not shelving.", "録")
                       + ledger(dailies)
@@ -8616,12 +9119,11 @@ def build_into(out, articles, source_hashes=None):
               f'{slug_label(pk["verdict"])}</span></td>'
               f'<td>{LANE_SHORT[pk["lane"]]}'
               f'<small>{pk["date"]} · {slug_label(pk["cadence"])}</small></td>'
-              f'<td class="hide-m">{html.escape(pk["effort"])}</td>'
-              f'<td>{html.escape(pk["evidence"])}'
+              f'<td class="hide-m">{html.escape(effort_label(pk["effort"]))}</td>'
+              f'<td>{html.escape(evidence_label(pk["evidence"]))}'
               f'<small class="ev-class">{slug_label(pk["evidence_class"])}</small>'
-              f'<small class="eff-m">Effort: {html.escape(pk["effort"])}</small>{trigger_html}</td>'
-              f'<td class="hide-m mono">{html.escape(pk["pick_id"])}'
-              f'</td></tr>')
+              f'<small class="eff-m">Effort: {html.escape(effort_label(pk["effort"]))}</small>{trigger_html}</td>'
+              f'</tr>')
 
     def _opts(values, label):
         return (f'<option value="">{label}</option>' + "".join(
@@ -8639,10 +9141,10 @@ def build_into(out, articles, source_hashes=None):
                     stats=[(pick_stats["tries"], "tries"),
                            (pick_stats["watches"], "watches"),
                            (len(articles), "briefs"),
-                           (today_tries, "latest"),
-                           (week_tries, "7 days"),
-                           (pick_stats["sandbox_rows"], "sandbox")])
-        + '<details class="ledger-note"><summary><b>How to read this.</b></summary> Evidence '
+                           (today_tries, "latest day"),
+                           (week_tries, "last 7 days"),
+                           (pick_stats["sandbox_rows"], "sandbox-tested")])
+        + '<details class="ledger-note"><summary><b>How to Read This.</b></summary> Evidence '
           'is the raw string from the brief; the class under it is a '
           'documented mapping, never a score. A sandbox test bounds '
           'a verdict to its fixture. Queue and Tried are saved on '
@@ -8660,7 +9162,7 @@ def build_into(out, articles, source_hashes=None):
           'placeholder="Search picks"></label>'
         + dropdown("verdict", "Verdict",
                    [("try", "Try"), ("watch", "Watch"),
-                    ("", "Try + watch")],
+                    ("all", "Try + Watch")],
                    name="verdict", selected="try")
         + dropdown("lane", "Lane",
                    [("", "All Lanes")] +
@@ -8677,12 +9179,12 @@ def build_into(out, articles, source_hashes=None):
                    [("", "Daily + Digests"), ("daily", "Daily"),
                     ("weekly", "Weekly Digest"),
                     ("monthly", "Monthly Digest")], name="cadence")
-        + dropdown("queue", "Your queue",
+        + dropdown("queue", "Your Queue",
                    [("", "All"), ("queued", "Queued"),
                     ("tried", "Tried"), ("none", "Not queued")],
                    name="queue")
         + dropdown("sort", "Sort",
-                   [("date", "Newest first"), ("name", "Name A–Z"),
+                   [("date", "Newest First"), ("name", "Name A–Z"),
                     ("effort", "Effort, shortest first")],
                    name="sort", selected="date")
         + '<button type="button" class="clear-btn" data-db-clear hidden>'
@@ -8692,8 +9194,7 @@ def build_into(out, articles, source_hashes=None):
           '<table class="db-table tries-table"><caption>Try and watch picks</caption><thead><tr><th scope="col">Pick</th>'
           '<th scope="col">Verdict</th><th scope="col">Lane</th>'
           '<th scope="col" class="hide-m">Effort</th>'
-          '<th scope="col">Evidence</th>'
-          '<th scope="col" class="hide-m">Pick ID</th></tr></thead>'
+          '<th scope="col">Evidence</th></tr></thead>'
           f'<tbody data-db-rows>{"".join(db_rows)}</tbody></table>'
           '<p class="empty" data-db-empty hidden>'
           '<span data-db-empty-text>No picks match those filters.</span> '
@@ -8719,6 +9220,8 @@ def build_into(out, articles, source_hashes=None):
 
     watch_rows = [(a, w) for a in articles
                   for w in (a.get("sidecar") or {}).get("watches", [])]
+    _daily_watch_names = {str(w["name"]).lower() for a, w in watch_rows
+                          if cadence(a) == "Daily"}
     # pass17: date-major order, latest two dates open, earlier
     # watches behind a disclosure (47-screen page -> scannable;
     # filters auto-open it in APP_JS). Stamp rides in the meta
@@ -8735,13 +9238,19 @@ def build_into(out, articles, source_hashes=None):
                 if a["lane"] != lane or str(a["date"]) != date:
                     continue
                 trigger = w.get("trigger")
-                trigger_html = (
-                    f'<p class="trigger" title="'
-                    f'{html.escape(trigger, quote=True)}">'
-                    f'<b>Promote:</b> {html.escape(trigger)}</p>'
-                    if trigger else
-                    '<p class="trigger">No promotion trigger stated '
-                    'in the brief.</p>')
+                if trigger and len(trigger) > 180:
+                    trigger_html = (
+                        '<details class="trigger-x"><summary>'
+                        f'<b>Promote:</b> {html.escape(trigger)}</summary>'
+                        f'<p class="trigger"><b>Promote:</b> '
+                        f'{html.escape(trigger)}</p></details>')
+                elif trigger:
+                    trigger_html = (
+                        f'<p class="trigger"><b>Promote:</b> '
+                        f'{html.escape(trigger)}</p>')
+                else:
+                    trigger_html = ('<p class="trigger">No promotion '
+                                    'trigger stated in the brief.</p>')
                 thumb = ""
                 if a["slug"] not in seen_slugs:
                     seen_slugs.add(a["slug"])
@@ -8762,11 +9271,15 @@ def build_into(out, articles, source_hashes=None):
                     + (f'<span class="cadence">'
                        f'{cadence(a).split()[0]}</span>'
                        if cadence(a) != "Daily" else "")
+                    + ('<span class="dup-badge">Also in Daily</span>'
+                       if cadence(a) != "Daily" and
+                       str(w["name"]).lower() in _daily_watch_names
+                       else "")
                     + f'</div><h3><a href="{article_url(a)}">'
                       f'{html.escape(str(w["name"]))}</a></h3>'
                       f'<p class="from">Effort: '
-                      f'{html.escape(str(w["effort"]))} · Evidence: '
-                      f'{html.escape(str(w["evidence"]))} · from '
+                      f'{html.escape(effort_label(w["effort"]))} · Evidence: '
+                      f'{html.escape(evidence_label(w["evidence"]))} · from '
                       f'<a href="{article_url(a)}">'
                       f'{html.escape(str(a["title"]))}</a></p>'
                     + trigger_html + '</div></li>')
@@ -8775,7 +9288,7 @@ def build_into(out, articles, source_hashes=None):
             section = (
                 f'<section class="day" data-watch-date="{date}">'
                 f'<div class="day-head">'
-                f'<h2>{LANE_SHORT[lane]} · {_rel_date(date)}</h2>'
+                f'<h2>{_rel_date(date)} · {LANE_SHORT[lane]}</h2>'
                 f'<span class="count">{_fmt_date(date)} · {len(rows)} '
                 f'{"watch" if len(rows) == 1 else "watches"}</span>'
                 f'</div><ul class="try-list">{"".join(rows)}</ul>'
@@ -8788,7 +9301,9 @@ def build_into(out, articles, source_hashes=None):
     if earlier_sections:
         watch_sections.append(
             '<details class="watch-earlier" data-watch-earlier>'
-            f'<summary>Show earlier watches ({earlier_count})</summary>'
+            f'<summary><span data-earlier-label>Show earlier watches '
+            f'({earlier_count})</span>'
+            f'<span class="chev" aria-hidden="true">▾</span></summary>'
             + "".join(earlier_sections) + "</details>")
     with_trigger = sum(1 for _, w in watch_rows if w.get("trigger"))
     watch_body = (
@@ -8878,7 +9393,7 @@ def build_into(out, articles, source_hashes=None):
               f'</span></li>')
     best_body = (
         '<div class="wrap">'
-        + page_head("Best scored",
+        + page_head("Best Scored",
                     "Briefs ranked by their final blind score — the "
                     "last clean (non-contaminated) score on record. "
                     "Contaminated scores are excluded, never "
@@ -8889,7 +9404,7 @@ def build_into(out, articles, source_hashes=None):
                            (_fmt_score(_score(scored[0])["final"])
                             if scored else "—", "top score"),
                            (len(unscored), "unranked")])
-        + '<div class="ledger-note"><b>How to read this.</b> Scores '
+        + '<details class="ledger-note"><summary><b>How to Read This.</b></summary> Scores '
           'are historical: each is the last clean blind score '
           'recorded for that brief, resolved through the canonical '
           'ledger even where the score was filed under an old slug. '
@@ -8899,7 +9414,7 @@ def build_into(out, articles, source_hashes=None):
            f'scored draft, not necessarily the current bytes. '
            if stale_hash else "")
         + 'Briefs with only contaminated scores are listed unranked '
-          'below rather than given a number.</div>'
+          'below rather than given a number.</details>'
           '<section class="blk" style="padding-top:26px">'
           '<div class="day-head"><h2>Ranked</h2>'
           f'<span class="count">{len(rank_rows)} briefs, highest '
@@ -8920,7 +9435,7 @@ def build_into(out, articles, source_hashes=None):
            if unscored_rows else "")
         + "</div>")
     (out / "best.html").write_text(page(
-        "Best scored", best_body, canonical=f"{BASE}/best",
+        "Best Scored", best_body, canonical=f"{BASE}/best",
         current="best", app_js=True,
         description=f"Briefs from {SITE} ranked by final blind "
                     f"score, contaminated scores excluded."),
@@ -8953,7 +9468,7 @@ def build_into(out, articles, source_hashes=None):
                             "sandbox-tested rows")])
         + '<div class="ever-grid"><section class="ever-card">'
           f'<p class="n">{len(_CHECKERS)}</p>'
-          '<h2>Design checkers</h2>'
+          '<h2>Design Checkers</h2>'
           '<p>Three checkers earned a try on executed evidence. The '
           'fixtures differed, so there are zero same-task '
           'head-to-heads on record — side-by-side evidence is the '
@@ -8962,7 +9477,7 @@ def build_into(out, articles, source_hashes=None):
           'Design checkers compared</a></section>'
           '<section class="ever-card">'
           f'<p class="n">{pick_stats["picks"]}</p>'
-          '<h2>The ledger behind it</h2>'
+          '<h2>The Ledger Behind It</h2>'
           '<p>Every comparison row traces to a sidecar pick. The '
           'full ledger is searchable and downloadable.</p>'
           f'<a class="more" href="{BASE}/tries">Tries database</a> '
@@ -8989,8 +9504,8 @@ def build_into(out, articles, source_hashes=None):
             f'<tr><td>{pk["date"]}</td><td>{slug_label(pk["cadence"])}</td>'
             f'<td><span class="stamp {pk["verdict"]}">'
             f'{slug_label(pk["verdict"])}</span></td>'
-            f'<td>{html.escape(pk["effort"])}</td>'
-            f'<td>{html.escape(pk["evidence"])}</td>'
+            f'<td>{html.escape(effort_label(pk["effort"]))}</td>'
+            f'<td>{html.escape(evidence_label(pk["evidence"]))}</td>'
             f'<td><a href="{pk["article_url"]}">'
             f'{html.escape(pk["article_title"])}</a></td></tr>'
             for pk in _apps)
@@ -9008,7 +9523,7 @@ def build_into(out, articles, source_hashes=None):
             f'<tbody>{_rows}</tbody></table></div></section>')
     checkers_body = (
         '<div class="wrap">'
-        + page_head("Design checkers, compared",
+        + page_head("Design Checkers, Compared",
                     "Three checkers earned a try on executed evidence. "
                     "The fixtures differed, so this page compares "
                     "what was checked and what was not — it does not "
@@ -9053,7 +9568,7 @@ def build_into(out, articles, source_hashes=None):
     cheat_cards = [
         '<section class="ever-card">'
         f'<p class="n">{pick_stats["tries"]}</p>'
-        '<h2>Evidence grades</h2><p>What each evidence label on a '
+        '<h2>Evidence Grades</h2><p>What each evidence label on a '
         'verdict actually establishes, and where it stops.</p>'
         f'<a class="more" href="{BASE}/cheatsheets/evidence-grades">'
         'Evidence grades cheatsheet</a></section>']
@@ -9061,7 +9576,7 @@ def build_into(out, articles, source_hashes=None):
         cheat_cards.append(
             '<section class="ever-card">'
             f'<p class="n">{lane_try_counts.get(lane, 0)}</p>'
-            f'<h2>{LANE_SHORT[lane]} tries</h2>'
+            f'<h2>{LANE_SHORT[lane]} Tries</h2>'
             f'<p>{html.escape(LANES[lane][1])}. '
             f'{pick_stats["watches_by_lane"].get(lane, 0)} watches '
             'held with promotion triggers.</p>'
@@ -9098,7 +9613,7 @@ def build_into(out, articles, source_hashes=None):
         for x, a_ in _EFFORT_ROWS)
     evidence_body = (
         '<div class="wrap">'
-        + page_head("Evidence grades",
+        + page_head("Evidence Grades",
                     "What each evidence label on a verdict actually "
                     "establishes, and where it stops. Counts are "
                     f'generated from the ledger, as of '
@@ -9113,7 +9628,7 @@ def build_into(out, articles, source_hashes=None):
                         [("Cheatsheets", f"{BASE}/cheatsheets"),
                          ("Evidence grades", None)]))
         + f'<div class="ever-grid">{evidence_cards}</div>'
-        + '<section class="ever-card"><h2>Effort anchors</h2>'
+        + '<section class="ever-card"><h2>Effort Anchors</h2>'
           '<table class="db-table"><caption>Effort anchors</caption>'
           '<thead><tr><th scope="col">Effort</th>'
           '<th scope="col">Anchor</th></tr></thead>'
@@ -9161,15 +9676,16 @@ def build_into(out, articles, source_hashes=None):
             f'{html.escape(pk["name"])}</a>'
             f'<small>{html.escape(pk["article_title"])}</small></td>'
             f'<td>{pk["date"]}</td>'
-            f'<td class="hide-m">{html.escape(pk["effort"])}</td>'
-            f'<td>{html.escape(pk["evidence"])}'
-            f'<small>{slug_label(pk["evidence_class"])}</small></td>'
+            f'<td class="hide-m">{html.escape(effort_label(pk["effort"]))}</td>'
+            f'<td>{html.escape(evidence_label(pk["evidence"]))}'
+            f'<small class="ev-class">{slug_label(pk["evidence_class"])}</small>'
+            f'<small class="eff-m">Effort: {html.escape(effort_label(pk["effort"]))}</small></td>'
             f'<td>{n}</td></tr>'
             for pk, n in distinct)
         lane_body = (
             '<div class="wrap">'
             + page_head(
-                f"{LANE_SHORT[lane]} tries",
+                f"{LANE_SHORT[lane]} Tries",
                 f"{LANES[lane][1]} — generated from the canonical "
                 f"sidecars, as of {pick_stats['date_max']}. "
                 f"{len(lane_tries)} try appearances, {len(distinct)} "
@@ -9186,7 +9702,7 @@ def build_into(out, articles, source_hashes=None):
                         "watches")],
                 crumbs=_crumbs(
                     [("Cheatsheets", f"{BASE}/cheatsheets"),
-                     (f"{LANE_SHORT[lane]} tries", None)]))
+                     (f"{LANE_SHORT[lane]} Tries", None)]))
             + '<table class="db-table cheat-table"><caption>'
               f'{LANE_SHORT[lane]} distinct tries, latest appearance '
               'first</caption><thead><tr><th scope="col">Pick</th>'
@@ -9207,7 +9723,7 @@ def build_into(out, articles, source_hashes=None):
             extra_meta=_breadcrumb_json_ld(
                 [("Latest", f"{BASE}/"),
                  ("Cheatsheets", f"{BASE}/cheatsheets"),
-                 (f"{LANE_SHORT[lane]} tries", None)]),
+                 (f"{LANE_SHORT[lane]} Tries", None)]),
             description=f"Distinct {LANE_SHORT[lane]} tries from "
                         f"{SITE}, with effort and evidence."),
             encoding="utf-8")
@@ -9228,10 +9744,15 @@ def build_into(out, articles, source_hashes=None):
         ("watches.csv",
          f'{pick_stats["watches"]} watch verdicts, flattened'),
     ]
+    def _fsize(fname):
+        n = len(dataset_files.get(fname, "").encode())
+        return f"{n / 1024:.1f} KB" if n >= 1024 else f"{n} B"
     dl_html = "".join(
         f'<a href="{BASE}/data/{fname}" download>'
         f'<span class="f">/data/{fname}</span>'
-        f'<span class="d">{html.escape(desc)}</span></a>'
+        f'<span class="d">{html.escape(desc)}</span>'
+        f'<span class="dl-meta">{fname.rsplit(".", 1)[-1].upper()}'
+        f' · {_fsize(fname)}</span></a>'
         for fname, desc in downloads)
     data_body = (
         '<div class="wrap">'
@@ -9316,7 +9837,7 @@ def build_into(out, articles, source_hashes=None):
         ])
     schema_body = (
         '<div class="wrap">'
-        + page_head("Dataset schema",
+        + page_head("Dataset Schema",
                     "Schema v1 for the ledger dataset, generated from "
                     "the canonical sidecars. JSON shape: schema, "
                     "dataset, generated_from, as_of, counts, license, "
@@ -9353,7 +9874,7 @@ def build_into(out, articles, source_hashes=None):
           'score object verbatim, including contamination and hash '
           'fields; consumers must honour score status.</div></div>')
     (out / "data" / "schema.html").write_text(page(
-        "Dataset schema", schema_body, canonical=f"{BASE}/data/schema",
+        "Dataset Schema", schema_body, canonical=f"{BASE}/data/schema",
         current="data", app_js=True,
         extra_meta=_breadcrumb_json_ld(
             [("Latest", f"{BASE}/"), ("Data", f"{BASE}/data"),
@@ -9444,7 +9965,9 @@ def build_into(out, articles, source_hashes=None):
           '<section class="ever-card"><h2>Connect</h2>'
           '<p>Generic MCP client config, reading the live public '
           'dataset at startup:</p>'
-          f'<pre>{_mcp_config}</pre>'
+          f'<div class="code-wrap"><pre id="mcp-config">{_mcp_config}</pre>'
+          '<button type="button" class="clear-btn copy-btn" '
+          'data-copy-target="mcp-config">Copy Config</button></div>'
           '<p>From a repo checkout, <code>python3 -m '
           'alden_briefs_mcp</code> in <code>mcp-server/</code> reads '
           'the canonical sidecars directly. Not published to PyPI or '
@@ -9580,7 +10103,7 @@ def build_into(out, articles, source_hashes=None):
         '<div class="wrap">'
         + page_head("Search",
                     "Search titles, topics and picks across every brief.",
-                    "壁", art=articles[0] if articles else None,
+                    "探", art=articles[0] if articles else None,
                     comp="slash",
                     stats=[(len(articles), "briefs"),
                            (len(tag_counts), "topics"), (4, "lanes")])
@@ -9635,15 +10158,15 @@ def build_into(out, articles, source_hashes=None):
         json.dumps(index, ensure_ascii=False, sort_keys=True) + "\n",
         encoding="utf-8")
     (out / "404.html").write_text(page(
-        "Not found",
+        "Not Found",
         '<div class="wrap">'
-        + page_head("Not found",
+        + page_head("Not Found",
                     "That page is not in the brief. Search it, or "
-                    "start from the latest volumes.", "壁",
+                    "start from the latest volumes.", "失",
                     art=articles[0] if articles else None, comp="gate",
                     crumbs=('<nav class="crumbs" aria-label="Breadcrumb">'
                             '<span>404</span><span aria-hidden="true">·'
-                            '</span><span>Not found</span></nav>'))
+                            '</span><span>Not Found</span></nav>'))
         + f'<form class="search-box" action="{BASE}/search" '
           f'method="get" role="search">'
           '<label class="sr-only" for="q404">Search briefs</label>'
@@ -9651,7 +10174,7 @@ def build_into(out, articles, source_hashes=None):
           'placeholder="Try: mcp, checker, cache">'
           '<button type="submit">Search</button></form>'
           '<section class="blk" style="padding-top:34px">'
-        + sec_head("Latest briefs", "Newest volumes first.", "今")
+        + sec_head("Latest Briefs", "Newest volumes first.", "迷")
         + ledger(articles[:4])
         + f'<nav class="browse" aria-label="Browse">'
           f'<a href="{BASE}/">Latest briefs</a>'
