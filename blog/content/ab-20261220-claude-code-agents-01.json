@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "ab-20261220-claude-code-agents-01",
+  "slug": "helium-subagents-auto-mode-deadline",
+  "source_file": "2026-12-20-claude-code-agents.md",
+  "title": "Helium is built for your subagents",
+  "date": "2026-12-20",
+  "lane": "claude-code-agents",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "agents",
+    "models",
+    "claude-code",
+    "coding-agents",
+    "vendor"
+  ],
+  "aliases": [
+    "2026-12-20-claude-code-agents",
+    "helium-subagents-auto-mode-deadline"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 4,
+    "skip": 3
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Gemini Helium",
+      "effort": "15 min",
+      "evidence": "vendor, measured"
+    },
+    {
+      "rank": 2,
+      "name": "Auto mode version check",
+      "effort": "5 min",
+      "evidence": "primary changelog"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "Mistral 5 Nano and Flash",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "Promote on independent test or general availability."
+    },
+    {
+      "rank": 4,
+      "name": "Cohere North Code",
+      "effort": "commitment",
+      "evidence": "vendor",
+      "trigger": "Promote on published pricing or independent review-accuracy data."
+    },
+    {
+      "rank": 5,
+      "name": "Agent Proxy beta",
+      "effort": "half-day",
+      "evidence": "primary changelog",
+      "trigger": "Promote at general availability, or when self-hosted runners enter use."
+    },
+    {
+      "rank": 6,
+      "name": "OpenCode v2.6.5",
+      "effort": "5 min",
+      "evidence": "repo",
+      "trigger": "Defaults new Google AI plan sessions to Gemini Helium at high effort, preserving a configured default; Code Mode llm() calls are stateless, usage on the parent session. Check the default after updating. Promote when a release changes execution or permissions, not defaults."
+    }
+  ],
+  "skips_count": 3,
+  "score": {
+    "final": 73.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-20",
+    "resolved_via_alias": "2026-12-20-claude-code-agents",
+    "scores_csv_line": 167,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "06f6d49034e7e2b2fe62d1557716a7dbec2a6927a0139c49d7ed02dcc535b7cf"
+}

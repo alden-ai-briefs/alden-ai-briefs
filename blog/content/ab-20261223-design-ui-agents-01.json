@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "ab-20261223-design-ui-agents-01",
+  "slug": "checker-that-opens-the-page",
+  "source_file": "2026-12-23-design-ui-agents.md",
+  "title": "A checker that opens the page",
+  "date": "2026-12-23",
+  "lane": "design-ui-agents",
+  "cadence": "daily",
+  "scale": "quiet",
+  "tags": [
+    "ui-craft",
+    "design-ui",
+    "agent-skills"
+  ],
+  "aliases": [
+    "2026-12-23-design-ui-agents",
+    "2026-12-23/design-ui-agents",
+    "checker-that-opens-the-page"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 1,
+    "skip": 4
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Design Skill checker",
+      "effort": "15 min",
+      "evidence": "repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "CodeAtlas UI",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "No Svelte project in evidence; repo has 7 stars — promote when a SvelteKit screen lands."
+    }
+  ],
+  "skips_count": 4,
+  "score": {
+    "final": 67,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind",
+    "scored_on": "2026-12-23",
+    "resolved_via_alias": "checker-that-opens-the-page",
+    "scores_csv_line": 182,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "69d5de9ed5f179033a2a3a73a17a7f2bf3bad932686ead517d3d0adec13201e2"
+}

@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "ab-20261221-skills-plugins-mcp-01",
+  "slug": "skill-installer-asks-first",
+  "source_file": "2026-12-21-skills-plugins-mcp.md",
+  "title": "The skill installer finally asks first",
+  "date": "2026-12-21",
+  "lane": "skills-plugins-mcp",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "agent-skills",
+    "plugins",
+    "security",
+    "mcp"
+  ],
+  "aliases": [
+    "2026-12-21-skills-plugins-mcp",
+    "2026-12-21/skills-plugins-mcp",
+    "skill-installer-asks-first"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 4,
+    "skip": 4
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "vercel-labs/skills v1.12.1",
+      "effort": "5 min",
+      "evidence": "primary docs/changelog"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "CanaryCell",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote on an attested release with measured catch and false-positive rates."
+    },
+    {
+      "rank": 3,
+      "name": "SkillFoundry",
+      "effort": "commitment",
+      "evidence": "repo",
+      "trigger": "Promote on an independent retrieval-miss count on a real skill set."
+    },
+    {
+      "rank": 4,
+      "name": "agent-readiness-mcp",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote on a hand-checked audit of one real repo with findings worth fixing."
+    },
+    {
+      "rank": 5,
+      "name": "SkillSentry",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote when that release ships, or on a user test."
+    }
+  ],
+  "skips_count": 4,
+  "score": {
+    "final": 75,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-21",
+    "resolved_via_alias": "skill-installer-asks-first",
+    "scores_csv_line": 176,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "06426f2a034e69a1825e355abcd7388efdf14fa6ffd1789d5d27d8760f5459e0"
+}

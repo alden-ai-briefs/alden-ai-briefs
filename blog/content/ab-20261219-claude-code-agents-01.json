@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "ab-20261219-claude-code-agents-01",
+  "slug": "update-file-safety-fixes-sakana-watch",
+  "source_file": "2026-12-19-claude-code-agents.md",
+  "title": "Update for the file-safety fixes; Sakana joins the watch list",
+  "date": "2026-12-19",
+  "lane": "claude-code-agents",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "claude-code",
+    "coding-agents",
+    "orchestration",
+    "open-source"
+  ],
+  "aliases": [
+    "2026-12-19-claude-code-agents",
+    "2026-12-19/claude-code-agents",
+    "update-file-safety-fixes-sakana-watch"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 2,
+    "skip": 6
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Claude Code 2.1.353",
+      "effort": "5 min",
+      "evidence": "primary changelog"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "Sakana Code + Fugu Max",
+      "effort": "1 hour",
+      "evidence": "vendor",
+      "trigger": "Promote after an independent test, opt-out set, throwaway repo."
+    },
+    {
+      "rank": 3,
+      "name": "OpenCode v2.6.4",
+      "effort": "15 min",
+      "evidence": "primary changelog",
+      "trigger": "Promote when OpenCode Desktop is already in rotation; nothing here changes which model does the work."
+    }
+  ],
+  "skips_count": 6,
+  "score": {
+    "final": 74.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-19",
+    "resolved_via_alias": "update-file-safety-fixes-sakana-watch",
+    "scores_csv_line": 163,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "d78abd19773fa85aa8f6f62a552f6bde6078cd2b5a7826c3adc4f1a304566023"
+}

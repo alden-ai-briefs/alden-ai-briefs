@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "ab-20261218-workflow-optimization-01",
+  "slug": "compact-before-lunch-not-after-it",
+  "source_file": "2026-12-18-workflow-optimization.md",
+  "title": "Compact before lunch, not after it",
+  "date": "2026-12-18",
+  "lane": "workflow-optimization",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "token-cost",
+    "claude-code",
+    "context",
+    "papers"
+  ],
+  "aliases": [
+    "2026-12-18-workflow-optimization",
+    "2026-12-18/workflow-optimization",
+    "compact-before-lunch-not-after-it"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 3,
+    "skip": 4
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Compact before breaks",
+      "effort": "15 min",
+      "evidence": "measured study"
+    },
+    {
+      "rank": 2,
+      "name": "Verify tool search before trimming MCP",
+      "effort": "5 min",
+      "evidence": "measured study"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "puq code harness optimisations",
+      "effort": "unknown until docs checked",
+      "evidence": "vendor-run measured study",
+      "trigger": "Promote on independent reproduction of the effort effect."
+    },
+    {
+      "rank": 4,
+      "name": "Messy-repo pointer test",
+      "effort": "15 min",
+      "evidence": "vendor-run measured study",
+      "trigger": "Promote on a multi-decision replication."
+    },
+    {
+      "rank": 5,
+      "name": "Blocking receive instead of polling",
+      "effort": "1 hour",
+      "evidence": "measured study, preprint",
+      "trigger": null
+    }
+  ],
+  "skips_count": 4,
+  "score": {
+    "final": 75.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-18",
+    "resolved_via_alias": "compact-before-lunch-not-after-it",
+    "scores_csv_line": 159,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "9e48fa7e9f65cb568031aee310621852d6fa1dd35ee8f57da8edf43d945537de"
+}

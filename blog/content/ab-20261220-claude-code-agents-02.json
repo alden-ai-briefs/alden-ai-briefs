@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "ab-20261220-claude-code-agents-02",
+  "slug": "permission-defaults-were-the-release",
+  "source_file": "2026-12-20-weekly-claude-code-agents.md",
+  "title": "Permission defaults were the release",
+  "date": "2026-12-20",
+  "lane": "claude-code-agents",
+  "cadence": "weekly",
+  "scale": "weekly",
+  "tags": [
+    "agents",
+    "claude-code",
+    "coding-agents",
+    "models",
+    "orchestration"
+  ],
+  "aliases": [
+    "2026-12-20-weekly-claude-code-agents",
+    "permission-defaults-were-the-release"
+  ],
+  "verdicts": {
+    "try": 3,
+    "watch": 8,
+    "skip": 6
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Claude Code 2.1.353",
+      "effort": "15 min",
+      "evidence": "primary changelog"
+    },
+    {
+      "rank": 2,
+      "name": "Auto mode version check",
+      "effort": "5 min",
+      "evidence": "primary changelog"
+    },
+    {
+      "rank": 3,
+      "name": "Gemini Helium",
+      "effort": "1 hour",
+      "evidence": "vendor, measured"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 4,
+      "name": "/eval-builder",
+      "effort": "1 hour",
+      "evidence": "primary changelog",
+      "trigger": "20+ bug PRs available and telemetry on"
+    },
+    {
+      "rank": 5,
+      "name": "Codex Persistent mode",
+      "effort": "1 hour",
+      "evidence": "vendor",
+      "trigger": "A per-run budget cap is documented"
+    },
+    {
+      "rank": 6,
+      "name": "cospan",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Real-harness runs pass with --restricted"
+    },
+    {
+      "rank": 7,
+      "name": "Orca",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Manual permissions become the default"
+    },
+    {
+      "rank": 8,
+      "name": "Sakana Code",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "Independent test, training opt-out set"
+    },
+    {
+      "rank": 9,
+      "name": "OpenCode v2.6.5",
+      "effort": "5 min",
+      "evidence": "repo",
+      "trigger": "A release changes execution or permissions"
+    },
+    {
+      "rank": 10,
+      "name": "Mistral 5 Nano and Flash",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "General availability or independent coding test"
+    },
+    {
+      "rank": 11,
+      "name": "Copilot Fusion analysis",
+      "effort": "15 min",
+      "evidence": "measured vendor",
+      "trigger": "Independent replication of routing gains"
+    }
+  ],
+  "skips_count": 6,
+  "score": {
+    "final": 75.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-20",
+    "resolved_via_alias": "2026-12-20-weekly-claude-code-agents",
+    "scores_csv_line": 172,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "ff7245ba14f89224ab76636f73d3133dbf963fde9c9082ea8fd376378e435538"
+}

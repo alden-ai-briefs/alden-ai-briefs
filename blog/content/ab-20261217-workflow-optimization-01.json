@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "id": "ab-20261217-workflow-optimization-01",
+  "slug": "subtract-tools-before-buying-token-savers",
+  "source_file": "2026-12-17-workflow-optimization.md",
+  "title": "Subtract tools before buying token savers",
+  "date": "2026-12-17",
+  "lane": "workflow-optimization",
+  "cadence": "daily",
+  "scale": "big",
+  "tags": [
+    "claude-code",
+    "token-cost",
+    "coding-agents"
+  ],
+  "aliases": [
+    "2026-12-17-workflow-optimization",
+    "2026-12-17/workflow-optimization",
+    "subtract-tools-before-buying-token-savers"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 6,
+    "skip": 12
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "HarnessTax tool-output cap and tool trim",
+      "effort": "15 min",
+      "evidence": "measured study, preprint"
+    },
+    {
+      "rank": 2,
+      "name": "Findy duplicate-baseline test on local add-ons",
+      "effort": "half-day",
+      "evidence": "measured study"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "AigoPilot lean correction prompts",
+      "effort": "5 min",
+      "evidence": "vendor-run measured study",
+      "trigger": "Borrow the habit, not the headline. October 2026 lab studies on vendor codebases: lean corrections cut correction-stage tokens about 28% over 8 runs, that stage only [measured-vendor, mis-scoped as whole-task]. The whole-task follow-up was about 4% over 24 runs, below a 10% bar with an interval including zero, and only 5 of 24 runs needed a correction, so transfer is unestablished. Independent whole-task replication promotes it."
+    },
+    {
+      "rank": 4,
+      "name": "Startup token audit via /context and /doctor",
+      "effort": "15 min",
+      "evidence": "social claim",
+      "trigger": "Run the audit; do not quote the number. One post put 33,665 tokens on a bare \"ok\" [social claim, unverified] with no method or sample. Estimator matters: chars/4 puts these articles at about 2.2-2.4k tokens and one always-loaded skill file at about 5.5k. Findy's plain-config \"OK only\" check used 16,567 input tokens, so the direction is real."
+    },
+    {
+      "rank": 5,
+      "name": "9RouterX gateway",
+      "effort": "half-day",
+      "evidence": "vendor claim, unverified",
+      "trigger": "Promote on a published baseline and a load test at working concurrency."
+    },
+    {
+      "rank": 6,
+      "name": "Tokenless compression",
+      "effort": "1 hour",
+      "evidence": "vendor claim, unverified",
+      "trigger": "Promote only with a live repo and whole-task measurement."
+    },
+    {
+      "rank": 7,
+      "name": "Yurukusa hook guide",
+      "effort": "1 hour",
+      "evidence": "social claim, unverified",
+      "trigger": null
+    },
+    {
+      "rank": 8,
+      "name": "claude-code-lean-agents",
+      "effort": "commitment",
+      "evidence": "repo",
+      "trigger": null
+    }
+  ],
+  "skips_count": 12,
+  "score": {
+    "final": 75.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-17",
+    "resolved_via_alias": "subtract-tools-before-buying-token-savers",
+    "scores_csv_line": 153,
+    "rows_considered": 39,
+    "contaminated_excluded": 16,
+    "hash_match_current": false
+  },
+  "content_sha256": "7dbda4510e883cb3abf700938a1ee9488f1ace7f188aa070c58d68f28a236a76"
+}

@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "ab-20261221-workflow-optimization-01",
+  "slug": "fewer-tokens-almost-the-same-bill",
+  "source_file": "2026-12-21-workflow-optimization.md",
+  "title": "Fewer tokens, almost the same bill",
+  "date": "2026-12-21",
+  "lane": "workflow-optimization",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "token-cost",
+    "context",
+    "claude-code",
+    "evals"
+  ],
+  "aliases": [
+    "2026-12-21-workflow-optimization",
+    "2026-12-21/workflow-optimization",
+    "fewer-tokens-almost-the-same-bill"
+  ],
+  "verdicts": {
+    "try": 3,
+    "watch": 3,
+    "skip": 7
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Code Mode for read-only counts",
+      "effort": "15 min",
+      "evidence": "measured study"
+    },
+    {
+      "rank": 2,
+      "name": "Advisor deadline check",
+      "effort": "5 min",
+      "evidence": "primary docs/changelog"
+    },
+    {
+      "rank": 3,
+      "name": "imr shadow mode",
+      "effort": "1 hour",
+      "evidence": "repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 4,
+      "name": "SpannerCG",
+      "effort": "half-day",
+      "evidence": "measured study",
+      "trigger": "Promote only after a fix, or for uncloned-repo answers."
+    },
+    {
+      "rank": 5,
+      "name": "Single-agent default",
+      "effort": "15 min",
+      "evidence": "measured study",
+      "trigger": "Promote when full text shows per-benchmark counts and costs."
+    },
+    {
+      "rank": 6,
+      "name": "ccusage v20.1.4",
+      "effort": "5 min",
+      "evidence": "primary docs/changelog",
+      "trigger": "Promote by re-running totals after upgrading."
+    }
+  ],
+  "skips_count": 7,
+  "score": {
+    "final": 75,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-21",
+    "resolved_via_alias": "fewer-tokens-almost-the-same-bill",
+    "scores_csv_line": 177,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "ae51dadc12a0cd308365a3529cd4bcb8184a82e7ebaaaf7057757ec72c14e584"
+}

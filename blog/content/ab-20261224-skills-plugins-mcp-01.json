@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "ab-20261224-skills-plugins-mcp-01",
+  "slug": "wake-session-search-mcp",
+  "source_file": "2026-12-24-skills-plugins-mcp.md",
+  "title": "Wake lets agents search their own past sessions",
+  "date": "2026-12-24",
+  "lane": "skills-plugins-mcp",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "mcp-tools",
+    "mcp",
+    "plugins",
+    "coding-agents"
+  ],
+  "aliases": [
+    "2026-12-24-skills-plugins-mcp",
+    "2026-12-24/skills-plugins-mcp",
+    "wake-session-search-mcp"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 2,
+    "skip": 4
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Wake",
+      "effort": "15 min",
+      "evidence": "repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "openai/mcpfs",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote on release binaries or a production-ready statement."
+    },
+    {
+      "rank": 3,
+      "name": "claude-mem",
+      "effort": "15 min",
+      "evidence": "primary docs/changelog",
+      "trigger": "Check cost and false-match rate go unstated, and claude-mem use remains unconfirmed; promote when use is confirmed and false matches are counted on ordinary prompts."
+    }
+  ],
+  "skips_count": 4,
+  "score": {
+    "final": 76.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-24",
+    "resolved_via_alias": "wake-session-search-mcp",
+    "scores_csv_line": 186,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "b4fd385453b1d887133f74b32d2b7420023b85fceac4bef243d70924175af309"
+}

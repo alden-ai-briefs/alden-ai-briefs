@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ab-20261221-design-ui-agents-01",
+  "slug": "dashboard-skill-says-escalate",
+  "source_file": "2026-12-21-design-ui-agents.md",
+  "title": "A dashboard skill that can say escalate",
+  "date": "2026-12-21",
+  "lane": "design-ui-agents",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "ui-craft",
+    "design-ui",
+    "agent-skills"
+  ],
+  "aliases": [
+    "2026-12-21-design-ui-agents",
+    "2026-12-21/design-ui-agents",
+    "dashboard-skill-says-escalate"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 3,
+    "skip": 6
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "No Slop UI",
+      "effort": "15 min",
+      "evidence": "repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "LinklyAI Awesome AI Design Skills",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote when that method is published."
+    },
+    {
+      "rank": 3,
+      "name": "ViraUI",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote when license and package specs are readable on primary pages."
+    },
+    {
+      "rank": 4,
+      "name": "Impeccable v4.13.20",
+      "effort": "15 min",
+      "evidence": "vendor changelog",
+      "trigger": "Promote after an update shows alignment checks flagging real drift, not padded bands."
+    }
+  ],
+  "skips_count": 6,
+  "score": {
+    "final": 74.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-21",
+    "resolved_via_alias": "dashboard-skill-says-escalate",
+    "scores_csv_line": 174,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "70875f799b76f15d51b074cfa6b8a9d6207f64e35c009ffea1ec54c06cd9e89a"
+}

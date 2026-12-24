@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ab-20261223-workflow-optimization-01",
+  "slug": "token-total-counted-replies-twice",
+  "source_file": "2026-12-23-workflow-optimization.md",
+  "title": "Your token total counted replies twice",
+  "date": "2026-12-23",
+  "lane": "workflow-optimization",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "token-cost",
+    "context",
+    "evals",
+    "claude-code"
+  ],
+  "aliases": [
+    "2026-12-23-workflow-optimization",
+    "2026-12-23/workflow-optimization",
+    "token-total-counted-replies-twice"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 2,
+    "skip": 5
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Reply-count audit",
+      "effort": "15 min",
+      "evidence": "measured study"
+    },
+    {
+      "rank": 2,
+      "name": "Cost per merged PR",
+      "effort": "1 hour",
+      "evidence": "measured study"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "Agentic-Grep",
+      "effort": "1 hour",
+      "evidence": "measured study",
+      "trigger": "Counts, models and intervals are absent from the abstract; promote after full text shows them."
+    },
+    {
+      "rank": 4,
+      "name": "Air Router",
+      "effort": "1 hour",
+      "evidence": "vendor",
+      "trigger": "Fees read as 0% and 5% on BYOK savings in different places; promote on independent whole-task cost and quality."
+    }
+  ],
+  "skips_count": 5,
+  "score": {
+    "final": 76.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-23",
+    "resolved_via_alias": "token-total-counted-replies-twice",
+    "scores_csv_line": 185,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "c74c8ac83cb198463adfeedb8d56c7f1ba16d5ad81f4caa66cc2d31d8ae139f8"
+}

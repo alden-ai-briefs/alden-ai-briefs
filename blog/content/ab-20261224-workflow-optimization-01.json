@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "ab-20261224-workflow-optimization-01",
+  "slug": "discount-dies-on-lost-cache-reads",
+  "source_file": "2026-12-24-workflow-optimization.md",
+  "title": "A discount dies on lost cache reads",
+  "date": "2026-12-24",
+  "lane": "workflow-optimization",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "token-cost",
+    "context",
+    "claude-code"
+  ],
+  "aliases": [
+    "2026-12-24-workflow-optimization",
+    "2026-12-24/workflow-optimization",
+    "discount-dies-on-lost-cache-reads"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 1,
+    "skip": 4
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Cache-read break-even audit",
+      "effort": "15 min",
+      "evidence": "measured study"
+    },
+    {
+      "rank": 2,
+      "name": "Static-first layout audit",
+      "effort": "15 min",
+      "evidence": "measured study"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "geotoolbox cost test",
+      "effort": "1 hour",
+      "evidence": "measured study",
+      "trigger": "Promote when repeated harder tasks report cost and limit use."
+    }
+  ],
+  "skips_count": 4,
+  "score": {
+    "final": 73.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-24",
+    "resolved_via_alias": "workflow-optimization",
+    "scores_csv_line": 187,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "0d3860093f9eaba250c6f261287640c4f57608a40aae7ab34efb83d68504929b"
+}

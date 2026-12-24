@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ab-20261219-design-ui-agents-01",
+  "slug": "agent-css-another-decade",
+  "source_file": "2026-12-19-design-ui-agents.md",
+  "title": "Your agent writes CSS from another decade",
+  "date": "2026-12-19",
+  "lane": "design-ui-agents",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "ui-craft",
+    "design-ui",
+    "agent-skills"
+  ],
+  "aliases": [
+    "2026-12-19-design-ui-agents",
+    "2026-12-19/design-ui-agents",
+    "agent-css-another-decade"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 3,
+    "skip": 6
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "modern-css",
+      "effort": "15 min",
+      "evidence": "repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "Taste Skill v2.6.0",
+      "effort": "15 min",
+      "evidence": "repo release notes",
+      "trigger": "Promote after a judged screenshot run; existing users should update."
+    },
+    {
+      "rank": 3,
+      "name": "Emil ui-research",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote at the first pattern decision that would otherwise be a guess."
+    },
+    {
+      "rank": 4,
+      "name": "non-slop-components",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote after a month of maintenance, or once catalog links are sampled against the live sites they point at."
+    }
+  ],
+  "skips_count": 6,
+  "score": {
+    "final": 69,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-19",
+    "resolved_via_alias": "agent-css-another-decade",
+    "scores_csv_line": 162,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "4ba7187f23ac9d9d77f7d5f3318a17f6eb816d3ce099062d85f477c7cafb7788"
+}

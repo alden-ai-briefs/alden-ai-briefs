@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "id": "ab-20261217-skills-plugins-mcp-01",
+  "slug": "installing-a-skill-is-running-a-strangers-script",
+  "source_file": "2026-12-17-skills-plugins-mcp.md",
+  "title": "Installing a skill is running a stranger's script",
+  "date": "2026-12-17",
+  "lane": "skills-plugins-mcp",
+  "cadence": "daily",
+  "scale": "big",
+  "tags": [
+    "agent-skills",
+    "mcp",
+    "security"
+  ],
+  "aliases": [
+    "2026-12-17-skills-plugins-mcp",
+    "2026-12-17/skills-plugins-mcp",
+    "installing-a-skill-is-running-a-strangers-script"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 6,
+    "skip": 11
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "NVIDIA SkillSpector",
+      "effort": "15 min",
+      "evidence": "repo, tested in sandbox"
+    },
+    {
+      "rank": 2,
+      "name": "Graphify codebase graph, large repos only",
+      "effort": "15 min",
+      "evidence": "repo, small-repo test in sandbox"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "Postman's postman mcp skills verify",
+      "effort": "15 min",
+      "evidence": "vendor docs",
+      "trigger": "Checks Skills-over-MCP manifests by SHA-256 and size per file; exit 1 on a failed file, 8 without skills support. With dynamic resources and no digests, Postman's CLI docs say verify reads only SKILL.md, marks other files unverifiable, and exits 0 only if front matter matches the entry field-for-field. Read per-file status, not the exit code. Same-server digests are no security boundary [vendor docs, verified as stated]. MCP arrivals promote it."
+    },
+    {
+      "rank": 4,
+      "name": "worldmonitor MCP",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Free-account OAuth use caps at 5 cached-data calls a day across up to 3 request windows per UTC day, a 15-minute idle gap opening a new one. Pro lifts the cap to 50 calls a day with live-data tools. Promote if that fits the workflow."
+    },
+    {
+      "rank": 5,
+      "name": "fast-anything",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "One named slow command promotes it."
+    },
+    {
+      "rank": 6,
+      "name": "find-skills",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "A primary audit promotes it."
+    },
+    {
+      "rank": 7,
+      "name": "lexfrei/ccc marketplace",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Any plugin promotes only after passing the SkillSpector gate."
+    },
+    {
+      "rank": 8,
+      "name": "morluto/rea",
+      "effort": "half-day",
+      "evidence": "repo",
+      "trigger": "Binary work promotes it; vet the installer."
+    }
+  ],
+  "skips_count": 11,
+  "score": {
+    "final": 78,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-17",
+    "resolved_via_alias": "installing-a-skill-is-running-a-strangers-script",
+    "scores_csv_line": 154,
+    "rows_considered": 38,
+    "contaminated_excluded": 16,
+    "hash_match_current": false
+  },
+  "content_sha256": "11250d32651e8601aa5c42f8bb68f917431b7018e02f8596c96681f144505635"
+}

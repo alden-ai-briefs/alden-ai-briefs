@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "ab-20261222-workflow-optimization-01",
+  "slug": "price-flat-dial-expensive",
+  "source_file": "2026-12-22-workflow-optimization.md",
+  "title": "The price stayed flat, the dial got expensive",
+  "date": "2026-12-22",
+  "lane": "workflow-optimization",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "token-cost",
+    "context",
+    "claude-code",
+    "evals"
+  ],
+  "aliases": [
+    "2026-12-22-workflow-optimization",
+    "2026-12-22/workflow-optimization",
+    "price-flat-dial-expensive"
+  ],
+  "verdicts": {
+    "try": 3,
+    "watch": 1,
+    "skip": 5
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Explicit effort settings",
+      "effort": "5 min",
+      "evidence": "aggregator/synthesis"
+    },
+    {
+      "rank": 2,
+      "name": "Batch context removals",
+      "effort": "15 min",
+      "evidence": "measured study"
+    },
+    {
+      "rank": 3,
+      "name": "272K routing rule",
+      "effort": "15 min",
+      "evidence": "measured study"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 4,
+      "name": "billion-context",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote when independent testing shows whole-task cost and quality at cache prices, not compression ratios."
+    }
+  ],
+  "skips_count": 5,
+  "score": {
+    "final": 75,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-22",
+    "resolved_via_alias": "price-flat-dial-expensive",
+    "scores_csv_line": 179,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "d8deb58adfc82bc05f3711e5e5508d5317bfe6e318894ff1d40c494a762ab26a"
+}

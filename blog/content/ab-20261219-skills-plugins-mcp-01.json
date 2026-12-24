@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "ab-20261219-skills-plugins-mcp-01",
+  "slug": "skills-now-ship-through-mcp-patch-the-rest",
+  "source_file": "2026-12-19-skills-plugins-mcp.md",
+  "title": "Skills now ship through MCP, patch the rest",
+  "date": "2026-12-19",
+  "lane": "skills-plugins-mcp",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "mcp",
+    "agent-skills",
+    "security"
+  ],
+  "aliases": [
+    "2026-12-19-skills-plugins-mcp",
+    "2026-12-19/skills-plugins-mcp",
+    "skills-now-ship-through-mcp-patch-the-rest"
+  ],
+  "verdicts": {
+    "try": 3,
+    "watch": 1,
+    "skip": 4
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Skills from MCP servers",
+      "effort": "15 min",
+      "evidence": "primary changelog"
+    },
+    {
+      "rank": 2,
+      "name": "MCP reference servers v2.9.0",
+      "effort": "5 min",
+      "evidence": "primary changelog"
+    },
+    {
+      "rank": 3,
+      "name": "Playwright MCP v0.0.88",
+      "effort": "5 min",
+      "evidence": "primary changelog"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 4,
+      "name": "MCP Toolbox v1.21.0",
+      "effort": "1 hour",
+      "evidence": "primary changelog",
+      "trigger": "Promote when a database goes behind MCP."
+    }
+  ],
+  "skips_count": 4,
+  "score": {
+    "final": 75.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-19",
+    "resolved_via_alias": "skills-now-ship-through-mcp-patch-the-rest",
+    "scores_csv_line": 164,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "ee9066d9ec6e253d861f26809b8f7aa308b5a91227381782d98052edd0f46d75"
+}

@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "ab-20261219-workflow-optimization-01",
+  "slug": "sweep-context-late-audit-the-meter",
+  "source_file": "2026-12-19-workflow-optimization.md",
+  "title": "Sweep context late, audit the meter first",
+  "date": "2026-12-19",
+  "lane": "workflow-optimization",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "token-cost",
+    "context",
+    "papers",
+    "claude-code"
+  ],
+  "aliases": [
+    "2026-12-19-workflow-optimization",
+    "2026-12-19/workflow-optimization",
+    "sweep-context-late-audit-the-meter"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 1,
+    "skip": 4
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Batch context sweeps (LazySweep)",
+      "effort": "1 hour",
+      "evidence": "measured study, preprint"
+    },
+    {
+      "rank": 2,
+      "name": "Audit the usage meter against raw logs",
+      "effort": "15 min",
+      "evidence": "repo issue, self-measured"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "Glean session routing",
+      "effort": "commitment",
+      "evidence": "aggregator report, unverified",
+      "trigger": "Promote on the primary table or independent replication."
+    }
+  ],
+  "skips_count": 4,
+  "score": {
+    "final": 76.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-19",
+    "resolved_via_alias": "sweep-context-late-audit-the-meter",
+    "scores_csv_line": 165,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "74f171fce740b7072566074bb26a3e4a8c9ad33ede1fd219e66922c915af913d"
+}

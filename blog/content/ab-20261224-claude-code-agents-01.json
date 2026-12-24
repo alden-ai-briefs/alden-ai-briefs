@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "ab-20261224-claude-code-agents-01",
+  "slug": "quiet-day-two-harnesses-to-watch",
+  "source_file": "2026-12-24-claude-code-agents.md",
+  "title": "A quiet day, two harnesses to watch",
+  "date": "2026-12-24",
+  "lane": "claude-code-agents",
+  "cadence": "daily",
+  "scale": "watch-only",
+  "tags": [
+    "agents",
+    "coding-agents",
+    "orchestration",
+    "open-source",
+    "vendor"
+  ],
+  "aliases": [
+    "2026-12-24-claude-code-agents",
+    "2026-12-24/claude-code-agents",
+    "quiet-day-two-harnesses-to-watch"
+  ],
+  "verdicts": {
+    "try": 0,
+    "watch": 2,
+    "skip": 7
+  },
+  "tries": [],
+  "watches": [
+    {
+      "rank": 1,
+      "name": "Hermes Agent v1.1.0",
+      "effort": "half-day",
+      "evidence": "vendor",
+      "trigger": "Promote on independent use reports, recheck 7 January."
+    },
+    {
+      "rank": 2,
+      "name": "OpenCode native preview.9",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote at preview exit or 1.0, recheck 7 January."
+    }
+  ],
+  "skips_count": 7,
+  "score": {
+    "final": null,
+    "status": "unscored",
+    "reason": "only contaminated blind row(s) on record (1); no decontaminated score is determinable",
+    "rows_considered": 1,
+    "contaminated_excluded": 1
+  },
+  "content_sha256": "999e3acd34e2995f4855dda02b2817acb340583299eb1bb2234a1e19ee56fbeb"
+}

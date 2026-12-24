@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "ab-20261218-claude-code-agents-01",
+  "slug": "stacked-reviews-sandbox-retries-ask-again",
+  "source_file": "2026-12-18-claude-code-agents.md",
+  "title": "Stacked reviews land; sandbox retries ask again",
+  "date": "2026-12-18",
+  "lane": "claude-code-agents",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "claude-code",
+    "codex",
+    "coding-agents",
+    "orchestration"
+  ],
+  "aliases": [
+    "2026-12-18-claude-code-agents",
+    "2026-12-18/claude-code-agents",
+    "stacked-reviews-sandbox-retries-ask-again"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 3,
+    "skip": 4
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Claude Code 2.1.352",
+      "effort": "15 min",
+      "evidence": "primary changelog"
+    },
+    {
+      "rank": 2,
+      "name": "Codex 0.179.0",
+      "effort": "5 min",
+      "evidence": "primary changelog"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "OpenCode v2.6.3",
+      "effort": "15 min",
+      "evidence": "primary changelog",
+      "trigger": "Promote when MCP Apps leave experimental."
+    },
+    {
+      "rank": 4,
+      "name": "clemens33/ae",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote on independent daily-use reports or documented permission defaults; inspect the installer first."
+    },
+    {
+      "rank": 5,
+      "name": "Claude Conjectures funnel",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "Promote when external labs confirm or refute a meaningful share."
+    }
+  ],
+  "skips_count": 4,
+  "score": {
+    "final": null,
+    "status": "unscored",
+    "reason": "only contaminated blind row(s) on record (1); no decontaminated score is determinable",
+    "rows_considered": 1,
+    "contaminated_excluded": 1
+  },
+  "content_sha256": "fe53ace664c1b41790e21b8fa80e28a355c49aaed3f7cbacb03d86ed45a5ad94"
+}

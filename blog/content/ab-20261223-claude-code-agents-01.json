@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "ab-20261223-claude-code-agents-01",
+  "slug": "codex-reviews-its-own-approvals",
+  "source_file": "2026-12-23-claude-code-agents.md",
+  "title": "Codex now reviews its own approvals",
+  "date": "2026-12-23",
+  "lane": "claude-code-agents",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "agents",
+    "codex",
+    "coding-agents",
+    "models",
+    "vendor"
+  ],
+  "aliases": [
+    "2026-12-23-claude-code-agents",
+    "2026-12-23/claude-code-agents",
+    "codex-reviews-its-own-approvals"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 3,
+    "skip": 3
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Codex 0.180.0 approval default",
+      "effort": "15 min",
+      "evidence": "primary docs/changelog"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "Antigravity mobile",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "The pattern is right; adopting a second harness is the price — promote when phone approval reaches an existing harness."
+    },
+    {
+      "rank": 3,
+      "name": "Kimi K3.2 Flash",
+      "effort": "unknown until docs checked",
+      "evidence": "vendor",
+      "trigger": "Promote when the API opens with scope fencing available."
+    },
+    {
+      "rank": 4,
+      "name": "Qwen Code 0.31.0",
+      "effort": "1 hour",
+      "evidence": "aggregator/synthesis",
+      "trigger": "Release detail from summaries of official notes; provisional — promote on primary release detail or a managed-server need."
+    }
+  ],
+  "skips_count": 3,
+  "score": {
+    "final": 72,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-23",
+    "resolved_via_alias": "codex-reviews-its-own-approvals",
+    "scores_csv_line": 183,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "e0ada014f5fa862bf6eb778a8ff69c278f3e84dc46b05db4f4cf3384c379f813"
+}

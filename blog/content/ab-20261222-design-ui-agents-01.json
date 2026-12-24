@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ab-20261222-design-ui-agents-01",
+  "slug": "design-files-live-in-repo",
+  "source_file": "2026-12-22-design-ui-agents.md",
+  "title": "Design files that live in the repo",
+  "date": "2026-12-22",
+  "lane": "design-ui-agents",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "design-systems",
+    "design-ui",
+    "agent-skills"
+  ],
+  "aliases": [
+    "2026-12-22-design-ui-agents",
+    "2026-12-22/design-ui-agents",
+    "design-files-live-in-repo"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 3,
+    "skip": 5
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Elyx",
+      "effort": "1 hour",
+      "evidence": "vendor"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "Storybook 11",
+      "effort": "1 hour",
+      "evidence": "measured (vendor lab)",
+      "trigger": "Promote for existing repos once component-docs stops invented components."
+    },
+    {
+      "rank": 3,
+      "name": "Arc UI v2",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "No tagged releases; some showcase items Pro-only; components.json needs a Radix style or the CLI breaks some items — promote at first tagged release."
+    },
+    {
+      "rank": 4,
+      "name": "Uizze",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote if reference material opens without payment."
+    }
+  ],
+  "skips_count": 5,
+  "score": {
+    "final": 69,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-22",
+    "resolved_via_alias": "design-files-live-in-repo",
+    "scores_csv_line": 178,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "829df871c5c3a82d355d3e908e994a9c624eebe8e4cf82acd3e57b74bdc94d5b"
+}

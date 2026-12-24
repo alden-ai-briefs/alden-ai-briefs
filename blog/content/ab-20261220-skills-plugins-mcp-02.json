@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "id": "ab-20261220-skills-plugins-mcp-02",
+  "slug": "skills-moved-into-mcp-vetting-did-not",
+  "source_file": "2026-12-20-weekly-skills-plugins-mcp.md",
+  "title": "Skills moved into MCP; vetting did not",
+  "date": "2026-12-20",
+  "lane": "skills-plugins-mcp",
+  "cadence": "weekly",
+  "scale": "weekly",
+  "tags": [
+    "mcp",
+    "agent-skills",
+    "security"
+  ],
+  "aliases": [
+    "2026-12-20-weekly-skills-plugins-mcp",
+    "skills-moved-into-mcp-vetting-did-not"
+  ],
+  "verdicts": {
+    "try": 5,
+    "watch": 14,
+    "skip": 26
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "NVIDIA SkillSpector",
+      "effort": "15 min",
+      "evidence": "repo, tested in sandbox"
+    },
+    {
+      "rank": 2,
+      "name": "Skills from MCP servers",
+      "effort": "15 min",
+      "evidence": "primary changelog"
+    },
+    {
+      "rank": 3,
+      "name": "MCP reference servers v2.9.0",
+      "effort": "5 min",
+      "evidence": "primary changelog"
+    },
+    {
+      "rank": 4,
+      "name": "MCP Python SDK v2.4.0",
+      "effort": "15 min",
+      "evidence": "primary changelog"
+    },
+    {
+      "rank": 5,
+      "name": "Graphify, large repos only",
+      "effort": "15 min",
+      "evidence": "repo, small-repo test in sandbox"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 6,
+      "name": "Postman mcp skills verify",
+      "effort": "15 min",
+      "evidence": "vendor docs",
+      "trigger": "Skills accepted from an MCP server; read per-file status, not exit code"
+    },
+    {
+      "rank": 7,
+      "name": "Playwright MCP v0.0.88",
+      "effort": "5 min",
+      "evidence": "primary changelog",
+      "trigger": "Already running it; take isolation and symlink fixes"
+    },
+    {
+      "rank": 8,
+      "name": "MCP Toolbox v1.21.0",
+      "effort": "1 hour",
+      "evidence": "primary changelog",
+      "trigger": "A database behind MCP needs the allowlist pattern"
+    },
+    {
+      "rank": 9,
+      "name": "GitHub list_code_quality_findings",
+      "effort": "5 min",
+      "evidence": "primary changelog",
+      "trigger": "Code Quality enabled on Team or Enterprise Cloud"
+    },
+    {
+      "rank": 10,
+      "name": "Swift MCP SDK Tier 1",
+      "effort": "1 hour",
+      "evidence": "primary changelog",
+      "trigger": "Swift MCP development, or Skills extension leaves beta"
+    },
+    {
+      "rank": 11,
+      "name": "find-skills",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Fetchable primary audit for the reported Snyk warning"
+    },
+    {
+      "rank": 12,
+      "name": "skill-of-skills",
+      "effort": "15 min",
+      "evidence": "metadata (repo description)",
+      "trigger": "Ranking survives a spot-check against known skills [claimed-only]"
+    },
+    {
+      "rank": 13,
+      "name": "Agentic Awesome Skills",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Apply and recovery leave experimental status"
+    },
+    {
+      "rank": 14,
+      "name": "fast-anything",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "One slow command named in a trusted project"
+    },
+    {
+      "rank": 15,
+      "name": "lexfrei/ccc",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "A single plugin passes the install gate"
+    },
+    {
+      "rank": 16,
+      "name": "morluto/rea",
+      "effort": "half-day",
+      "evidence": "repo",
+      "trigger": "Authorised binary or Electron work appears"
+    },
+    {
+      "rank": 17,
+      "name": "worldmonitor MCP",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Five cached calls a day fits, or Pro pricing does"
+    },
+    {
+      "rank": 18,
+      "name": "ZeroGrep",
+      "effort": "unknown until docs checked",
+      "evidence": "repo",
+      "trigger": "Independent benchmark or local mode without repo egress"
+    },
+    {
+      "rank": 19,
+      "name": "Knolo",
+      "effort": "commitment",
+      "evidence": "repo",
+      "trigger": "A vetted knowledge pack needs sharing between agents"
+    }
+  ],
+  "skips_count": 26,
+  "score": {
+    "final": 78.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-20",
+    "resolved_via_alias": "2026-12-20-weekly-skills-plugins-mcp",
+    "scores_csv_line": 173,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "fa071978d99e781cf9a672467394ad40d3c0a88a2fa6cdefa2744b85dd785062"
+}

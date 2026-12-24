@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "ab-20261221-claude-code-agents-01",
+  "slug": "harness-is-the-product",
+  "source_file": "2026-12-21-claude-code-agents.md",
+  "title": "The harness is the product now",
+  "date": "2026-12-21",
+  "lane": "claude-code-agents",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "agents",
+    "coding-agents",
+    "orchestration",
+    "claude-code",
+    "vendor"
+  ],
+  "aliases": [
+    "2026-12-21-claude-code-agents",
+    "2026-12-21/claude-code-agents",
+    "harness-is-the-product"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 3,
+    "skip": 3
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Claude Code session moves",
+      "effort": "5 min",
+      "evidence": "primary docs/changelog"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "Perplexity for Engineering",
+      "effort": "commitment",
+      "evidence": "vendor",
+      "trigger": "Promote on independent comparison."
+    },
+    {
+      "rank": 3,
+      "name": "Replit and Cline",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "Claimed 77.5% to 88.8% harness-only lift (internal Terminal-Bench v2.1) names neither model nor checker; error rate unreported — promote after a post-acquisition harness change."
+    },
+    {
+      "rank": 4,
+      "name": "OpenCode v2.6.6",
+      "effort": "5 min",
+      "evidence": "repo",
+      "trigger": "Promote once plugins leave experimental."
+    }
+  ],
+  "skips_count": 3,
+  "score": {
+    "final": 74.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-21",
+    "resolved_via_alias": "harness-is-the-product",
+    "scores_csv_line": 175,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "4e9f490a71ec185ec688e9012a75b7eb1745cd43c91de627f4f0582094033ef7"
+}

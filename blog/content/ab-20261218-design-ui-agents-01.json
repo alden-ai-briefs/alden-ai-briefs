@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ab-20261218-design-ui-agents-01",
+  "slug": "evidence-grades-beat-taste-rules",
+  "source_file": "2026-12-18-design-ui-agents.md",
+  "title": "Evidence grades beat another taste rule",
+  "date": "2026-12-18",
+  "lane": "design-ui-agents",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "design-ui",
+    "agent-skills",
+    "design-systems"
+  ],
+  "aliases": [
+    "2026-12-18-design-ui-agents",
+    "2026-12-18/design-ui-agents",
+    "evidence-grades-beat-taste-rules"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 3,
+    "skip": 7
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Ordinary Interfaces",
+      "effort": "15 min",
+      "evidence": "repo, scripts tested in sandbox"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "Hashbrown 0.9.0",
+      "effort": "1 hour",
+      "evidence": "vendor changelog",
+      "trigger": "Promote on 1.0, or generative UI on Hashbrown with React or Angular."
+    },
+    {
+      "rank": 3,
+      "name": "Figma guidelines and Specs",
+      "effort": "15 min",
+      "evidence": "primary release notes",
+      "trigger": "Promote with a maintained Figma library, or guideline versioning and audit."
+    },
+    {
+      "rank": 4,
+      "name": "Cinetic v3",
+      "effort": "half-day",
+      "evidence": "repo",
+      "trigger": "Promote when a product film is needed."
+    }
+  ],
+  "skips_count": 7,
+  "score": {
+    "final": 81,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-18",
+    "resolved_via_alias": "evidence-grades-beat-taste-rules",
+    "scores_csv_line": 158,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "d20560904574f29e1a231263dd5b41356c56b6634a14147d73525400fb043cd5"
+}

@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "ab-20261222-claude-code-agents-01",
+  "slug": "default-model-changed",
+  "source_file": "2026-12-22-claude-code-agents.md",
+  "title": "Your default model just changed under you",
+  "date": "2026-12-22",
+  "lane": "claude-code-agents",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "models",
+    "claude-code",
+    "coding-agents",
+    "evals",
+    "vendor"
+  ],
+  "aliases": [
+    "2026-12-22-claude-code-agents",
+    "2026-12-22/claude-code-agents",
+    "default-model-changed"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 2,
+    "skip": 3
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Claude 5.6 defaults",
+      "effort": "5 min",
+      "evidence": "primary docs/changelog"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "OpenAI Voyager and GPT-Ada",
+      "effort": "commitment",
+      "evidence": "vendor",
+      "trigger": "No general Codex or API access, pricing or usage pool is stated; promote when Ada reaches a buyable plan with run costs stated."
+    },
+    {
+      "rank": 3,
+      "name": "OpenCode native preview",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Preview status, vendor-tested on Linux x64 only; promote when it leaves preview or other builds get vendor testing."
+    }
+  ],
+  "skips_count": 3,
+  "score": {
+    "final": 76,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-22",
+    "resolved_via_alias": "2026-12-22-claude-code-agents",
+    "scores_csv_line": 180,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "7216b03fdff3e04f641d2e027706559bd7d67ee2dffef3d002db7def761353d8"
+}

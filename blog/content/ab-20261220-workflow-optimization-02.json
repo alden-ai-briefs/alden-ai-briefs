@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "id": "ab-20261220-workflow-optimization-02",
+  "slug": "overhead-is-the-bill-weekly",
+  "source_file": "2026-12-20-weekly-workflow-optimization.md",
+  "title": "The overhead is the bill",
+  "date": "2026-12-20",
+  "lane": "workflow-optimization",
+  "cadence": "weekly",
+  "scale": "weekly",
+  "tags": [
+    "token-cost",
+    "context",
+    "papers",
+    "evals"
+  ],
+  "aliases": [
+    "2026-12-20-weekly-workflow-optimization",
+    "overhead-is-the-bill-weekly"
+  ],
+  "verdicts": {
+    "try": 3,
+    "watch": 7,
+    "skip": 13
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Compact before long breaks (Gothar)",
+      "effort": "15 min",
+      "evidence": "measured study"
+    },
+    {
+      "rank": 2,
+      "name": "High effort by default (LatentBench)",
+      "effort": "5 min",
+      "evidence": "measured study"
+    },
+    {
+      "rank": 3,
+      "name": "Head-plus-tail tool-output cap (HarnessTax)",
+      "effort": "15 min",
+      "evidence": "measured study, preprint"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 4,
+      "name": "Findy duplicate-baseline test",
+      "effort": "half-day",
+      "evidence": "measured study, 480 runs",
+      "trigger": "A paid add-on is under evaluation"
+    },
+    {
+      "rank": 5,
+      "name": "Usage-meter audit",
+      "effort": "15 min",
+      "evidence": "repo issue, self-measured",
+      "trigger": "Before trusting any cost dashboard"
+    },
+    {
+      "rank": 6,
+      "name": "MCP tool-search check",
+      "effort": "5 min",
+      "evidence": "measured study, 70 runs",
+      "trigger": "Idle MCP tax looks large"
+    },
+    {
+      "rank": 7,
+      "name": "LazySweep batched context edits",
+      "effort": "1 hour",
+      "evidence": "measured study, preprint",
+      "trigger": "Full text and code are checked"
+    },
+    {
+      "rank": 8,
+      "name": "SWELSP symbol addresses",
+      "effort": "unknown until docs checked",
+      "evidence": "measured study, preprint",
+      "trigger": "A Claude Code path appears"
+    },
+    {
+      "rank": 9,
+      "name": "Glean session routing",
+      "effort": "commitment",
+      "evidence": "aggregator report, unverified",
+      "trigger": "Glean publishes a primary table"
+    },
+    {
+      "rank": 10,
+      "name": "Tokenless compression",
+      "effort": "1 hour",
+      "evidence": "vendor claim, unverified",
+      "trigger": "A live repo shows whole-task data"
+    }
+  ],
+  "skips_count": 13,
+  "score": {
+    "final": 77,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-20",
+    "resolved_via_alias": "overhead-is-the-bill-weekly",
+    "scores_csv_line": 171,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "160132d9f0a1706826c849fecb916d92af8ec17346379a117b53d94fcd454b8f"
+}

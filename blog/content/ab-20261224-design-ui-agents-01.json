@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "ab-20261224-design-ui-agents-01",
+  "slug": "checker-caught-gradient-missed-text",
+  "source_file": "2026-12-24-design-ui-agents.md",
+  "title": "The checker caught the gradient, missed the text",
+  "date": "2026-12-24",
+  "lane": "design-ui-agents",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "ui-craft",
+    "design-ui",
+    "agent-skills"
+  ],
+  "aliases": [
+    "2026-12-24-design-ui-agents",
+    "2026-12-24/design-ui-agents",
+    "checker-caught-gradient-missed-text"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 4,
+    "skip": 14
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Design Skill checker",
+      "effort": "15 min",
+      "evidence": "measured"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "Visual Regression Testing",
+      "effort": "1 hour",
+      "evidence": "vendor",
+      "trigger": "Author-run on Linux at 1280 by 720, with no checker error rate stated; the audit script remains unexecuted; promote after a planted-fixture run of that script."
+    },
+    {
+      "rank": 3,
+      "name": "Silicon Design",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Honesty earns the watch; another creator system caps it there — promote on real-product before-and-after evidence."
+    },
+    {
+      "rank": 4,
+      "name": "Create UI 2.0",
+      "effort": "half-day",
+      "evidence": "vendor",
+      "trigger": "Paid tiers and beta status hold the watch; promote at stable 2.0."
+    },
+    {
+      "rank": 5,
+      "name": "Open UI",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Inspection only; building on it is not advised — promote only if provenance and a license appear."
+    }
+  ],
+  "skips_count": 14,
+  "score": {
+    "final": 80,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-24",
+    "resolved_via_alias": "checker-caught-gradient-missed-text",
+    "scores_csv_line": 189,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "b48113f4b19d873d168e52ec4608271d338371e694e4fa21ede1b2853f8866da"
+}

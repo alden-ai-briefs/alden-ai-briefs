@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "id": "ab-20261217-design-ui-agents-01",
+  "slug": "one-design-skill-per-surface",
+  "source_file": "2026-12-17-design-ui-agents.md",
+  "title": "One design skill per surface, one memory owner",
+  "date": "2026-12-17",
+  "lane": "design-ui-agents",
+  "cadence": "daily",
+  "scale": "big",
+  "tags": [
+    "design-ui",
+    "agent-skills",
+    "shadcn"
+  ],
+  "aliases": [
+    "2026-12-17-design-ui-agents",
+    "2026-12-17/design-ui-agents",
+    "one-design-skill-per-surface",
+    "overlapping-design-skills-make-worse-ui"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 10,
+    "skip": 9
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Impeccable",
+      "effort": "15 min",
+      "evidence": "repo, detector tested in sandbox"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "Claude Design built into Claude",
+      "effort": "15 min",
+      "evidence": "primary help guide",
+      "trigger": "Move old projects now; recheck by 24 December 2026."
+    },
+    {
+      "rank": 3,
+      "name": "Taste Skill, company sites only",
+      "effort": "1 hour",
+      "evidence": "vendor metadata",
+      "trigger": "Promote after a company-page run passes screenshots at pre-named widths."
+    },
+    {
+      "rank": 4,
+      "name": "shadcn AI Elements + Trace",
+      "effort": "1 hour",
+      "evidence": "primary docs",
+      "trigger": "Promote when covered agent activity is worth the copy-in cost."
+    },
+    {
+      "rank": 5,
+      "name": "Anthropic frontend-design",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote only as a replacement, never stacked as a second creator."
+    },
+    {
+      "rank": 6,
+      "name": "Emil Kowalski skills",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Motion-led but broader: mobile, layout-shift, prototype. learn-taste turns session corrections into DESIGN.md rules, so sole ownership of that file is required. Motion trouble triggers it."
+    },
+    {
+      "rank": 7,
+      "name": "Jaksenc/icon-design",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Matches an icon set and audits SVGs, one commit and one release deep. Sustained history retires the objection."
+    },
+    {
+      "rank": 8,
+      "name": "Halaska UI",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Single-file, 8 of 40 patterns prop-driven. More prop-driven patterns promote it."
+    },
+    {
+      "rank": 9,
+      "name": "Interface Design",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Taste's product-UI counterpart with its own memory file. Product UI only, as sole memory owner there."
+    },
+    {
+      "rank": 10,
+      "name": "Oil UI",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "One direction by default, three-way comparison on request; DESIGN.md governance behind a $19.99 one-time Pro. Pay only if governance is the bottleneck."
+    },
+    {
+      "rank": 11,
+      "name": "TulipFarm Sprout",
+      "effort": "1 hour",
+      "evidence": "vendor docs",
+      "trigger": "Preview on React 19 and Tailwind 4, Tailwind prefixes unsupported, props not promised identical to shadcn's, though coexistence with a shadcn app is documented. Leaving preview promotes it."
+    }
+  ],
+  "skips_count": 9,
+  "score": {
+    "final": 74,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-17",
+    "resolved_via_alias": "one-design-skill-per-surface",
+    "scores_csv_line": 156,
+    "rows_considered": 39,
+    "contaminated_excluded": 15,
+    "hash_match_current": false
+  },
+  "content_sha256": "17b383888d980c196de0d84dd868b704b8452ad43e087ca4dbc836b551a58b6f"
+}

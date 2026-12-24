@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "ab-20261220-skills-plugins-mcp-01",
+  "slug": "mcp-server-ships-its-own-manual",
+  "source_file": "2026-12-20-skills-plugins-mcp.md",
+  "title": "Your MCP server can ship its own manual now",
+  "date": "2026-12-20",
+  "lane": "skills-plugins-mcp",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "mcp",
+    "agent-skills",
+    "security"
+  ],
+  "aliases": [
+    "2026-12-20-skills-plugins-mcp",
+    "mcp-server-ships-its-own-manual"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 3,
+    "skip": 2
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "MCP Python SDK v2.4.0",
+      "effort": "15 min",
+      "evidence": "primary changelog"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "Agentic Awesome Skills",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote when apply leaves experimental."
+    },
+    {
+      "rank": 3,
+      "name": "ZeroGrep",
+      "effort": "unknown until docs checked",
+      "evidence": "repo",
+      "trigger": "Promote on an independent benchmark or a local mode."
+    },
+    {
+      "rank": 4,
+      "name": "Knolo",
+      "effort": "commitment",
+      "evidence": "repo",
+      "trigger": "Promote when a vetted pack needs sharing between agents."
+    }
+  ],
+  "skips_count": 2,
+  "score": {
+    "final": 73.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-20",
+    "resolved_via_alias": "mcp-server-ships-its-own-manual",
+    "scores_csv_line": 166,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "4ab6d3b113994ffa360d454a980bda3cc66a445b82e65f83a802d48504ebc984"
+}

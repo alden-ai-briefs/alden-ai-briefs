@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "id": "ab-20261220-design-ui-agents-02",
+  "slug": "checkers-beat-taste-prompts-weekly",
+  "source_file": "2026-12-20-weekly-design-ui-agents.md",
+  "title": "Checkers beat taste prompts this week",
+  "date": "2026-12-20",
+  "lane": "design-ui-agents",
+  "cadence": "weekly",
+  "scale": "weekly",
+  "tags": [
+    "ui-craft",
+    "design-ui",
+    "agent-skills"
+  ],
+  "aliases": [
+    "2026-12-20-weekly-design-ui-agents",
+    "checkers-beat-taste-prompts-weekly"
+  ],
+  "verdicts": {
+    "try": 4,
+    "watch": 6,
+    "skip": 8
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Impeccable",
+      "effort": "15 min",
+      "evidence": "repo, detector tested in sandbox"
+    },
+    {
+      "rank": 2,
+      "name": "Ordinary Interfaces",
+      "effort": "15 min",
+      "evidence": "repo, scripts tested in sandbox"
+    },
+    {
+      "rank": 3,
+      "name": "modern-css",
+      "effort": "15 min",
+      "evidence": "repo"
+    },
+    {
+      "rank": 4,
+      "name": "Awesome Tested Design Skills",
+      "effort": "15 min",
+      "evidence": "repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 5,
+      "name": "Taste Skill",
+      "effort": "1 hour",
+      "evidence": "repo release notes",
+      "trigger": "Promote after a company page passes screenshots at pre-named widths."
+    },
+    {
+      "rank": 6,
+      "name": "Figma guidelines and Specs",
+      "effort": "15 min",
+      "evidence": "primary release notes",
+      "trigger": "Promote when agents read a maintained Figma library."
+    },
+    {
+      "rank": 7,
+      "name": "Emil ui-research",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote at the first pattern choice that would otherwise be a guess."
+    },
+    {
+      "rank": 8,
+      "name": "shadcn AI Elements + Trace",
+      "effort": "1 hour",
+      "evidence": "primary docs",
+      "trigger": "Promote when agent activity UI is being built."
+    },
+    {
+      "rank": 9,
+      "name": "Penpot AI Kit",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote when Penpot enters the stack, starting on a duplicate file."
+    },
+    {
+      "rank": 10,
+      "name": "Inert-UI",
+      "effort": "1 hour",
+      "evidence": "vendor",
+      "trigger": "Promote when licence and release history are visible."
+    }
+  ],
+  "skips_count": 8,
+  "score": {
+    "final": 70.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-20",
+    "resolved_via_alias": "2026-12-20-weekly-design-ui-agents",
+    "scores_csv_line": 170,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "dce470b3d1755ece3449ce141fbaa74ed2cf93ab1de632688f80de3b40f532f5"
+}

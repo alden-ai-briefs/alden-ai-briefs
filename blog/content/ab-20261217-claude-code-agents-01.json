@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "id": "ab-20261217-claude-code-agents-01",
+  "slug": "claude-code-test-its-own-review-rules",
+  "source_file": "2026-12-17-claude-code-agents.md",
+  "title": "Claude Code can now test its own review rules",
+  "date": "2026-12-17",
+  "lane": "claude-code-agents",
+  "cadence": "daily",
+  "scale": "big",
+  "tags": [
+    "claude-code",
+    "codex",
+    "coding-agents"
+  ],
+  "aliases": [
+    "2026-12-17-claude-code-agents",
+    "2026-12-17/claude-code-agents",
+    "claude-code-test-its-own-review-rules"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 6,
+    "skip": 7
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Claude Code /eval-builder",
+      "effort": "1 hour, plus usage",
+      "evidence": "primary changelog"
+    },
+    {
+      "rank": 2,
+      "name": "Codex Persistent mode",
+      "effort": "1 hour, plus token cost",
+      "evidence": "primary changelog"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "cospan cross-vendor handoff",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote after a doctor-check and one bounded review hold up."
+    },
+    {
+      "rank": 4,
+      "name": "Orca",
+      "effort": "half-day",
+      "evidence": "repo",
+      "trigger": "Promote when Manual is the fresh-launch default."
+    },
+    {
+      "rank": 5,
+      "name": "Omnigent v0.26.0",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote when approval prompts are the default and admin policy is the override."
+    },
+    {
+      "rank": 6,
+      "name": "Claude Code cross-session messaging",
+      "effort": "5 min",
+      "evidence": "primary docs",
+      "trigger": "Promote when shown working against the docs."
+    },
+    {
+      "rank": 7,
+      "name": "SSH sessions in Claude Desktop",
+      "effort": "15 min",
+      "evidence": "primary changelog",
+      "trigger": "Generally available 15 December on Pro, Max, Ultra, Team, and Enterprise for a trusted Linux, macOS, or Windows machine. Promote when sessions live there."
+    },
+    {
+      "rank": 8,
+      "name": "Voice conversations beta",
+      "effort": "5 min",
+      "evidence": "primary changelog",
+      "trigger": "Sample on web or desktop; do not rebuild around it. Terminal arrival promotes it."
+    }
+  ],
+  "skips_count": 7,
+  "score": {
+    "final": 76,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-17",
+    "resolved_via_alias": "claude-code-test-its-own-review-rules",
+    "scores_csv_line": 157,
+    "rows_considered": 39,
+    "contaminated_excluded": 17,
+    "hash_match_current": false
+  },
+  "content_sha256": "52ac479584fead0d317701ca46d885717c755b543986aa05c9a9c65ef1631761"
+}

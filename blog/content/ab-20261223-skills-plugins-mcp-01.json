@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "ab-20261223-skills-plugins-mcp-01",
+  "slug": "mcp-server-shape-first",
+  "source_file": "2026-12-23-skills-plugins-mcp.md",
+  "title": "Build the MCP server after choosing its shape",
+  "date": "2026-12-23",
+  "lane": "skills-plugins-mcp",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "mcp",
+    "agent-skills",
+    "plugins",
+    "security"
+  ],
+  "aliases": [
+    "2026-12-23-skills-plugins-mcp",
+    "2026-12-23/skills-plugins-mcp",
+    "mcp-server-shape-first"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 3,
+    "skip": 5
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "mcp-server-dev",
+      "effort": "5 min",
+      "evidence": "repo"
+    },
+    {
+      "rank": 2,
+      "name": "GitHub MCP Server 2.4.2",
+      "effort": "5 min",
+      "evidence": "primary docs/changelog"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "claude-mem v17.19.0",
+      "effort": "5 min",
+      "evidence": "primary docs/changelog",
+      "trigger": "Promote when claude-mem use is confirmed and a fake key is removed in testing."
+    },
+    {
+      "rank": 4,
+      "name": "pdfctx",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote after a sandbox run counting wrong answers and bad citations."
+    },
+    {
+      "rank": 5,
+      "name": "get-mcp-found",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote at server publication or after repeated trials."
+    }
+  ],
+  "skips_count": 5,
+  "score": {
+    "final": 74,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-23",
+    "resolved_via_alias": "skills-plugins-mcp",
+    "scores_csv_line": 184,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "a915c359e7b143f1dd2befed850bdf865a8f8c02456df7194dc431eefa408644"
+}

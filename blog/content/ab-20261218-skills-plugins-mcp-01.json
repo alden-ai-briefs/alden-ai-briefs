@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "ab-20261218-skills-plugins-mcp-01",
+  "slug": "nothing-to-install-today-three-to-watch",
+  "source_file": "2026-12-18-skills-plugins-mcp.md",
+  "title": "Nothing to install today, three to watch",
+  "date": "2026-12-18",
+  "lane": "skills-plugins-mcp",
+  "cadence": "daily",
+  "scale": "watch-only",
+  "tags": [
+    "mcp",
+    "agent-skills"
+  ],
+  "aliases": [
+    "2026-12-18-skills-plugins-mcp",
+    "2026-12-18/skills-plugins-mcp",
+    "nothing-to-install-today-three-to-watch"
+  ],
+  "verdicts": {
+    "try": 0,
+    "watch": 3,
+    "skip": 9
+  },
+  "tries": [],
+  "watches": [
+    {
+      "rank": 1,
+      "name": "GitHub list_code_quality_findings",
+      "effort": "5 min",
+      "evidence": "primary changelog",
+      "trigger": "Promote when a repository qualifies."
+    },
+    {
+      "rank": 2,
+      "name": "Swift MCP SDK Tier 1",
+      "effort": "1 hour",
+      "evidence": "primary changelog",
+      "trigger": "Promote when Swift MCP code ships in production."
+    },
+    {
+      "rank": 3,
+      "name": "skill-of-skills",
+      "effort": "15 min",
+      "evidence": "metadata (repo description)",
+      "trigger": "Promote after rankings survive spot-checks against well-known skills."
+    }
+  ],
+  "skips_count": 9,
+  "score": {
+    "final": 69.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-18",
+    "resolved_via_alias": "nothing-to-install-today-three-to-watch",
+    "scores_csv_line": 160,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "b1380b27f1addd78f8d51f55a0cc71d24bfbe80444f61975af5695bfe537f031"
+}

@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "ab-20261222-skills-plugins-mcp-01",
+  "slug": "install-gate-before-command",
+  "source_file": "2026-12-22-skills-plugins-mcp.md",
+  "title": "The install gate moves before the command",
+  "date": "2026-12-22",
+  "lane": "skills-plugins-mcp",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "agent-skills",
+    "plugins",
+    "security",
+    "mcp"
+  ],
+  "aliases": [
+    "2026-12-22-skills-plugins-mcp",
+    "2026-12-22/skills-plugins-mcp",
+    "install-gate-before-command"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 3,
+    "skip": 4
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "SkillTotal",
+      "effort": "15 min",
+      "evidence": "repo"
+    },
+    {
+      "rank": 2,
+      "name": "GitHub MCP Server 2.4.1",
+      "effort": "5 min",
+      "evidence": "primary docs/changelog"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "Mario Radar",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Alert precision is unmeasured and the pull request check is untried on GitHub; promote when measured alert accuracy is published."
+    },
+    {
+      "rank": 4,
+      "name": "Spring Tools 5.5",
+      "effort": "15 min",
+      "evidence": "primary docs/changelog",
+      "trigger": "Promote when a Spring Boot project enters the queue."
+    },
+    {
+      "rank": 5,
+      "name": "claude-mem v17.18.0",
+      "effort": "15 min",
+      "evidence": "primary docs/changelog",
+      "trigger": "Promote when use is confirmed and a known total survives re-checking."
+    }
+  ],
+  "skips_count": 4,
+  "score": {
+    "final": 69,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-22",
+    "resolved_via_alias": "install-gate-before-command",
+    "scores_csv_line": 181,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "967bcb808987f45096b7d65d98b58f0ddbfa29a273ece2192b2773d904a0740c"
+}

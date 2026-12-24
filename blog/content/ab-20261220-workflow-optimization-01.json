@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "ab-20261220-workflow-optimization-01",
+  "slug": "max-effort-bought-almost-nothing",
+  "source_file": "2026-12-20-workflow-optimization.md",
+  "title": "Max effort bought almost nothing",
+  "date": "2026-12-20",
+  "lane": "workflow-optimization",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "token-cost",
+    "context",
+    "papers",
+    "evals"
+  ],
+  "aliases": [
+    "2026-12-20-workflow-optimization",
+    "max-effort-bought-almost-nothing"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 1,
+    "skip": 5
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "LatentBench effort default",
+      "effort": "5 min",
+      "evidence": "measured study"
+    },
+    {
+      "rank": 2,
+      "name": "Fora Soft cost accounting",
+      "effort": "1 hour",
+      "evidence": "measured vendor logs"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "SWELSP",
+      "effort": "unknown until docs checked",
+      "evidence": "measured study, preprint",
+      "trigger": "Promote when full text and code check out."
+    }
+  ],
+  "skips_count": 5,
+  "score": {
+    "final": 78,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-20",
+    "resolved_via_alias": "max-effort-bought-almost-nothing",
+    "scores_csv_line": 168,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "62983ea97664290b9e558426894234e8b03e25e5166518709215848ad8835e0c"
+}

@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "ab-20261220-design-ui-agents-01",
+  "slug": "design-skill-catalog-shows-duds",
+  "source_file": "2026-12-20-design-ui-agents.md",
+  "title": "A design-skill catalog that shows its duds",
+  "date": "2026-12-20",
+  "lane": "design-ui-agents",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "ui-craft",
+    "design-ui",
+    "agent-skills"
+  ],
+  "aliases": [
+    "2026-12-20-design-ui-agents",
+    "design-skill-catalog-shows-duds"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 4,
+    "skip": 5
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Awesome Tested Design Skills",
+      "effort": "15 min",
+      "evidence": "repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "Penpot AI Kit",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote when Penpot enters the stack, starting on a duplicate file."
+    },
+    {
+      "rank": 3,
+      "name": "Kaivian ui-ux-agent-skills",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote after a sandbox read of its scripts or a month of maintenance."
+    },
+    {
+      "rank": 4,
+      "name": "Glaze UI",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote at a first release, or when a glass material system is wanted."
+    },
+    {
+      "rank": 5,
+      "name": "Inert-UI",
+      "effort": "1 hour",
+      "evidence": "vendor",
+      "trigger": "Dialogs, popovers, and selects on native HTML, no client JavaScript by default, CSS-variable theming; page claims 64 components at 0.1.3, direction matching modern-css. No licence stated on the page checked. Promote when licence and release history are visible."
+    }
+  ],
+  "skips_count": 5,
+  "score": {
+    "final": 76.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x1",
+    "scored_on": "2026-12-20",
+    "resolved_via_alias": "design-skill-catalog-shows-duds",
+    "scores_csv_line": 169,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "554c639511477ea0ee99bfdce9c3a55a9c8cd302b21569c75890b968d20c6446"
+}
