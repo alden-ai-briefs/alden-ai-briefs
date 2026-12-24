@@ -1102,6 +1102,109 @@ article.prose h2,article.prose h3{scroll-margin-top:9.5rem}
 .card:hover,.lane-panel:hover,.pager a:hover,.pill:hover{transform:none}
 @view-transition{navigation:none}}
 
+
+/* Loop 1 fixes */
+:root{--muted:light-dark(#54402c,#e2d2b8);
+--glass-edge-soft:light-dark(rgba(122,84,48,.30),rgba(255,238,220,.20));
+--border:light-dark(rgba(122,84,48,.36),rgba(255,238,220,.18))}
+body::before,body::after{display:none}
+@media(min-width:1760px){body::before,body::after{display:block;
+left:calc((100vw - var(--shell))/2 - 3.2rem)}
+body::after{left:auto;right:calc((100vw - var(--shell))/2 - 3.2rem)}}
+.theme-toggle{margin-left:auto}
+@media(min-width:900px){.theme-toggle{margin-left:.4rem}}
+nav.primary a[aria-current]{border-radius:999px}
+.lane-strip a[aria-current]::before{background:#fff6ea}
+@media(min-width:900px){.lane-strip .inner{justify-content:space-between}
+.lane-strip a{flex:1;justify-content:center}}
+@media(max-width:899px){
+nav.primary,.lane-strip .inner{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);
+mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);
+padding-right:2.5rem}}
+.hero-main{display:flex;flex-direction:column}
+.hero .browse{margin-top:auto;padding-top:1.2rem}
+@media(max-width:1099px){.hero .browse{display:grid;grid-template-columns:1fr 1fr}
+.hero .browse a{justify-content:center;text-align:center}}
+.hero-tries ul{grid-auto-rows:1fr}
+.hero-tries a{height:100%}
+@media(min-width:980px){.hero{grid-template-columns:minmax(0,1fr) minmax(20rem,26rem)}
+.lane-hero{align-items:stretch}
+.lane-hero-art{height:100%;min-height:16rem}}
+.lane-panel{justify-content:flex-end}
+.lane-panel .n{margin-top:.45rem}
+.lane-panel h2,.lane-panel p,.lane-panel .n{text-shadow:0 2px 14px rgba(0,0,0,.85)}
+.lane-panel::after{background:linear-gradient(180deg,rgba(6,5,4,.18),transparent 34%,rgba(6,5,4,.93) 80%)}
+.filter-bar label{flex:1 1 12rem;max-width:20rem}
+.filter-bar select{flex:1;width:100%}
+@media(max-width:719px){.filter-bar label{flex:1 1 100%;max-width:none}}
+.grid{gap:1.1rem}
+@media(min-width:1100px){.grid,.grid.today{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:640px) and (max-width:1099px){
+.grid.flat .card:last-child:nth-child(odd){grid-column:span 2}}
+@media(min-width:1100px){
+.grid.flat .card:last-child:nth-child(4n+1){grid-column:span 2}
+.grid.flat .card:last-child:nth-child(4n+2){grid-column:span 2}}
+.card p{min-height:2.85em}
+.card .tagrow{min-height:1.7rem;align-content:flex-start}
+.tag-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.6rem}
+.tag-list a{justify-content:space-between;width:100%;min-height:48px}
+main{min-height:calc(100vh - 12rem)}
+.search-box{max-width:52rem}
+.search-box input::placeholder{color:var(--muted);opacity:1}
+.page-dek a{display:inline;padding:.1rem .2rem;border:0;background:none;
+color:var(--accent);text-decoration:underline;text-underline-offset:3px;
+box-shadow:none;min-height:0}
+.meta{flex-wrap:wrap;row-gap:.2rem}
+.cadence{white-space:nowrap}
+.toc summary{min-height:44px}
+@media(max-width:1099px){.toc{padding:.4rem 1rem}}
+.foot{justify-content:space-between}
+
+
+/* Loop 2 fixes */
+body::before,body::after{display:none!important}
+.lane-hero-art{height:auto;aspect-ratio:16/9;align-self:center}
+.lane-strip .inner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.lane-strip a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:899px){.lane-strip .inner{display:flex;overflow-x:auto}
+.lane-strip a{flex:none}}
+.filter-bar label{max-width:none}
+@media(min-width:640px) and (max-width:1099px){.grid{grid-template-columns:repeat(2,1fr)}}
+.tag-list{display:flex;flex-wrap:wrap}
+.tag-list a{flex:1 1 12rem;max-width:24rem}
+@media(max-width:719px){.stat-row{display:grid;grid-template-columns:repeat(3,1fr)}
+.stat-row div{justify-content:center;text-align:center;flex-wrap:wrap}}
+@media(min-width:1100px){.hero{grid-template-columns:minmax(0,1.35fr) minmax(22rem,30rem)}
+.hero .tagline{max-width:42rem;font-size:1.25rem}}
+article.prose>.meta,article.prose>h1,article.prose>.dek{max-width:74ch;
+margin-left:auto;margin-right:auto;text-align:left}
+.toc ol{gap:.35rem}
+@media(min-width:720px) and (max-width:1099px){
+.toc ol{grid-template-columns:repeat(3,1fr);display:grid}}
+
+
+/* Loop 3 fixes */
+@media(min-width:900px) and (max-width:1240px){
+.lane-strip a{font-size:.8rem;padding:.3rem .45rem;gap:.35rem}}
+.lane-hero-art{object-fit:contain;background:#0a0605}
+.toc{align-self:start}
+.toc summary::after{content:"\25BE";margin-left:auto;color:var(--seal-text)}
+article.prose h2,article.prose h3{scroll-margin-top:0}
+.filter-bar select{min-height:44px}
+.try-row h3 a{display:inline-block;padding:.55rem 0}
+.permalink{display:inline-flex;min-width:44px;min-height:44px;align-items:center;justify-content:center}
+@media(min-width:1760px){
+.hero h1{font-size:5rem}.hero .tagline{font-size:1.4rem;max-width:48rem}
+.hero .browse a{min-height:52px;padding:.6rem 1.3rem;font-size:1.05rem}
+.hero-tries a{padding:.8rem .9rem;font-size:1.05rem}}
+
+
+@media(min-width:1760px){.hero::before{display:block;inset:auto;left:56%;top:50%;
+width:19rem;height:19rem;transform:translate(-50%,-50%);filter:none;opacity:.16;
+border:2.2rem solid var(--rust);border-radius:50%;
+border-top-color:transparent;background:none;z-index:0}
+.hero>*{position:relative;z-index:1}}
+
 @media print{
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;
 --bg:#fff;--surface:#fff;--surface2:#fff;--text:#000;--muted:#44403a;
@@ -2608,7 +2711,7 @@ def cover_svg(a, art_only=False):
     seed = int(hashlib.sha256(seed_src.encode()).hexdigest()[:12], 16)
     rng = random.Random(seed)
     pals = _COVER_PAL[a["lane"]]
-    bg1, bg2, acc, acc2, ink_text, paper = pals[(seed >> 5) % len(pals)]
+    bg1, bg2, acc, acc2, ink_text, paper = pals[3 if seed % 8 == 7 else (seed >> 5) % 3]
     tpl = seed % 8
     words, lines, cur = title.split(), [], ""
     for w in words:
@@ -2626,7 +2729,7 @@ def cover_svg(a, art_only=False):
     cad = cadence(a)
     meta = f"{LANE_SHORT[a['lane']]} · {_fmt_date(a['date'])}"
     if cad != "Daily":
-        meta += f" · {cad}"
+        meta += f" · {cad.split()[0]}"
     tries = verdict_count(a, "try")
     pips = "".join(
         f'<circle cx="{58 + i * 26}" cy="402" r="8" fill="{acc}"/>'
@@ -2650,8 +2753,8 @@ def cover_svg(a, art_only=False):
 <stop offset="0" stop-color="{bg2}"/><stop offset="1" stop-color="{bg1}"/>
 </linearGradient>
 <linearGradient id="s" x1="0" y1="0" x2="1" y2="0">
-<stop offset="0" stop-color="{scrim}" stop-opacity=".72"/>
-<stop offset=".62" stop-color="{scrim}" stop-opacity=".28"/>
+<stop offset="0" stop-color="{scrim}" stop-opacity=".88"/>
+<stop offset=".62" stop-color="{scrim}" stop-opacity=".45"/>
 <stop offset="1" stop-color="{scrim}" stop-opacity="0"/>
 </linearGradient></defs>
 <rect width="800" height="450" fill="url(#g)"/>
@@ -2660,7 +2763,7 @@ def cover_svg(a, art_only=False):
 <rect x="14" y="14" width="772" height="422" fill="none" stroke="{acc}" stroke-opacity=".55" stroke-width="3"/>
 <text x="54" y="72" font-family="Georgia,serif" font-size="24" font-weight="700" fill="{acc}" letter-spacing="3">{html.escape(meta.upper())}</text>
 <path d="M54 92 C150 84 260 98 360 88" stroke="{acc2}" stroke-width="6" fill="none" stroke-linecap="round"/>
-<text x="54" y="168" font-family="Georgia,serif" font-size="{size}" font-weight="800" fill="{ink_text}">{tspans}</text>
+<text x="54" y="168" style="paint-order:stroke" stroke="{scrim}" stroke-width="6" font-family="Georgia,serif" font-size="{size}" font-weight="800" fill="{ink_text}">{tspans}</text>
 {pips}
 <g transform="translate(692 356) rotate(-4)"><rect width="64" height="64" rx="8" fill="#9c2618"/>
 <path d="M50 16 A16 16 0 1 0 54 32" fill="none" stroke="#fff3da" stroke-width="4.5" stroke-linecap="round"/>
@@ -3183,7 +3286,7 @@ def build_into(out, articles, source_hashes=None):
             f'<span>briefs</span></div><div><b>{lane_tries}</b>'
             f'<span>tries</span></div><div><b>'
             f'{sum(cadence(a) != "Daily" for a in lane_arts)}</b>'
-            f'<span>digests</span></div></div>'
+            f'<span>digest{'s' if sum(cadence(a) != 'Daily' for a in lane_arts) != 1 else ''}</span></div></div>'
             f'<nav class="browse" aria-label="Lane actions">'
             f'<a href="{BASE}/tries?lane={lane}">Tries in this lane</a>'
             f'<a href="{BASE}/feeds/{lane}.xml">RSS for this lane</a>'
@@ -3390,11 +3493,20 @@ nothing padded.</p>
         f'data-index="/search-index.json" role="search">'
         '<label class="sr-only" for="q">Search briefs</label>'
         '<input id="q" name="q" type="search" autocomplete="off" '
-        'placeholder="Try: mcp, checker, cache, permissions">'
+        'placeholder="Try: mcp, checker, cache">'
         '<button type="submit">Search</button></form>'
         '<p class="filter-count" data-search-status role="status">'
         'Loading the index…</p>'
+        '<nav class="browse" aria-label="Popular searches">'
+        + "".join(f'<a href="{BASE}/search?q={q}">{q}</a>'
+                  for q in ("mcp", "checker", "cache", "permissions",
+                            "skills", "agents"))
+        + '</nav>'
         '<div class="grid" data-search-results></div>'
+        '<section class="day"><h2>Latest briefs</h2>'
+        '<div class="grid">'
+        + "".join(card(a, 3) for a in articles[:4])
+        + '</div></section>'
         '<noscript><p class="empty">Search needs JavaScript. '
         f'The <a href="{BASE}/archive">archive</a> and '
         f'<a href="{BASE}/topics">topics</a> list every brief.</p>'
