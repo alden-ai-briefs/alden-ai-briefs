@@ -926,6 +926,8 @@ main article.prose a{color:#111}
 .ever-card p{color:var(--ash);font-size:15px}
 .ever-card .n{font-family:var(--disp);font-size:34px;color:var(--rust-tx);line-height:1.1}
 .ever-card a.more{display:inline-flex;align-items:center;min-height:44px;color:var(--rust-tx);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.ever-card pre{background:var(--void);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;font:13px/1.55 var(--mono);color:var(--bone);margin:12px 0}
+.ever-card code{font-family:var(--mono);font-size:.92em;color:var(--rust-tx)}
 .dl-list{display:grid;gap:10px;margin:22px 0}
 .dl-list a{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;background:var(--ink);padding:14px 18px;min-height:44px}
 .dl-list a:hover{border-color:rgba(206,122,82,.6)}
@@ -1038,6 +1040,7 @@ def sitemap_xml(articles):
     entries += [(f"{BASE}/data", lastmod(articles), None),
                 (f"{BASE}/data/schema", lastmod(articles), None),
                 (f"{BASE}/data/license", lastmod(articles), None),
+                (f"{BASE}/mcp", lastmod(articles), None),
                 (f"{BASE}/topics", lastmod(articles), None),
                 (f"{BASE}/digests", lastmod(articles), None),
                 (f"{BASE}/archive", lastmod(articles), None)]
@@ -3937,7 +3940,7 @@ def page(title, body, accent="#CE7A52", feed="rss.xml", canonical=None,
 <nav aria-label="Site"><h2 class="foot-h">Site</h2>
 <a href="{BASE}/tries">Tries</a><a href="{BASE}/watch">Watch</a>
 <a href="{BASE}/best">Best scored</a><a href="{BASE}/compare">Compare</a>
-<a href="{BASE}/cheatsheets">Cheatsheets</a><a href="{BASE}/data">Data</a>
+<a href="{BASE}/cheatsheets">Cheatsheets</a><a href="{BASE}/data">Data</a><a href="{BASE}/mcp">MCP</a>
 <a href="{BASE}/topics">Topics</a>
 <a href="{BASE}/digests">Digests</a><a href="{BASE}/archive">Archive</a>
 <a href="{BASE}/search">Search</a><a href="{BASE}/rss.xml">RSS</a></nav>
@@ -7422,7 +7425,8 @@ def build_into(out, articles, source_hashes=None):
         + f'<nav class="browse" aria-label="Ledger">'
           f'<a href="{BASE}/tries">Tries database</a>'
           f'<a href="{BASE}/compare">Compare</a>'
-          f'<a href="{BASE}/cheatsheets">Cheatsheets</a></nav></div>')
+          f'<a href="{BASE}/cheatsheets">Cheatsheets</a>'
+          f'<a href="{BASE}/mcp">MCP server</a></nav></div>')
     (out / "data.html").write_text(page(
         "Data", data_body, canonical=f"{BASE}/data", current="data",
         app_js=True,
@@ -7547,6 +7551,95 @@ def build_into(out, articles, source_hashes=None):
              ("Licence", None)]),
         description="Licence note for the Alden AI Briefs ledger "
                     "dataset: CC BY 4.0 compilation, facts free."),
+        encoding="utf-8")
+
+    # ---- MCP server page ----
+    _mcp_tools = [
+        ("search_tries", "Try verdicts filtered by query, lane, "
+         "evidence class, effort band, tag or date."),
+        ("get_try", "One pick plus every appearance of that entity, "
+         "verdict flips included."),
+        ("list_watches", "Watch verdicts with the trigger that would "
+         "promote each one."),
+        ("best_scored", "Briefs ranked by final blind score, with "
+         "rubric and scorer provenance."),
+        ("recent_briefs", "Newest briefs with verdict counts and scores."),
+        ("get_brief", "One brief by canonical ID or slug, with all "
+         "its picks."),
+        ("topics", "Topic tags with brief counts."),
+        ("stats", "Dataset counts, evidence and effort breakdowns, "
+         "licence."),
+    ]
+    _tool_rows = "".join(
+        f'<tr><td class="mono">{html.escape(n)}</td>'
+        f'<td>{html.escape(d)}</td></tr>' for n, d in _mcp_tools)
+    _mcp_config = html.escape(
+        '{\n  "mcpServers": {\n    "alden-briefs": {\n'
+        '      "command": "alden-briefs-mcp",\n'
+        f'      "args": ["--url", "{BASE}/data/ledger.json"]\n'
+        '    }\n  }\n}')
+    mcp_body = (
+        '<div class="wrap">'
+        + page_head("MCP",
+                    "The verdict ledger as an MCP server: coding agents "
+                    "query try and watch verdicts, evidence basis, "
+                    "promotion triggers and blind scores before "
+                    "recommending a tool. Read-only, local stdio, "
+                    "Python standard library only — no dependencies, "
+                    "no credentials.",
+                    "接", art=articles[0] if articles else None,
+                    comp="moon",
+                    stats=[(len(_mcp_tools), "tools"),
+                           (pick_stats["picks"], "picks"),
+                           (len(articles), "briefs")],
+                    crumbs=_crumbs([("Data", f"{BASE}/data"),
+                                    ("MCP", None)]))
+        + '<div class="ever-grid">'
+          '<section class="ever-card"><h2>Connect</h2>'
+          '<p>Generic MCP client config, reading the live public '
+          'dataset at startup:</p>'
+          f'<pre>{_mcp_config}</pre>'
+          '<p>From a repo checkout, <code>python3 -m '
+          'alden_briefs_mcp</code> in <code>mcp-server/</code> reads '
+          'the canonical sidecars directly. Not published to PyPI or '
+          'any MCP registry yet.</p></section>'
+          '<section class="ever-card"><h2>Receipts, as a tool</h2>'
+          '<p>Every pick carries effort, the raw evidence string and '
+          'its class, and — for watches — the trigger that would '
+          'promote it. Sandbox-tested tries are labelled as such; '
+          'desk checks never pose as tests.</p>'
+          f'<a class="more" href="{BASE}/data">Dataset</a></section>'
+          '<section class="ever-card"><h2>Read-only</h2>'
+          '<p>No tool writes anything. No filesystem writes, no '
+          'environment or credential access. The only optional '
+          'network access is the explicit dataset fetch in the '
+          'config above.</p>'
+          f'<a class="more" href="{BASE}/data/schema">Schema</a>'
+          '</section></div>'
+        + '<div class="db-scroll"><table class="db-table">'
+          '<caption>MCP tools</caption><thead><tr>'
+          '<th scope="col">Tool</th><th scope="col">What it returns</th>'
+          f'</tr></thead><tbody>{_tool_rows}</tbody></table></div>'
+        + '<div class="ledger-note"><b>Resources.</b> '
+          '<span class="mono">ledger://alden-ai-briefs/ledger.json</span> '
+          'serves the full dataset; '
+          '<span class="mono">ledger://alden-ai-briefs/schema.json</span> '
+          'serves field definitions and stability notes. Protocol: '
+          'newline-delimited JSON-RPC 2.0 over stdio, initialize '
+          'handshake and stateless server/discover both supported.'
+          '</div>'
+        + f'<nav class="browse" aria-label="Ledger">'
+          f'<a href="{BASE}/tries">Tries database</a>'
+          f'<a href="{BASE}/watch">Watch index</a>'
+          f'<a href="{BASE}/data">Dataset</a></nav></div>')
+    (out / "mcp.html").write_text(page(
+        "MCP", mcp_body, canonical=f"{BASE}/mcp", current="mcp",
+        app_js=True,
+        extra_meta=_breadcrumb_json_ld(
+            [("Latest", f"{BASE}/"), ("Data", f"{BASE}/data"),
+             ("MCP", None)]),
+        description=f"MCP server for the {SITE} verdict ledger: "
+                    f"search tries, watches and briefs from an agent."),
         encoding="utf-8")
 
     # ---- Topics index + per-tag pages ----
@@ -7771,7 +7864,7 @@ def verify(out, articles):
                  "data/ledger.json", "data/tries.json",
                  "data/tries.csv", "data/watches.json",
                  "data/watches.csv", "data/schema.html",
-                 "data/license.html",
+                 "data/license.html", "mcp.html",
                  "topics.html", "digests.html", "search.html",
                  "search-index.json", "404.html", ".nojekyll",
                  "rss.xml", "rss.xsl", "rss.css", "logo.png",
@@ -7800,7 +7893,8 @@ def verify(out, articles):
                       f"{BASE}/cheatsheets/evidence-grades"]
                      + [f"{BASE}/cheatsheets/{lane}" for lane in LANES]
                      + [f"{BASE}/data", f"{BASE}/data/schema",
-                        f"{BASE}/data/license", f"{BASE}/topics",
+                        f"{BASE}/data/license", f"{BASE}/mcp",
+                        f"{BASE}/topics",
                         f"{BASE}/digests", f"{BASE}/archive"]
                      + [f"{BASE}/topics/{t}" for t in sorted(
                          {tag_slug(x) for a in articles
