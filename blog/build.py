@@ -1658,6 +1658,43 @@ article.prose .vcell{font-size:11px;letter-spacing:.08em}
 .fbar-select.fbar-n2 .filter-count{position:absolute;top:8px;right:12px;min-height:0;padding:0}
 .foot-group.open nav a{font-size:12.5px}
 }
+
+/* ===== pass13: pill centring + equal grids (footer OPEN row) =====
+   Root cause: .foot-group.open nav a{justify-content:flex-start}
+   (pass9) out-specifies the later .foot-group nav a centre rule,
+   so Data/MCP/RSS sat left in equal-width pills. Every pill row
+   now centres its text; footer groups are equal grids at all
+   widths (Open = 2x2 desktop, equal quarters when it spans). */
+.foot-panel .foot-group nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.foot-panel .foot-group nav a,.foot-panel .foot-group.open nav a{justify-content:center;align-items:center;text-align:center;min-width:0;padding:10px 6px;white-space:nowrap}
+@media(min-width:861px){
+.foot-panel .foot-group.open nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:860px){
+.foot-panel .foot-group.open{grid-column:span 2}
+.foot-panel .foot-group.open nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+}
+@media(max-width:640px){
+.foot-panel .foot-group.open nav{gap:6px}
+.foot-panel .foot-group.open nav a{font-size:11px;padding:10px 2px;letter-spacing:0}
+.foot-panel .foot-group nav a{font-size:12px}
+}
+@media(max-width:380px){
+.foot-panel .foot-group.open nav a{font-size:10.5px;padding:10px 1px}
+.foot-panel .foot-group nav a{font-size:11.5px}
+}
+/* same class everywhere: pill/button text centred, equal padding */
+.nav nav a,.search-btn,.browse a,.pill,.chip,.tq-chip,.fbar button,.tq-btn{justify-content:center;text-align:center}
+.foot-stats span{justify-content:center;text-align:center}
+.tag-list a{padding-left:14px;padding-right:14px}
+/* bare 1fr = minmax(auto,1fr): long labels steal width. Pin to 0. */
+.foot-panel .foot-groups{grid-template-columns:repeat(3,minmax(0,1fr))}
+.foot-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.foot-panel nav.foot-lanes{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:860px){
+.foot-panel .foot-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+.foot-panel nav.foot-lanes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+}
 """
 
 # ---------------------------------------------------------------- URLs
