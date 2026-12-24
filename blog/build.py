@@ -56,6 +56,7 @@ mtime, is the freshness gate: dist mtimes are pinned to the newest
 pubDate below, so an mtime comparison passes same-day edits made
 before that pinned time even when dist holds older bytes (cron6).
 """
+import base64
 import binascii
 import datetime
 import hashlib
@@ -64,12 +65,14 @@ import html.entities
 import importlib.util
 import json
 import os
+import random
 import pathlib
 import re
 import shutil
 import struct
 import sys
 import tempfile
+import textwrap
 import zlib
 import xml.etree.ElementTree as ET
 from email.utils import format_datetime, parsedate_to_datetime
@@ -119,11 +122,22 @@ PASSTHROUGH = ("scale", "window", "skill_version")
 
 # (emoji, name, accent on light bg, accent on dark bg); both pass 4.5:1
 # as text on their scheme's background (detector-verified 2026-12-17).
+# Dark-only (pass 5): accent = A1 lane bright, used on dark ground.
 LANES = {
-    "claude-code-agents": ("🤖", "Agents, Models & Harnesses", "#a62b1a", "#ff8f73"),
-    "skills-plugins-mcp": ("🧩", "Extensions: Skills, Plugins & MCP", "#8a3b12", "#eda06a"),
-    "design-ui-agents": ("🎨", "Design, UI & Product Craft", "#9e1b30", "#fb8a94"),
-    "workflow-optimization": ("⚡", "Workflow, Cost & Evidence", "#7a4a0e", "#e8bd7d"),
+    "claude-code-agents": ("🤖", "Agents, Models & Harnesses", "#CC5340", "#CC5340"),
+    "skills-plugins-mcp": ("🧩", "Extensions: Skills, Plugins & MCP", "#A9C0C4", "#A9C0C4"),
+    "design-ui-agents": ("🎨", "Design, UI & Product Craft", "#C96A3E", "#C96A3E"),
+    "workflow-optimization": ("⚡", "Workflow, Cost & Evidence", "#D9B96A", "#D9B96A"),
+}
+DISPLAY_ORDER = ["design-ui-agents", "skills-plugins-mcp",
+                 "workflow-optimization", "claude-code-agents"]
+LANE_LETTER = {"claude-code-agents": "A", "skills-plugins-mcp": "E",
+               "design-ui-agents": "D", "workflow-optimization": "W"}
+LANE_DESC = {
+    "claude-code-agents": "Harnesses, models and permission defaults — what an agent may do unsupervised.",
+    "skills-plugins-mcp": "Skills, plugins and MCP servers, vetted before they run with agent permissions.",
+    "design-ui-agents": "UI craft for agents: checkers, taste rules and evidence-graded design skills.",
+    "workflow-optimization": "Tokens, cache reads and effort dials — where the bill actually comes from.",
 }
 LANE_ORDER = {lane: i for i, lane in enumerate(LANES)}
 LANE_SHORT = {"claude-code-agents": "Agents", "skills-plugins-mcp": "Extensions",
@@ -142,1089 +156,615 @@ def _load_module(name, path):
 frontmatter = _load_module("frontmatter", ROOT.parent / "tools" / "frontmatter.py")
 
 CSS = """
-/* The Agent Brief — design system (2026-12-24 redesign).
-   Impeccable Read mode: identity in the frame, calm column.
-   Taste type/spacing discipline; Emil micro-motion only.
-   One elevation: border. No gradients, no side-tabs, no emoji icons. */
-:root{color-scheme:light dark;
---bg:light-dark(#f7f2e7,#0c0e11);--surface:light-dark(#fffdf6,#14171c);
---surface2:light-dark(#efe7d6,#1d2129);--seal:light-dark(#b3352b,#e0655a);--ice:light-dark(#2563eb,#7dd3fc);--gold:light-dark(#92600a,#e7c46a);
---text:light-dark(#211d16,#f4f6f8);--muted:light-dark(#57503f,#a7b0ba);
---border:light-dark(#ddd2ba,#262c35);--border-strong:light-dark(#a89a7c,#46505e);
---accent:light-dark(#1e40d8,#8aa6ff);
---try:light-dark(#147a3d,#4ade80);--watch:light-dark(#9a4a08,#fbbf24);
---skip:light-dark(#5f6773,#a8b0bc);
---ease-out:cubic-bezier(.23,1,.32,1);
---sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
---serif:Charter,"Iowan Old Style",Palatino,Georgia,"Noto Serif",serif;
---mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;overflow-x:clip;background-color:var(--bg);color:var(--text);
-background-image:radial-gradient(light-dark(rgba(90,75,45,.055),rgba(220,200,160,.04)) 1px,transparent 1.4px);
-background-size:22px 22px;
-font:400 1.0625rem/1.6 var(--sans);font-synthesis:none}
-::selection{background:var(--accent);color:light-dark(#fff,#0a1030)}
-.skip-link{position:absolute;left:-9999px;top:0;background:var(--bg);
-color:var(--accent);padding:.6rem 1rem;z-index:30;font:600 .875rem var(--sans)}
-.skip-link:focus{left:0}
-.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
-overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-h1,h2,h3,p,li{overflow-wrap:break-word}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
-main:focus{outline:none}
-@view-transition{navigation:auto}
+@font-face{font-family:Oswald;font-style:normal;font-weight:500 700;font-display:swap;src:url(__OSWALD__) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500 600;font-display:swap;src:url(__CORMORANT__) format('woff2')}
+:root{color-scheme:dark;--void:#0A0908;--ink:#14110E;--panel:#1B1712;--bone:#EDE6DA;--ash:#D6CBB8;--dim:#BCAE99;--rust:#B23E1E;--rust-tx:#DE9168;--red:#9E2A1B;--red-tx:#E08A76;--frost:#CBD9DB;--gold:#D9B96A;--cream:#F3E7CE;--glass:rgba(24,20,16,.58);--glass-brd:rgba(237,230,218,.18);--line:rgba(237,230,218,.14);--ease:cubic-bezier(.22,1,.36,1);--disp:Oswald,'Arial Narrow',sans-serif;--serif:'Cormorant Garamond',Georgia,serif;--ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--prose:Charter,Georgia,'Times New Roman',serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--void);color:var(--bone);font:400 16px/1.6 var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased;font-synthesis:none}
+::selection{background:var(--red);color:var(--bone)}
+:focus-visible{outline:2px solid var(--rust-tx);outline-offset:3px;border-radius:4px}
+a{color:inherit;text-decoration:none}
+img,svg{display:block;max-width:100%}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip-link{position:fixed;top:-80px;left:16px;z-index:100;background:var(--red);color:var(--cream);padding:12px 20px;border-radius:999px;font-weight:600;transition:top .25s}
+.skip-link:focus{top:14px}
+h1,h2,h3,.disp{font-family:var(--disp);text-transform:uppercase;letter-spacing:.01em}
+.wrap{max-width:1440px;margin:0 auto;padding:0 clamp(16px,4vw,56px)}
+section.blk{padding:clamp(44px,6vw,84px) 0 0}
+.js .rv{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.js .rv.in{opacity:1;transform:none}
+/* glass (nav + A2 merged surfaces only) */
+.glass{background:linear-gradient(148deg,rgba(237,230,218,.08),var(--glass) 46%);border:1px solid var(--glass-brd);border-radius:20px;backdrop-filter:blur(22px) saturate(1.65);-webkit-backdrop-filter:blur(22px) saturate(1.65);box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(243,231,206,.22),inset 0 -1px 0 rgba(0,0,0,.12)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.nav,.chip,.fbar{background:var(--panel)}}
+@media (prefers-reduced-transparency:reduce){.glass,.nav,.chip{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(24,19,14,.96)}}
+/* nav */
+.nav{position:fixed;inset:14px clamp(12px,3vw,40px) auto;z-index:60;display:flex;align-items:center;gap:20px;padding:10px 12px 10px 16px;border-radius:999px;background:linear-gradient(180deg,rgba(237,230,218,.10),rgba(237,230,218,.03) 45%,rgba(16,12,9,.42)),var(--glass);border:1px solid rgba(237,230,218,.22);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(243,231,206,.22),inset 0 -1px 0 rgba(0,0,0,.35)}
+.brand{display:flex;align-items:center;gap:12px;flex:none;min-height:44px}
+.brand .emblem{flex:none}
+.brand b{font-family:var(--disp);font-size:21px;letter-spacing:.14em;font-weight:700;line-height:1;display:block}
+.brand small{font-size:11px;font-weight:600;letter-spacing:.32em;color:var(--ash);display:block;margin-top:3px}
+.nav nav{display:flex;gap:4px;margin-left:auto}
+.nav nav a{padding:11px 15px;border-radius:999px;font-size:14.5px;font-weight:500;color:var(--ash);transition:color .25s,background .25s;min-height:44px;display:inline-flex;align-items:center}
+.nav nav a:hover,.nav nav a[aria-current]{color:var(--bone);background:rgba(237,230,218,.13);box-shadow:inset 0 1px 0 rgba(243,231,206,.18)}
+.search-btn{display:flex;align-items:center;gap:9px;border:1px solid var(--glass-brd);background:rgba(237,230,218,.07);color:var(--ash);border-radius:999px;padding:10px 18px;font:500 14.5px var(--ui);cursor:pointer;min-height:44px;transition:background .25s,color .25s}
+.search-btn:hover{background:rgba(237,230,218,.14);color:var(--bone)}
+.search-btn kbd{font:600 11px var(--ui);border:1px solid var(--glass-brd);border-radius:5px;padding:1px 6px;color:var(--dim)}
+/* hero poster */
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden}
+.hero .cover-art{position:absolute;inset:0;width:100%;height:100%}
+.hero .cover-art .moon-drift{animation:drift 26s var(--ease) infinite alternate}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(14px,-10px)}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,9,8,.55),transparent 62%),linear-gradient(180deg,rgba(10,9,8,.42),transparent 34%,transparent 46%,rgba(10,9,8,.88) 82%,var(--void))}
+.hero-in{position:relative;z-index:2;width:100%;padding-top:150px;padding-bottom:56px}
+.kick{font:600 13px var(--ui);letter-spacing:.3em;text-transform:uppercase;color:var(--frost)}
+.hero h1{font-size:clamp(64px,10.5vw,152px);line-height:.92;font-weight:700;margin:18px 0 8px;text-wrap:balance}
+.hero h1 .w-try{color:var(--bone)}
+.hero h1 .w-watch{color:transparent;-webkit-text-stroke:2.5px var(--bone)}
+.hero h1 .w-skip{color:#C24A24}
+.hero .sub{font-family:var(--serif);font-style:italic;font-size:clamp(22px,2.6vw,31px);line-height:1.35;color:var(--bone);max-width:42ch;margin-top:16px}
+.hero-stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.ghost-no{position:absolute;z-index:1;right:clamp(8px,4vw,56px);top:104px;font-family:var(--disp);font-weight:700;font-size:clamp(120px,17vw,248px);line-height:1;color:transparent;-webkit-text-stroke:2px rgba(237,230,218,.24);pointer-events:none}
+.scroll-cue{position:absolute;z-index:2;right:clamp(16px,4vw,56px);bottom:56px;font:600 11px var(--ui);letter-spacing:.3em;text-transform:uppercase;color:var(--ash);writing-mode:vertical-rl}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:500;color:var(--bone);background:var(--glass);border:1px solid var(--glass-brd);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);min-height:40px}
+.chip b{font-family:var(--disp);color:var(--rust-tx);letter-spacing:.06em}
+a.chip:hover{border-color:rgba(206,122,82,.6)}
+/* section heads + brush */
+.sec-head{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.sec-head h2{font-size:clamp(34px,4.6vw,58px);line-height:1;font-weight:600;white-space:nowrap}
+.sec-head .seal{width:38px;height:38px;border-radius:8px;background:var(--red);color:var(--cream);font-family:var(--disp);font-weight:700;font-size:19px;transform:rotate(5deg);display:grid;place-items:center;align-self:center;flex:none}
+.sec-head .brush{flex:1;height:10px;color:var(--bone);opacity:.65;margin-bottom:12px;min-width:40px}
+.sec-head p{color:var(--ash);font-size:15.5px;max-width:52ch;padding-bottom:4px}
+/* cards */
+.today-grid,.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{position:relative;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:var(--ink);border:1px solid var(--line);transition:transform .45s var(--ease),border-color .45s}
+.card:hover{transform:translateY(-6px);border-color:rgba(206,122,82,.55)}
+.card .artbox{aspect-ratio:3/4;overflow:hidden;flex:none}
+.card .cover-art,.tile .cover-art{width:100%;height:100%;transition:transform .8s var(--ease)}
+.card:hover .cover-art,.tile:hover .cover-art{transform:scale(1.045)}
+.card h3{font-size:19px;line-height:1.15;font-weight:600;padding:16px 18px 0}
+.card h3 a::after{content:"";position:absolute;inset:0}
+.card .dek{padding:16px 18px 14px;flex:1;color:var(--ash);font-size:15px;line-height:1.55}
+.card .foot-chips{display:flex;gap:7px;flex-wrap:wrap;padding:0 18px 18px}
+.card .card-cad{display:flex;gap:10px;align-items:center;padding:14px 18px 0;color:var(--dim);font-size:13px}
+.card .card-meta{display:flex;gap:10px;align-items:center;padding:14px 18px 0;color:var(--dim);font-size:13px}
+.lane-name{font:600 11.5px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--rust-tx)}
+.cadence{font:600 11px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--frost);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.vpill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:600;background:rgba(237,230,218,.08);border:1px solid var(--glass-brd);color:var(--ash)}
+.vpill i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.vpill.try{color:var(--rust-tx)}.vpill.watch{color:var(--frost)}.vpill.skip{color:var(--dim)}
+a.vpill{min-height:32px}
+a.vpill:hover{border-color:rgba(206,122,82,.6);color:var(--bone)}
+/* try-first rail: chapter rows + on watch */
+.rail{padding:22px clamp(18px,2.6vw,30px)}
+.rail-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.rail-head h2{font-size:clamp(24px,3vw,34px);font-weight:600;line-height:1}
+.rail-head p{color:var(--ash);font-size:14.5px}
+.rail-head .seal{width:38px;height:38px;border-radius:8px;background:var(--red);color:var(--cream);font-family:var(--disp);font-weight:700;font-size:19px;transform:rotate(5deg);display:grid;place-items:center;flex:none}
+.tries-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start;margin-top:10px}
+.chapter{display:flex;gap:16px;align-items:baseline;padding:13px 2px;border-bottom:1px solid var(--line)}
+.chapter:last-child{border-bottom:0}
+.chapter .no{font-family:var(--disp);font-weight:700;color:var(--rust-tx);font-size:17px;min-width:34px}
+.chapter h3{font-family:var(--disp);font-size:20px;line-height:1.2;font-weight:600;text-transform:none}
+.chapter h3 a:hover{color:var(--rust-tx)}
+.chapter p{color:var(--dim);font-size:13.5px;margin-top:2px}
+.chapter .stamp{margin-left:auto;flex:none;background:var(--red);color:var(--cream);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;border-radius:4px;padding:4px 10px;transform:rotate(-2deg)}
+.watch-panel{border:1px solid var(--line);border-radius:16px;padding:20px 22px;background:rgba(10,9,8,.35)}
+.watch-panel h3{font-size:22px;font-weight:600}
+.watch-panel .sub{color:var(--dim);font-size:14px;margin:6px 0 4px}
+.watch-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+/* wall */
+.wall{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tile{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);display:block;background:var(--ink)}
+.tile:hover{border-color:rgba(206,122,82,.55)}
+.tile .cover-art{position:absolute;inset:0}
+.tile .ovl{position:absolute;inset:auto 0 0;padding:44px 22px 18px;background:linear-gradient(180deg,transparent,rgba(6,5,4,.92) 55%)}
+.tile .ovl .meta{font:600 12px var(--ui);letter-spacing:.22em;text-transform:uppercase;color:var(--rust-tx)}
+.tile .ovl h3{font-size:clamp(24px,2.6vw,38px);line-height:1.05;font-weight:600;margin:7px 0 6px}
+.tile .ovl p{color:var(--ash);font-size:15px;max-width:52ch}
+.s6{grid-column:span 2}.s3{aspect-ratio:3/4}
+/* filter bar (A2) + select filter bar (archive etc.) */
+.fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border-radius:999px;margin-bottom:18px}
+.fbar button{border:1px solid var(--glass-brd);background:rgba(237,230,218,.08);color:var(--ash);border-radius:999px;padding:10px 16px;font:600 13.5px var(--ui);cursor:pointer;min-height:44px;box-shadow:inset 0 1px 0 rgba(243,231,206,.18)}
+.fbar button:hover{color:var(--bone)}
+.fbar button[aria-pressed=true]{background:#8F3418;color:#FFF6EC;border-color:transparent}
+.fbar .sep{width:1px;height:22px;background:var(--line)}
+.fbar input[type=search]{margin-left:0;border:1px solid var(--glass-brd);background:rgba(237,230,218,.08);color:var(--bone);border-radius:999px;padding:10px 16px;font:500 13.5px var(--ui);min-width:170px;min-height:44px}
+.fbar input::placeholder{color:var(--dim)}
+.fbar label{display:inline-flex;align-items:center;gap:8px;color:var(--ash);font-size:13.5px;font-weight:600}
+.fbar select{border:1px solid var(--glass-brd);background:var(--panel);color:var(--bone);border-radius:999px;padding:10px 14px;font:500 13.5px var(--ui);min-height:44px}
+.filter-count{color:var(--dim);font-size:13.5px;margin-left:auto}
+.empty{color:var(--ash);border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;margin:8px 0 18px}
+.empty a{color:var(--rust-tx);text-decoration:underline;text-underline-offset:3px}
+/* lane banners */
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.lane-banner{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);min-height:250px;display:flex;align-items:flex-end;background:var(--ink)}
+.lane-banner .cover-art{position:absolute;inset:0;width:100%;height:100%}
+.lane-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,5,4,.9),rgba(6,5,4,.3) 72%)}
+.lane-banner .in{position:relative;z-index:2;padding:28px 30px}
+.lane-banner h3{font-size:clamp(38px,4vw,56px);font-weight:700;line-height:.95}
+.lane-banner p{color:var(--ash);margin-top:8px;font-size:15px;max-width:44ch}
+.lane-banner .counts{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+/* ledger (A2 pills) */
+.ledger{padding:8px clamp(14px,2.4vw,28px)}
+.ledger a{display:grid;grid-template-columns:92px 118px 1fr auto;gap:16px;align-items:center;padding:14px 6px;border-bottom:1px solid var(--line);min-height:44px}
+.ledger a:last-child{border-bottom:0}
+.ledger a:hover .lt{color:var(--rust-tx)}
+.ledger .ld{color:var(--dim);font-size:13.5px;font-variant-numeric:tabular-nums}
+.ledger .ll{font:600 11.5px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--rust-tx)}
+.ledger .lt{font-weight:600;font-size:15.5px;transition:color .25s}
+.ledger .lc{display:flex;gap:6px}
+/* generic page head */
+.page-head{padding:150px 0 8px}
+.page-head h1{font-size:clamp(52px,8vw,110px);line-height:.95;font-weight:700}
+.page-dek{font-family:var(--serif);font-style:italic;font-size:clamp(21px,2.6vw,29px);line-height:1.4;color:var(--ash);max-width:44ch;margin-top:14px}
+.page-dek a{color:var(--rust-tx);text-decoration:underline;text-underline-offset:3px}
+.crumbs{display:flex;gap:10px;flex-wrap:wrap;font:600 13px var(--ui);letter-spacing:.24em;text-transform:uppercase;color:var(--frost)}
+.crumbs a:hover{color:var(--rust-tx)}
+.browse{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.browse a{border:1px solid var(--glass-brd);background:rgba(237,230,218,.07);border-radius:999px;padding:10px 18px;font-size:14.5px;font-weight:500;color:var(--ash);min-height:44px;display:inline-flex;align-items:center}
+.browse a:hover{color:var(--bone);border-color:rgba(206,122,82,.6)}
+.stat-row{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 6px}
+.stat-row div{border:1px solid var(--line);border-radius:16px;padding:14px 20px;background:var(--ink);min-width:150px}
+.stat-row b{font-family:var(--disp);font-size:34px;line-height:1;display:block;color:var(--rust-tx)}
+.stat-row span{color:var(--dim);font-size:13px}
+.tag-list{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 10px}
+.tag-list a{display:inline-flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--ink);border-radius:999px;padding:11px 18px;font-weight:600;min-height:44px}
+.tag-list a:hover{border-color:rgba(206,122,82,.6);color:var(--rust-tx)}
+.tag-list .n{font-family:var(--disp);color:var(--rust-tx)}
+.pill{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:600;color:var(--ash);min-height:40px}
+.pill:hover{color:var(--bone);border-color:rgba(206,122,82,.6)}
+.tags{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:26px}
+.tags-label{font:600 11.5px var(--ui);letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.day-head{display:flex;align-items:baseline;gap:16px;margin:38px 0 18px}
+.day-head h2{font-size:clamp(26px,3.4vw,40px);font-weight:600}
+.day-head .count{color:var(--dim);font-size:14px}
+/* article */
+.art-hero{position:relative;min-height:88svh;display:flex;align-items:flex-end;overflow:hidden}
+.art-hero .cover-art{position:absolute;inset:0;width:100%;height:100%}
+.art-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,9,8,.5),transparent 36%,rgba(10,9,8,.78) 74%,var(--void))}
+.art-hero .in{position:relative;z-index:2;width:100%;padding-top:160px;padding-bottom:44px}
+.art-hero h1{font-size:clamp(46px,6.8vw,96px);line-height:.98;font-weight:700;max-width:15ch;text-wrap:balance;margin-top:16px}
+.art-hero .dek{font-family:var(--serif);font-style:italic;font-size:clamp(23px,3vw,33px);line-height:1.35;color:var(--bone);max-width:36ch;margin-top:16px}
+.meta-bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px;align-items:center}
+.art-layout{display:grid;grid-template-columns:minmax(0,760px) 360px;gap:44px;justify-content:center;align-items:start;padding-top:clamp(30px,4vw,48px)}
+.side{position:sticky;top:102px;display:grid;gap:16px}
+.side .panel{padding:20px 22px}
+.side h2{font-size:14.5px;letter-spacing:.18em;font-weight:600;margin-bottom:13px}
+.dash .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dash .num{background:rgba(237,230,218,.08);border:1px solid var(--glass-brd);border-radius:14px;padding:10px 14px;box-shadow:inset 0 1px 0 rgba(243,231,206,.18)}
+.dash .num b{font-family:var(--disp);font-size:30px;line-height:1;display:block}
+.dash .num span{font:600 11px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--ash)}
+.dash .num.try b{color:var(--rust-tx)}.dash .num.watch b{color:var(--frost)}
+.vbar{display:flex;height:9px;border-radius:99px;overflow:hidden;border:1px solid var(--glass-brd);margin-top:12px}
+.vbar i{display:block;height:100%}
+.vbar .t{background:var(--rust)}.vbar .w{background:var(--frost)}.vbar .s{background:rgba(150,135,115,.55)}
+.pick-row{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px}
+.pick-row:first-of-type{border-top:0;padding-top:2px}
+.pick-row .n{font-family:var(--disp);color:var(--rust-tx);font-weight:700}
+.pick-row small{display:block;color:var(--ash);font-size:12.5px;line-height:1.4}
+.mini{display:grid;grid-template-columns:54px 1fr;gap:13px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.mini:first-of-type{border-top:0;padding-top:2px}
+.mini .artbox{aspect-ratio:3/4;border-radius:10px;overflow:hidden}
+.mini .artbox .cover-art{width:100%;height:100%}
+.mini b{font-size:14px;line-height:1.35;display:block}
+.mini span{color:var(--ash);font-size:12.5px}
+.mini:hover b{color:var(--rust-tx)}
+.toc details summary{cursor:pointer;font:600 14.5px var(--disp);letter-spacing:.18em;text-transform:uppercase;min-height:44px;display:flex;align-items:center}
+.toc ol{list-style:none;display:grid;gap:4px}
+.toc a{color:var(--ash);font-size:14px;display:block;padding:6px 0}
+.toc a:hover{color:var(--rust-tx)}
+/* prose */
+article.prose{font-family:var(--prose);font-size:19.5px;line-height:1.72;color:#E4DCCB;max-width:760px;min-width:0}
+article.prose p{margin-bottom:1.25em;text-wrap:pretty}
+article.prose h2{font-size:clamp(30px,4vw,44px);line-height:1.05;font-weight:600;color:var(--bone);margin:1.5em 0 .55em;scroll-margin-top:5.5rem}
+article.prose h3{font-size:clamp(23px,3vw,30px);line-height:1.15;font-weight:600;color:var(--bone);margin:1.4em 0 .5em;scroll-margin-top:5.5rem}
+article.prose h4{font-family:var(--ui);font-size:17px;font-weight:700;color:var(--bone);margin:1.3em 0 .4em}
+article.prose h2:target,article.prose h3:target{background:rgba(178,62,30,.22);border-radius:6px}
+article.prose .brush{display:block;width:100%;height:9px;color:var(--bone);opacity:.45;margin:-2px 0 14px}
+article.prose a{color:var(--rust-tx);text-decoration:underline;text-underline-offset:3px}
+article.prose a.permalink{color:var(--dim);text-decoration:none;font-size:.62em;margin-left:.35em;opacity:0}
+article.prose h2:hover a.permalink,article.prose h3:hover a.permalink,article.prose a.permalink:focus{opacity:1}
+article.prose code{font-family:var(--mono);font-size:.86em;background:var(--panel);color:var(--frost);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+article.prose pre{background:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px 20px;overflow-x:auto;margin:0 0 1.4em}
+article.prose pre code{background:none;border:0;padding:0;color:#E4DCCB}
+article.prose blockquote{font-family:var(--serif);font-style:italic;font-size:clamp(26px,3.6vw,38px);line-height:1.25;color:var(--bone);padding-left:26px;border-left:4px solid var(--rust);margin:1.3em 0}
+article.prose blockquote p{margin-bottom:.6em}
+article.prose ul,article.prose ol{margin:0 0 1.25em 1.3em}
+article.prose li{margin-bottom:.45em}
+article.prose hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+article.prose img{border-radius:14px;border:1px solid var(--line)}
+article.prose .table-wrap{overflow-x:auto;margin:0 0 1.4em;border:1px solid var(--line);border-radius:14px;padding:6px 10px;background:var(--ink)}
+article.prose table{border-collapse:collapse;width:100%;font-family:var(--ui);font-size:15px;line-height:1.5}
+article.prose caption{text-align:left;font-weight:600;color:var(--bone);padding:14px 18px 4px}
+article.prose th{font:600 12.5px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);text-align:left;padding:14px 18px;border-bottom:1px solid var(--line)}
+article.prose td{padding:14px 18px;color:var(--ash);border-bottom:1px solid var(--line);vertical-align:top}
+article.prose tr:last-child td{border-bottom:0}
+article.prose strong{color:var(--bone)}
+.footnotes{font-size:15px;color:var(--ash);border-top:1px solid var(--line);margin-top:2.4em;padding-top:1.2em}
+.footnotes li:target{background:rgba(178,62,30,.22);border-radius:6px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:44px}
+.pager a{border:1px solid var(--line);border-radius:16px;padding:20px 22px;background:var(--ink);min-height:44px}
+.pager a:hover{border-color:rgba(206,122,82,.6)}
+.pager .dir{display:block;font:600 11.5px var(--ui);letter-spacing:.18em;text-transform:uppercase;color:var(--rust-tx);margin-bottom:6px}
+.pager .t{font-family:var(--disp);font-size:20px;font-weight:600;text-transform:uppercase;line-height:1.15}
+/* lane */
+.lane-hero{position:relative;overflow:hidden;padding-top:170px;padding-bottom:54px}
+.lane-hero .cover-art{position:absolute;inset:0;width:100%;height:100%}
+.lane-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,9,8,.55),rgba(10,9,8,.35) 45%,var(--void))}
+.lane-hero .in{position:relative;z-index:2}
+.lane-hero h1{font-size:clamp(72px,13vw,190px);line-height:.9;font-weight:700;margin-top:14px}
+.lane-hero .dek{font-family:var(--serif);font-style:italic;font-size:clamp(23px,3vw,32px);line-height:1.35;max-width:38ch;margin-top:14px;color:var(--bone)}
+/* tries page */
+.try-list{list-style:none;display:grid;gap:0;border-top:1px solid var(--line)}
+.try-row{display:grid;grid-template-columns:72px 1fr;gap:18px;align-items:center;padding:16px 6px;border-bottom:1px solid var(--line)}
+.try-row .artbox{aspect-ratio:3/4;border-radius:10px;overflow:hidden}
+.try-row .artbox .cover-art{width:100%;height:100%}
+.try-row h3{font-size:22px;font-weight:600;text-transform:none;line-height:1.15}
+.try-row h3 a:hover{color:var(--rust-tx)}
+.try-row .from{color:var(--dim);font-size:14px;margin-top:3px}
+.try-row .from a{color:var(--ash);text-decoration:underline;text-underline-offset:3px}
+.try-row .meta{display:flex;gap:10px;align-items:center;margin-bottom:4px}
+/* search */
+.search-box{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.search-box input{flex:1;min-width:min(420px,100%);background:rgba(237,230,218,.07);border:1px solid var(--glass-brd);border-radius:999px;color:var(--bone);font:500 18px var(--ui);padding:14px 22px;min-height:54px}
+.search-box input::placeholder{color:var(--dim)}
+.search-box button{background:#8F3418;color:#FFF6EC;border:1px solid transparent;border-radius:999px;padding:14px 28px;font:600 15px var(--ui);cursor:pointer;min-height:54px}
+.search-status{color:var(--dim);font-size:14px;margin:16px 0}
+.overlay{position:fixed;inset:0;z-index:80;background:rgba(6,5,4,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:none;align-items:flex-start;justify-content:center;padding:110px 16px 30px}
+.overlay.open{display:flex}
+.sheet{width:min(680px,100%);background:rgba(27,23,18,.94);border:1px solid var(--glass-brd);border-radius:20px;padding:22px;box-shadow:0 40px 100px rgba(0,0,0,.7),inset 0 1px 0 rgba(243,231,206,.16)}
+.sheet label{font:600 11.5px var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:10px}
+.sheet input{width:100%;background:rgba(237,230,218,.07);border:1px solid var(--glass-brd);border-radius:12px;color:var(--bone);font:500 19px var(--ui);padding:15px 18px;min-height:54px}
+.sheet ul{list-style:none;padding:10px 0 0;max-height:46vh;overflow:auto}
+.sheet li a{display:flex;justify-content:space-between;gap:16px;padding:13px 10px;border-radius:10px;color:var(--ash);min-height:44px}
+.sheet li a:hover{background:rgba(237,230,218,.08);color:var(--bone)}
+.sheet li span{flex:none;color:var(--dim);font-size:13.5px}
+.sheet .hint{color:var(--dim);font-size:13.5px;padding-top:12px}
+/* footer */
+footer{margin-top:clamp(60px,8vw,110px);border-top:1px solid var(--line);padding:56px 0 44px;background:linear-gradient(180deg,transparent,#120D0A)}
+.foot{display:flex;flex-wrap:wrap;gap:34px;justify-content:space-between}
+.foot .big{font-family:var(--disp);font-size:clamp(40px,6vw,76px);font-weight:700;line-height:.95;text-transform:uppercase;margin-top:18px}
+.foot .big span{color:var(--rust-tx)}
+.foot .blurb{color:var(--ash);font-size:15px;max-width:42ch;margin-top:14px}
+.foot nav{display:flex;flex-direction:column;gap:4px}
+.foot nav a{color:var(--ash);font-size:15px;padding:8px 0;min-height:40px;display:inline-flex;align-items:center}
+.foot nav a:hover{color:var(--bone)}
+.foot-base{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:44px;padding-top:20px;border-top:1px solid var(--line);font-size:13.5px;color:var(--dim)}
+/* breakpoints */
+@media(max-width:1020px){
+.today-grid,.grid{grid-template-columns:repeat(2,1fr)}
+.lanes{grid-template-columns:1fr}
+.wall{grid-template-columns:repeat(2,1fr)}
+.s6{grid-column:span 2;aspect-ratio:16/10}
+.tries-grid{grid-template-columns:1fr}
+.art-layout{grid-template-columns:1fr}
+.side{position:static}
+.rail-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:900px){
+.nav nav a{padding:11px 10px;font-size:14px}
+}
+@media(max-width:640px){
+.nav{flex-wrap:wrap;border-radius:26px;gap:8px;padding:10px 12px}
+.nav nav{order:3;width:100%;overflow-x:auto;margin-left:0;scrollbar-width:none}
+.nav nav::-webkit-scrollbar{display:none}
+.nav nav a{padding:10px 12px;font-size:14px;white-space:nowrap}
+.search-btn{margin-left:auto;padding:10px 14px}
+.search-btn kbd{display:none}
+.brand small{display:none}
+.hero-in{padding-top:190px}
+.ghost-no{top:150px}
+.scroll-cue{display:none}
+.today-grid,.grid{gap:12px}
+.card .dek{padding:8px 14px 12px;font-size:14px}
+.card h3{padding:13px 14px 0;font-size:17px}
+.card .foot-chips{padding:0 14px 14px}
+.wall{gap:10px}
+.tile .ovl{padding:34px 16px 14px}
+.tile .ovl p{display:none}
+.sec-head{margin-bottom:18px;gap:12px}
+.sec-head p{display:none}
+.ledger a{grid-template-columns:1fr auto;gap:4px 12px}
+.ledger .ld{display:none}
+.ledger .ll{grid-column:1}.ledger .lt{grid-column:1}
+.ledger .lc{grid-row:1/3;grid-column:2;flex-direction:column;align-items:flex-end}
+.vpill{font-size:11.5px;padding:3px 9px}
+.fbar{border-radius:24px}
+.fbar input[type=search]{margin-left:0;width:100%}
+.filter-count{margin-left:0}
+.pager{grid-template-columns:1fr}
+article.prose{font-size:18px}
+.page-head{padding-top:170px}
+.chapter{gap:12px}
+.chapter .no{min-width:28px}
+.try-row{grid-template-columns:54px 1fr;gap:14px}
+.rail{padding:22px 18px}
+}
 
-/* Masthead: slim, sticky, one row (wraps to two on phones) */
-header.site{position:sticky;top:0;z-index:20;background:var(--bg);
-border-bottom:1px solid var(--border-strong)}
-.masthead{max-width:88rem;margin:0 auto;padding:0 clamp(1rem,4vw,2.5rem);
-display:flex;align-items:center;gap:.5rem 2rem;flex-wrap:wrap}
-.site-title,header.site h1{margin:0;font-size:1.125rem;font-weight:750;
-letter-spacing:-.02em;line-height:1.2}
-.site-title a,header.site h1 a{color:var(--text);text-decoration:none;
-display:inline-flex;align-items:center;gap:.55rem;min-height:52px}
-.mark{display:inline-grid;place-items:center;width:30px;height:30px;flex:none;
-background:var(--seal);color:#fff8ec;border-radius:4px;
-box-shadow:inset 0 0 0 2px light-dark(rgba(255,248,236,.55),rgba(22,19,15,.35));
-font:700 1.05rem var(--serif);transform:rotate(-2deg)}
-nav.lanes{position:relative;display:flex;align-items:center;gap:0 .25rem;
-margin-left:auto;font:550 .875rem/1.3 var(--sans)}
-nav.lanes a,.theme-toggle{color:var(--muted);text-decoration:none;
-display:inline-flex;align-items:center;min-height:52px;padding:.35rem .55rem;
-border-radius:8px;transition:color 150ms ease,background-color 150ms ease}
-.theme-toggle{background:none;border:0;cursor:pointer;position:relative;
-font:550 .875rem var(--sans);color:var(--text)}
-nav.lanes a[aria-current]{color:var(--text);font-weight:700;
-box-shadow:inset 0 -2px 0 var(--accent);border-radius:8px 8px 0 0}
-.theme-toggle .to-light{display:none}
-:root[data-theme=dark] .theme-toggle .to-light{display:inline}
-:root[data-theme=dark] .theme-toggle .to-dark{display:none}
-@media(prefers-color-scheme:dark){
-:root:not([data-theme=light]) .theme-toggle .to-light{display:inline}
-:root:not([data-theme=light]) .theme-toggle .to-dark{display:none}}
-@media(hover:hover) and (pointer:fine){
-nav.lanes a:hover,.theme-toggle:hover{color:var(--text);
-background:var(--surface2)}}
-.theme-toggle:active{transform:scale(.97);transition-duration:100ms}
-
-main{max-width:88rem;margin:0 auto;
-padding:clamp(1.5rem,4vw,3rem) clamp(1rem,4vw,2.5rem) 4.5rem}
-main>h1{font-family:var(--serif);font-size:clamp(2rem,4.5vw,3rem);line-height:1.1;font-weight:700;
-letter-spacing:-.03em;margin:.2rem 0 .6rem;text-wrap:balance}
-.page-dek{color:var(--muted);font-size:1.125rem;line-height:1.55;
-max-width:44rem;margin:0 0 2rem;text-wrap:pretty}
-
-/* Index hero: today first */
-.hero{padding-bottom:1.25rem;
-margin-bottom:1.75rem}
-.hero .kicker{font:600 .875rem var(--sans);color:var(--accent);
-margin:0 0 .5rem;font-variant-numeric:tabular-nums}
-.hero h1{font-family:var(--serif);font-size:clamp(2.4rem,6vw,4.25rem);line-height:1.05;font-weight:700;
-letter-spacing:-.035em;margin:0;text-wrap:balance}
-.hero .tagline{color:var(--muted);font-size:clamp(1rem,2vw,1.1875rem);
-line-height:1.55;max-width:46rem;margin:.85rem 0 0;text-wrap:pretty}
-.grid{display:grid;gap:1rem;grid-template-columns:1fr}
-@media(min-width:720px){.grid{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:1240px){.grid.today{grid-template-columns:repeat(4,1fr)}
-.grid{grid-template-columns:repeat(3,1fr)}}
-.day{margin-top:3rem}
-.day>h2{font-size:1.375rem;font-weight:750;letter-spacing:-.02em;
-margin:0 0 1rem;padding-bottom:.5rem;border-bottom:1px solid var(--border-strong);
-display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
-.day>h2 .count{font:550 .8125rem var(--sans);color:var(--muted);
-font-variant-numeric:tabular-nums}
-section.lane>h2{font-size:1.375rem;font-weight:750;letter-spacing:-.02em;
-margin:2.75rem 0 1rem}
-section.lane>h2 a{color:var(--text);text-decoration:none}
-
-/* Cards: ruled surface, whole-card target, lane colour as label */
-.card{position:relative;background:var(--surface);
-border:1px solid var(--border);border-radius:14px;
-padding:1.25rem 1.25rem 1.1rem;display:flex;flex-direction:column;gap:.45rem;
-transition:border-color 160ms ease,transform 160ms var(--ease-out)}
-.card.lead{padding:1.5rem}
-.meta{font:600 .8125rem/1.45 var(--sans);color:var(--muted);
-font-variant-numeric:tabular-nums;display:flex;gap:.6rem;flex-wrap:wrap;
-align-items:baseline}
-.lane-name{color:var(--accent);font-weight:700}
-.card h2,.card h3{margin:0;font-size:1.3125rem;line-height:1.28;
-font-weight:700;letter-spacing:-.015em;text-wrap:balance}
-.card.lead h2,.card.lead h3{font-size:1.5rem}
-.card h2 a,.card h3 a{color:var(--text);text-decoration:none}
-.card-link::after{content:"";position:absolute;inset:0;border-radius:14px}
-.card p{margin:0;color:var(--muted);font-size:.9375rem;line-height:1.55;
-text-wrap:pretty;display:-webkit-box;-webkit-line-clamp:3;
--webkit-box-orient:vertical;overflow:hidden}
-.chips{margin-top:auto;padding-top:.35rem;display:flex;gap:1rem;flex-wrap:wrap}
-.chip{display:inline-flex;align-items:center;gap:.4rem;
-font:700 .8125rem/1.4 var(--sans);font-variant-numeric:tabular-nums}
-.chip::before{content:"";width:8px;height:8px;flex:none;border-radius:2px}
-.try{color:var(--try)}.try::before{background:currentColor}
-.watch{color:var(--watch)}
-.watch::before{border:2px solid currentColor;width:5px;height:5px;background:none}
-.skip{color:var(--skip)}.skip::before{background:currentColor;height:3px}
-@media(hover:hover) and (pointer:fine){
-.card:hover{border-color:var(--border-strong);transform:translateY(-2px)}}
-.card:active{transform:scale(.995);transition-duration:100ms}
-.card:focus-within{outline:2px solid var(--accent);outline-offset:2px}
-
-/* Article */
-.article-layout{display:grid;gap:2.5rem;grid-template-columns:1fr;
-max-width:72rem;margin:0 auto}
+/* ===== loop 4 (pass5 critics) ===== */
+html{overflow-x:clip}
+.chip{min-height:44px}
+a.vpill{min-height:44px;padding:8px 14px}
+.pill{min-height:44px}
+.crumbs{align-items:center}
+.crumbs a{display:inline-flex;align-items:center;min-height:44px;padding:6px 2px}
+.sec-head{align-items:center}
+.sec-head .brush{margin-bottom:0}
+.sec-head p{margin-left:auto;text-align:right;padding-bottom:0}
+.card .card-cad+.dek{padding-top:8px}
+.today-grid,.grid{gap:20px}
+.wall{gap:16px}
+.card .foot-chips{margin-top:auto}
+/* hero poster composition: headline left, standfirst right column */
+.hero-in{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:clamp(24px,4vw,72px);align-items:end;padding-bottom:64px}
+.hero-side{padding-right:40px;padding-bottom:6px}
+.hero .sub{max-width:34ch}
+.hero-stats{margin-top:24px}
+.hero .cover-art.hero-m{display:none}
+.ghost-no{top:116px;right:clamp(20px,4vw,56px);font-size:clamp(104px,12vw,176px);-webkit-text-stroke:2px rgba(237,230,218,.20)}
+.scroll-cue{bottom:64px;right:22px;color:var(--bone);text-shadow:0 1px 12px rgba(0,0,0,.8)}
+.scroll-cue::after{content:"";display:block;width:1px;height:44px;background:linear-gradient(180deg,var(--rust-tx),transparent);margin:10px auto 0}
+/* article hero: scrim behind title, seal chrome in art */
+.art-hero::after{background:linear-gradient(90deg,rgba(10,9,8,.78),rgba(10,9,8,.42) 54%,rgba(10,9,8,.05) 80%),linear-gradient(180deg,rgba(10,9,8,.5),transparent 36%,rgba(10,9,8,.82) 76%,var(--void))}
+.art-hero h1,.art-hero .dek,.art-hero .crumbs{text-shadow:0 2px 26px rgba(0,0,0,.65)}
+.art-hero .cover-art.hero-m{display:none}
+.side{max-height:calc(100svh - 118px);overflow-y:auto;scrollbar-width:thin;padding-right:2px}
+.toc a{min-height:44px;display:flex;align-items:center;padding:8px 0}
+.mini{min-height:44px}
+.chapter{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center}
+.chapter h3 a{display:inline-flex;align-items:center;min-height:44px}
+.chapter .stamp{margin-left:0;min-width:64px;text-align:center}
+.tries-grid{grid-template-columns:1.02fr .98fr;align-items:stretch}
+.watch-panel{display:flex;flex-direction:column}
+.watch-list{display:flex;flex-direction:column;flex:1;justify-content:space-evenly;margin-top:8px}
+.watch-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;min-height:44px;padding:7px 0;border-top:1px solid var(--line)}
+.watch-item:first-child{border-top:0}
+.watch-item b{font-size:15px;line-height:1.3;display:block}
+.watch-item small{color:var(--dim);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+.watch-item:hover b{color:var(--rust-tx)}
+.watch-item .stamp{background:transparent;border:1px solid var(--frost);color:var(--frost);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;border-radius:4px;padding:4px 0;min-width:64px;text-align:center;transform:rotate(-2deg)}
+.watch-more{display:inline-flex;align-items:center;min-height:44px;color:var(--rust-tx);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+/* ledger meta wrapper */
+.ledger .lmeta{display:contents}
+.ledger .lc{flex-wrap:nowrap}
+/* filter bars: equal grid, count chip same row */
+.fbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-radius:24px;align-items:stretch}
+.fbar button{width:100%;padding:10px 12px}
+.fbar label{display:grid;grid-template-columns:auto 1fr;align-items:center;width:100%}
+.fbar select{width:100%}
+.fbar input[type=search]{width:100%;min-width:0}
+.filter-count{margin-left:0;display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;color:var(--ash);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wall.is-filtered .tile{grid-column:span 1!important;aspect-ratio:16/11}
+.wall.is-filtered .tile .ovl p{display:none}
+.wall.is-filtered .tile .ovl h3{font-size:clamp(20px,2vw,28px)}
+.shelf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+/* wide cover chrome */
+.tile .chrome-seal,.lane-banner .chrome-seal{position:absolute;z-index:3;top:16px;right:16px;width:46px;height:46px;border-radius:7px;background:var(--red);color:var(--cream);font-family:var(--disp);font-weight:700;font-size:24px;display:grid;place-items:center;transform:rotate(5deg);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.tile .chrome-vert,.lane-banner .chrome-vert{position:absolute;z-index:3;right:14px;top:50%;transform:translateY(-50%) rotate(90deg);transform-origin:center;font:600 11px var(--ui);letter-spacing:.34em;text-transform:uppercase;color:rgba(237,230,218,.85);text-shadow:0 1px 10px rgba(0,0,0,.8);white-space:nowrap}
+.lane-banner::after{background:linear-gradient(90deg,rgba(6,5,4,.94),rgba(6,5,4,.55) 58%,rgba(6,5,4,.18)),linear-gradient(0deg,rgba(6,5,4,.82),transparent 55%)}
+.lane-banner .in{text-shadow:0 2px 20px rgba(0,0,0,.7)}
+.lane-hero .meta-bar .vpill,.lane-hero .meta-bar .chip{min-height:44px;padding-top:8px;padding-bottom:8px}
+.lane-hero .meta-bar{flex-wrap:nowrap}
+.lane-hero::after{background:linear-gradient(90deg,rgba(10,9,8,.72),rgba(10,9,8,.28) 66%),linear-gradient(180deg,rgba(10,9,8,.55),rgba(10,9,8,.3) 45%,var(--void))}
+/* utility heroes */
+.util-hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:24px;margin-top:clamp(104px,11vw,130px);min-height:348px;display:flex;align-items:flex-end;background:var(--ink)}
+.util-hero .cover-art{position:absolute;inset:0;width:100%;height:100%}
+.util-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,7,6,.92),rgba(8,7,6,.62) 56%,rgba(8,7,6,.16)),linear-gradient(0deg,rgba(8,7,6,.86),transparent 58%)}
+.util-in{position:relative;z-index:2;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:end;padding:clamp(26px,4vw,48px)}
+.util-hero h1{font-size:clamp(52px,8vw,104px);line-height:.95;font-weight:700;text-shadow:0 2px 26px rgba(0,0,0,.65)}
+.util-hero .page-dek{color:var(--bone);text-shadow:0 1px 16px rgba(0,0,0,.7)}
+.util-seal{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:8px;background:var(--red);color:var(--cream);font-family:var(--disp);font-weight:700;font-size:19px;transform:rotate(5deg);vertical-align:super;margin-right:14px}
+.stat-rail{display:grid;gap:10px;min-width:190px}
+.stat-rail div{border:1px solid var(--glass-brd);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:14px;padding:10px 16px;display:flex;align-items:baseline;gap:12px}
+.stat-rail b{font-family:var(--disp);font-size:28px;line-height:1;color:var(--rust-tx);font-variant-numeric:tabular-nums}
+.stat-rail span{color:var(--ash);font-size:13px}
+/* tries page */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.stat-row div{min-width:0}
+.try-list{display:grid;grid-template-columns:1fr;column-gap:40px}
+.try-row{grid-template-columns:96px minmax(0,1fr) auto;gap:20px}
+.try-row .artbox{aspect-ratio:3/4}
+.try-row .artbox img{width:100%;height:100%;object-fit:cover}
+.try-row .crop-0 img{object-position:50% 18%}
+.try-row .crop-1 img{object-position:22% 42%}
+.try-row .crop-2 img{object-position:78% 30%}
+.try-row .crop-3 img{object-position:50% 68%}
+.try-row h3 a{display:inline-flex;align-items:center;min-height:44px}
+.try-stamp{background:var(--red);color:var(--cream);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;border-radius:4px;padding:4px 0;min-width:64px;text-align:center;transform:rotate(-2deg)}
 @media(min-width:1100px){
-.article-layout{grid-template-columns:13.5rem minmax(0,44rem);
-justify-content:center;gap:3.5rem}}
-.toc{font:550 .875rem/1.5 var(--sans)}
-.toc summary{cursor:pointer;font-weight:700;min-height:44px;
-display:flex;align-items:center}
-.toc ol{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.15rem}
-.toc a{color:var(--muted);text-decoration:none;display:block;
-padding:.4rem .6rem;border-radius:8px;min-height:36px}
-@media(hover:hover) and (pointer:fine){
-.toc a:hover{color:var(--text);background:var(--surface2)}}
-@media(min-width:1100px){
-.toc{position:sticky;top:5.5rem;align-self:start;max-height:calc(100vh - 7rem);
-overflow:auto}
-.toc summary{pointer-events:none}}
-article.prose{font-family:var(--serif);font-size:1.125rem;line-height:1.68;
-min-width:0}
-article.prose h1{font-family:var(--serif);letter-spacing:-.01em;font-size:clamp(2rem,5vw,3.1rem);
-line-height:1.08;font-weight:800;letter-spacing:-.03em;
-margin:.6rem 0 .8rem;text-wrap:balance}
-.dek{font-family:var(--sans);font-size:1.25rem;color:var(--muted);
-line-height:1.5;margin:0 0 1.1rem;text-wrap:pretty}
-.verdicts{display:flex;gap:1.25rem;flex-wrap:wrap;padding:1rem 0;
-border-top:1px solid var(--border);border-bottom:1px solid var(--border);
-margin-bottom:.5rem}
-article.prose p,article.prose li{text-wrap:pretty}
-article.prose h2{font-family:var(--sans);font-size:1.75rem;line-height:1.25;
-font-weight:750;letter-spacing:-.02em;margin:2.4rem 0 .6rem;text-wrap:balance}
-article.prose h3{font-family:var(--sans);font-size:1.25rem;line-height:1.3;
-font-weight:700;margin:1.8rem 0 .5rem}
-.permalink{color:var(--muted);text-decoration:none;margin-left:.35em;
-font-size:.8em;font-weight:400;padding:.4rem .2rem}
-@media(hover:hover) and (pointer:fine){
-.permalink:hover{color:var(--accent);text-decoration:underline}}
-article.prose h2,article.prose h3,.footnotes li{scroll-margin-top:5.5rem}
-article.prose h2:target,article.prose h3:target,.footnotes li:target{
-background:light-dark(#e8ecfd,#232a4a);
-box-shadow:0 0 0 .35rem light-dark(#e8ecfd,#232a4a)}
-article.prose a{color:var(--accent);text-underline-offset:3px;
-text-decoration-thickness:1px;overflow-wrap:anywhere}
-article.prose li{margin:.35rem 0}
-article.prose hr{border:0;border-top:1px solid var(--border);
-margin:2.4rem auto;max-width:8rem}
-code{background:var(--surface2);border:1px solid var(--border);
-border-radius:5px;padding:.05rem .3rem;font-size:.86em;font-family:var(--mono);
-overflow-wrap:anywhere}
-pre{background:var(--surface);border:1px solid var(--border);
-border-radius:10px;padding:1rem;overflow-x:auto;line-height:1.55;
-font-size:.9375rem}
-pre code{border:0;padding:0;background:none;overflow-wrap:normal}
-.table-wrap{overflow-x:auto;margin:1.2rem 0;overscroll-behavior-x:contain;
--webkit-overflow-scrolling:touch}
-table{border-collapse:collapse;width:100%;
-font:.9375rem/1.45 var(--sans);
-border-top:2px solid var(--text);border-bottom:2px solid var(--text);
-font-variant-numeric:tabular-nums}
-caption{text-align:left;font-weight:600;padding:0 0 .5rem}
-table:has(>thead>tr>:nth-child(4)){min-width:34rem}
-th,td{border-bottom:1px solid var(--border);padding:.55rem .6rem;
-text-align:left;vertical-align:top;overflow-wrap:anywhere}
-tbody th{font-weight:600}
-thead th,thead td{border-bottom:1px solid var(--text);font-weight:700}
-blockquote{border-left:2px solid var(--text);margin:1.2rem 0;
-padding:.15rem 0 .15rem 1.1rem;color:var(--muted)}
-img{max-width:100%;height:auto}
-.footnotes{font-size:.9375rem;color:var(--muted);
-border-top:1px solid var(--border)}
-.tags{font:.875rem/1.6 var(--sans);color:var(--muted);margin-top:2.5rem}
-.pager{display:grid;gap:1rem;margin-top:3rem}
-@media(min-width:720px){.pager{grid-template-columns:1fr 1fr}}
-.pager a{display:block;background:var(--surface);border:1px solid var(--border);
-border-radius:14px;padding:1.1rem 1.25rem;color:var(--text);
-text-decoration:none;min-height:44px;
-transition:border-color 160ms ease,transform 160ms var(--ease-out)}
-.pager .dir{font:600 .8125rem var(--sans);color:var(--muted);display:block;
-margin-bottom:.35rem}
-.pager .t{font-weight:700;line-height:1.35;letter-spacing:-.01em}
-@media(hover:hover) and (pointer:fine){
-.pager a:hover{border-color:var(--border-strong);transform:translateY(-2px)}}
-.pager a:active{transform:scale(.99);transition-duration:100ms}
-.more{margin-top:3.5rem}
-.more>h2{font-size:1.375rem;font-weight:750;letter-spacing:-.02em;
-margin:0 0 1rem}
+.try-list{grid-template-columns:1fr 1fr}
+.try-list .try-row:last-child:nth-child(odd){grid-column:span 2}
+}
+/* topics chip grid */
+.tag-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px}
+.tag-list a{justify-content:space-between;width:100%}
+.tag-list .n{font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
+/* search */
+.search-box{flex-wrap:nowrap}
+.search-box input{min-width:0}
+.search-box button{flex:none}
+/* tables: fixed layout, wrap, verdict uppercase */
+article.prose .table-wrap{padding:4px 6px;overflow-x:hidden}
+article.prose table{table-layout:fixed}
+article.prose th,article.prose td{padding:12px 14px;overflow-wrap:anywhere;hyphens:auto}
+article.prose th{color:var(--ash)}
+article.prose .vcell{font:700 12.5px var(--ui);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+article.prose .vcell.try{color:var(--rust-tx)}
+article.prose .vcell.watch{color:var(--frost)}
+article.prose .vcell.skip{color:var(--dim)}
+/* pager fill */
+.pager{align-items:start}
+.pager a{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:center}
+.pager .artbox{aspect-ratio:3/4;border-radius:10px;overflow:hidden}
+.pager .artbox .cover-art{width:100%;height:100%}
+.pager .dek{color:var(--ash);font-size:14.5px;line-height:1.5;margin:6px 0 10px;display:block}
+.pager .meta{display:block;color:var(--dim);font-size:12.5px;margin-bottom:8px}
+.pager .foot-chips{display:flex;gap:6px;flex-wrap:wrap}
+/* footer 3-col */
+.foot{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(150px,.6fr) minmax(150px,.6fr);gap:clamp(28px,5vw,72px)}
+.foot-h{font:600 12px var(--ui);letter-spacing:.24em;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
+.foot nav a{min-height:44px;padding:8px 0}
+.empty a{display:inline-flex;align-items:center;min-height:44px;padding:4px 2px}
+.day-head{align-items:center}
+.day-head .count{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+/* 1024: 2-3 col, not crushed 4 */
+@media(max-width:1180px){
+.grid{grid-template-columns:repeat(3,1fr)}
+.today-grid{grid-template-columns:repeat(2,1fr)}
+.wall{grid-template-columns:repeat(3,1fr)}
+.shelf-grid{grid-template-columns:repeat(2,1fr)}
+.art-layout{grid-template-columns:minmax(0,1fr) 320px;gap:32px}
+.hero-in{grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr)}
+}
+@media(max-width:1020px){
+.art-layout{grid-template-columns:1fr}
+.side{max-height:none;overflow:visible}
+.tries-grid{grid-template-columns:1fr}
+.lanes{grid-template-columns:1fr}
+}
+/* mobile article: dashboard under hero, then prose, then rest */
+@media(max-width:1020px){
+.art-layout{display:flex;flex-direction:column}
+.art-layout>article{order:2;width:100%}
+.art-layout>.side{display:contents}
+.art-layout .dash{order:1;width:100%}
+.art-layout .side .panel:not(.dash){order:3;width:100%}
+}
+@media(max-width:760px){
+.grid,.today-grid{grid-template-columns:repeat(2,1fr)}
+.wall{grid-template-columns:repeat(2,1fr)}
+.s6{grid-column:span 2;aspect-ratio:16/10}
+.util-in{grid-template-columns:1fr}
+.stat-rail{grid-template-columns:repeat(3,1fr);min-width:0}
+.stat-rail div{flex-direction:column;gap:2px;padding:10px 12px}
+.lane-hero .meta-bar{flex-wrap:wrap}
+}
+@media(max-width:640px){
+.hero-in{display:block;padding-top:176px;padding-bottom:52px;padding-right:38px}
+.hero-side{padding-right:0}
+.hero .sub{font-size:22px}
+.hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hero-stats .chip{justify-content:center;text-align:center}
+.hero .cover-art.hero-d,.art-hero .cover-art.hero-d{display:none}
+.hero .cover-art.hero-m,.art-hero .cover-art.hero-m{display:block}
+.ghost-no{top:142px;right:16px;font-size:104px}
+.scroll-cue{display:block;bottom:52px;right:12px;font-size:10px}
+.sec-head p{display:block;margin-left:0;text-align:left;flex-basis:100%}
+.ledger a{grid-template-columns:1fr;gap:5px;padding:14px 4px}
+.ledger .lmeta{display:flex;gap:12px;align-items:baseline}
+.ledger .ld{display:inline}
+.ledger .ll{grid-column:auto}
+.ledger .lt{grid-column:auto;font-size:16px}
+.ledger .lc{grid-row:auto;grid-column:auto;flex-direction:row;align-items:center;justify-content:flex-start}
+.fbar{grid-template-columns:repeat(2,1fr)}
+.fbar input[type=search]{grid-column:span 2;width:100%}
+.filter-count{grid-column:span 2}
+.shelf-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+.today-grid,.grid{gap:14px}
+.util-hero{margin-top:148px;min-height:300px}
+.stat-row{grid-template-columns:repeat(3,1fr);gap:8px}
+.stat-row div{padding:12px}
+.stat-row b{font-size:26px}
+.try-row{grid-template-columns:72px minmax(0,1fr);gap:14px}
+.try-stamp{display:none}
+.search-box{flex-direction:column;flex-wrap:wrap}
+.search-box button{width:100%}
+.tag-list{grid-template-columns:1fr 1fr;gap:10px}
+.tag-list a{padding:11px 14px}
+.foot{grid-template-columns:1fr 1fr}
+.foot>div{grid-column:span 2}
+article.prose th,article.prose td{padding:10px 8px;font-size:14px}
+article.prose table{font-size:14px}
+.pager a{grid-template-columns:60px minmax(0,1fr)}
+.chapter{grid-template-columns:32px minmax(0,1fr) auto;gap:10px}
+.tile .chrome-vert{display:none}
+}
 
-footer{border-top:1px solid var(--border-strong);color:var(--muted);
-font:.875rem/1.6 var(--sans)}
-.foot{max-width:88rem;margin:0 auto;
-padding:1.75rem clamp(1rem,4vw,2.5rem) 2.25rem;display:flex;gap:1rem 2rem;
-flex-wrap:wrap;justify-content:space-between}
-footer a{color:var(--accent);text-underline-offset:3px;
-display:inline-block;padding:.35rem 0}
 
-@media(max-width:719px){
-body{font-size:1rem}
-.masthead{gap:0 .5rem;padding-top:.25rem}
-.theme-toggle{margin-left:auto;min-height:48px}
-nav.lanes{order:3;width:100%;margin-left:0;overflow-x:auto;
-scrollbar-width:none;-webkit-overflow-scrolling:touch}
-nav.lanes::-webkit-scrollbar{display:none}
-nav.lanes a,.theme-toggle{min-height:46px;flex:none;white-space:nowrap;
-padding:.35rem .5rem}
-.site-title a,header.site h1 a{min-height:48px}
-article.prose{font-size:1.0625rem;line-height:1.66}
-article.prose h1{font-size:2rem}.dek{font-size:1.125rem}
-.card.lead h2,.card.lead h3{font-size:1.375rem}
-pre{padding:.8rem}table{font-size:.875rem}th,td{padding:.45rem .5rem}
-table:has(>thead>tr>:nth-child(4)){min-width:30rem}}
+/* loop4 round2 */
+article.prose tbody th{font:600 15px var(--ui);letter-spacing:0;text-transform:none;color:var(--bone)}
+article.prose table.verdict-table th:nth-child(1),article.prose table.verdict-table td:nth-child(1){width:34%}
+article.prose table.verdict-table th:nth-child(2),article.prose table.verdict-table td:nth-child(2){width:21%}
+.sec-head p{max-width:44ch;text-wrap:balance}
+.chapter-foot{margin-top:18px;border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:rgba(10,9,8,.35)}
+.chapter-foot .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.chapter-foot .nums div{text-align:left}
+.chapter-foot b{font-family:var(--disp);font-size:30px;line-height:1;display:block;color:var(--rust-tx)}
+.chapter-foot span{color:var(--dim);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+@media(min-width:761px){
+.util-hero .cover-art{left:auto;right:0;width:min(52%,680px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%);mask-image:linear-gradient(90deg,transparent,#000 24%)}
+.util-hero::after{background:linear-gradient(90deg,rgba(8,7,6,.94),rgba(8,7,6,.66) 52%,rgba(8,7,6,.08)),linear-gradient(0deg,rgba(8,7,6,.82),transparent 58%)}
+}
+@media(max-width:640px){
+.hero-stats .chip{font-size:13px;padding:8px 10px;white-space:nowrap}
+.card .foot-chips{flex-wrap:nowrap;gap:5px}
+.card .vpill{padding:3px 8px;font-size:11px;white-space:nowrap}
+.fbar-select label{grid-template-columns:1fr;grid-template-rows:auto auto;gap:5px}
+.fbar-select select{width:100%}
+}
+/* ===== loop 6 (pass5 critics) ===== */
+/* pager + topic tags sit inside article.prose: kill the prose
+   orange-underline link leak on those cards/pills */
+article.prose .pager a{color:inherit;text-decoration:none}
+article.prose .pager .t{color:var(--bone)}
+article.prose .pager a:hover .t{color:var(--rust-tx)}
+article.prose .tags a.pill{color:var(--ash);text-decoration:none}
+article.prose .tags a.pill:hover{color:var(--bone)}
+/* table headers never break/hyphenate mid-word (VERDICT) */
+article.prose th{hyphens:none;overflow-wrap:normal}
+article.prose table.verdict-table th:nth-child(2){white-space:nowrap}
+/* topic pills stay one line, one height (design-systems) */
+.pill{white-space:nowrap}
+.tag-list a{white-space:nowrap}
+@media(max-width:1020px){
+/* keep-reading rail panel is desktop fill; More section covers mobile */
+.side .panel.keep{display:none}
+}
+@media(max-width:640px){
+/* two-column cards: pill row wraps inside the card, never clips
+   the third (skip) pill at the card edge */
+.card .foot-chips{flex-wrap:wrap;gap:5px;padding:0 12px 12px}
+.card .vpill{padding:3px 7px;font-size:10.5px;gap:4px;white-space:nowrap}
+.card .vpill i{width:6px;height:6px}
+.card h3,.card .dek,.card .card-cad,.card .card-meta{padding-left:12px;padding-right:12px}
+.ledger .lc{flex-wrap:wrap}
+/* Four lanes: vertical ALDEN AI BRIEFS motif off the copy/pills */
+.lane-banner .chrome-vert{display:none}
+.lane-banner .in{padding:24px 22px}
+.lane-banner p{max-width:34ch}
+/* topics: single-height pills at 412 */
+.tag-list a{font-size:13px;padding:11px 12px;gap:6px}
+.tag-list .n{min-width:1.6ch}
+/* verdict table header fits its column at 412 */
+article.prose th{font-size:11.5px;letter-spacing:.08em;padding:10px 6px}
+article.prose td{padding:10px 6px}
+article.prose table.verdict-table th:nth-child(1),article.prose table.verdict-table td:nth-child(1){width:32%}
+article.prose table.verdict-table th:nth-child(2),article.prose table.verdict-table td:nth-child(2){width:23%}
+}
 @media(prefers-reduced-motion:reduce){
 html{scroll-behavior:auto}
-*,*::before,*::after{animation:none!important;
-transition-duration:.01ms!important}
-.card:hover,.pager a:hover{transform:none}}
+*,*::before,*::after{transition:none!important;animation:none!important}
+.js .rv{opacity:1;transform:none}
+.card:hover,.tile:hover .cover-art,.card:hover .cover-art{transform:none}
+}
 @media(forced-colors:active){
-.chip::before{forced-color-adjust:none;background:CanvasText}
-.watch::before{background:none;border-color:CanvasText}
-header.site,.day>h2,table{border-color:CanvasText}
-article.prose h2:target,article.prose h3:target,.footnotes li:target{
-outline:2px solid Highlight;box-shadow:none}}
-
-/* IA second pass: primary nav + lane strip, browse/filter/search */
-.masthead{row-gap:0}
-nav.primary{display:flex;align-items:center;gap:0 .25rem;margin-left:auto;
-font:600 .9375rem/1.3 var(--sans)}
-nav.primary a{color:var(--muted);text-decoration:none;display:inline-flex;
-align-items:center;min-height:52px;padding:.35rem .6rem;border-radius:8px;
-transition:color 150ms ease,background-color 150ms ease}
-nav.primary a[aria-current]{color:var(--text);font-weight:750;
-box-shadow:inset 0 -2px 0 var(--accent);border-radius:8px 8px 0 0}
-.lane-strip{border-top:1px solid var(--border);background:var(--surface)}
-.lane-strip .inner{max-width:88rem;margin:0 auto;
-padding:.3rem clamp(1rem,4vw,2.5rem);display:flex;gap:0 .25rem;overflow-x:auto;
-scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.lane-strip .inner::-webkit-scrollbar{display:none}
-.lane-strip a{color:var(--muted);text-decoration:none;white-space:nowrap;
-display:inline-flex;align-items:center;gap:.45rem;min-height:44px;
-padding:.3rem .6rem;font:600 .875rem var(--sans);border-radius:8px}
-.lane-strip a::before{content:"";width:8px;height:8px;border-radius:2px;
-background:var(--lane-dot,var(--border-strong));flex:none}
-.lane-strip a[aria-current]{color:var(--text);font-weight:750}
-@media(hover:hover) and (pointer:fine){
-nav.primary a:hover,.lane-strip a:hover{color:var(--text);
-background:var(--surface2)}}
-.browse{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.75rem 0 0}
-.browse a{display:inline-flex;align-items:center;min-height:44px;
-padding:.45rem .95rem;border:1px solid var(--border-strong);
-border-radius:999px;color:var(--text);text-decoration:none;
-font:650 .9375rem var(--sans);background:var(--surface);
-transition:border-color 150ms ease,transform 120ms var(--ease-out)}
-.browse a strong{color:var(--try);font-variant-numeric:tabular-nums;
-margin-right:.4rem}
-@media(hover:hover) and (pointer:fine){
-.browse a:hover{border-color:var(--text)}}
-.browse a:active{transform:scale(.97)}
-.filter-bar{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:end;
-padding:1rem 0;border-top:1px solid var(--border);
-border-bottom:1px solid var(--border);margin-bottom:.5rem}
-.filter-bar label{display:grid;gap:.3rem;font:650 .8125rem var(--sans);
-color:var(--muted)}
-.filter-bar select,.search-box input{min-height:44px;border:1px solid var(--border-strong);
-border-radius:10px;background:var(--surface);color:var(--text);
-font:550 .9375rem var(--sans);padding:.45rem .7rem}
-.filter-count{font:600 .875rem var(--sans);color:var(--muted);
-font-variant-numeric:tabular-nums;margin-left:auto;padding-bottom:.7rem}
-[hidden]{display:none!important}
-.cadence{font-weight:700;color:var(--text)}
-.card .tagrow{display:flex;flex-wrap:wrap;gap:.35rem .8rem;
-font:600 .8125rem var(--sans)}
-.card .tagrow span{color:var(--muted)}
-.tag-list{display:flex;flex-wrap:wrap;gap:.6rem;list-style:none;
-margin:0;padding:0}
-.tag-list a{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;
-padding:.45rem .95rem;border:1px solid var(--border);border-radius:999px;
-background:var(--surface);color:var(--text);text-decoration:none;
-font:650 .9375rem var(--sans)}
-.tag-list .n{color:var(--muted);font-variant-numeric:tabular-nums;
-font-weight:600}
-@media(hover:hover) and (pointer:fine){
-.tag-list a:hover{border-color:var(--border-strong)}}
-.search-box{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.5rem}
-.search-box input{flex:1 1 16rem;font-size:1rem;padding:.6rem .9rem}
-.search-box button{min-height:44px;padding:.55rem 1.2rem;border-radius:10px;
-border:1px solid var(--text);background:var(--text);
-color:var(--bg);font:700 .9375rem var(--sans);cursor:pointer}
-.search-box button:active{transform:scale(.97)}
-.crumbs{font:600 .875rem var(--sans);color:var(--muted);
-display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:1rem}
-.crumbs a{color:var(--accent);text-underline-offset:3px;
-display:inline-block;padding:.3rem 0}
-.tags a{color:var(--accent);text-underline-offset:3px;
-display:inline-block;padding:.3rem 0}
-.stat-row{display:flex;flex-wrap:wrap;gap:1rem 2.5rem;margin:0 0 2rem;
-padding:1rem 0;border-top:1px solid var(--border);
-border-bottom:1px solid var(--border)}
-.stat-row div{display:grid;gap:.1rem}
-.stat-row b{font-size:1.5rem;font-variant-numeric:tabular-nums;
-letter-spacing:-.02em}
-.stat-row span{font:600 .8125rem var(--sans);color:var(--muted)}
-.empty{color:var(--muted);font-size:1.0625rem;padding:2rem 0}
-@media(max-width:719px){
-nav.primary{order:3;width:100%;margin-left:0;overflow-x:auto;
-scrollbar-width:none}
-nav.primary::-webkit-scrollbar{display:none}
-nav.primary a{min-height:46px;flex:none;white-space:nowrap}
-.filter-count{margin-left:0;width:100%;padding-bottom:0}}
-
-.try-list{list-style:none;margin:0;padding:0;display:grid;gap:1rem}
-.try-row{background:var(--surface);border:1px solid var(--border);
-border-radius:14px;padding:1.1rem 1.25rem;display:grid;gap:.35rem}
-.try-row h3{margin:0;font-size:1.1875rem;line-height:1.3;letter-spacing:-.01em}
-.try-row h3 a{color:var(--text);text-decoration:none}
-.try-row h3 a:hover{text-decoration:underline;text-underline-offset:3px}
-.try-row .from{font:600 .875rem var(--sans);color:var(--muted)}
-.try-row .from a{color:var(--accent);text-underline-offset:3px}
-
-/* Murim ink-wash art direction (2026-12-24): rice-paper ground,
-   ink text, one cinnabar seal accent, brush-stroke dividers,
-   dramatic negative space. Readability/performance first. */
-.hero::after,.day>h2::after{content:"";display:block;height:10px;
-margin-top:1.1rem;background-repeat:no-repeat;background-size:100% 100%;
-background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C120 3 260 10 380 6 C470 3 550 7 598 5 L598 7 C480 10 340 12 200 10 C110 9 40 10 2 10 Z' fill='%23211d16' fill-opacity='.82'/%3E%3C/svg%3E")}
-:root[data-theme=dark] .hero::after,:root[data-theme=dark] .day>h2::after{
-background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C120 3 260 10 380 6 C470 3 550 7 598 5 L598 7 C480 10 340 12 200 10 C110 9 40 10 2 10 Z' fill='%23f0e9da' fill-opacity='.75'/%3E%3C/svg%3E")}
-@media(prefers-color-scheme:dark){
-:root:not([data-theme=light]) .hero::after,
-:root:not([data-theme=light]) .day>h2::after{
-background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C120 3 260 10 380 6 C470 3 550 7 598 5 L598 7 C480 10 340 12 200 10 C110 9 40 10 2 10 Z' fill='%23f0e9da' fill-opacity='.75'/%3E%3C/svg%3E")}}
-.day>h2{border-bottom:0;flex-wrap:wrap}
-.day>h2::after{flex-basis:100%;margin-top:.55rem}
-.hero .kicker{color:var(--seal)}
-nav.primary a[aria-current]{box-shadow:inset 0 -3px 0 var(--seal)}
-.card{border-radius:6px}
-.try-row{border-radius:6px}
-article.prose h2{font-family:var(--serif);font-weight:700}
-blockquote{border-left:3px solid var(--seal)}
-
-/* Reference translation: near-black ink atmosphere, blurred wash
-   backdrop, one accent per lane (ice/gold/cinnabar/teal), chapter-row
-   rhythm, rounded outline controls. CSS-generated, no artwork. */
-.hero{position:relative;isolation:isolate}
-.hero::before{content:"";position:absolute;inset:-3rem 0 auto;height:22rem;
-z-index:-1;filter:blur(38px);opacity:.30;pointer-events:none;
-background:
- radial-gradient(38rem 16rem at 18% 0%,light-dark(rgba(125,211,252,.34),rgba(56,150,220,.30)),transparent 70%),
- radial-gradient(30rem 14rem at 85% 10%,light-dark(rgba(231,196,106,.30),rgba(190,145,55,.24)),transparent 70%),
- radial-gradient(22rem 12rem at 60% 0%,light-dark(rgba(224,101,90,.18),rgba(179,53,43,.20)),transparent 70%)}
-.lane-panels{display:grid;gap:1rem;grid-template-columns:1fr;margin-top:2.5rem}
-@media(min-width:720px){.lane-panels{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:1240px){.lane-panels{grid-template-columns:repeat(4,1fr)}}
-.lane-panel{position:relative;overflow:hidden;background:var(--surface);
-border:1px solid var(--border);border-radius:14px;padding:1.4rem 1.25rem;
-min-height:11rem;display:flex;flex-direction:column;gap:.4rem;
-text-decoration:none;color:var(--text)}
-.lane-panel::before{content:"";position:absolute;inset:auto -20% -55% auto;
-width:11rem;height:11rem;border-radius:50%;filter:blur(30px);opacity:.45;
-background:var(--accent)}
-.lane-panel .glyph{font:700 2.6rem/1 var(--serif);color:var(--accent)}
-.lane-panel h2{margin:0;font-size:1.25rem;letter-spacing:-.01em}
-.lane-panel p{margin:0;color:var(--muted);font-size:.9375rem;line-height:1.5}
-.lane-panel .n{margin-top:auto;font:650 .875rem var(--sans);
-color:var(--muted);font-variant-numeric:tabular-nums}
-@media(hover:hover) and (pointer:fine){
-.lane-panel:hover{border-color:var(--border-strong)}}
-
-.card .cover{display:block;width:calc(100% + 2.5rem);margin:-1.25rem -1.25rem .4rem;
-aspect-ratio:16/9;object-fit:cover;border-radius:6px 6px 0 0}
-.card.lead .cover{width:calc(100% + 3rem);margin:-1.5rem -1.5rem .4rem}
-.article-cover{display:block;width:100%;aspect-ratio:21/9;object-fit:cover;
-border:1px solid var(--border);border-radius:8px;margin:0 0 1.5rem}
-
-/* Iteration: Hallmark anti-slop (faint single wash, no aurora),
-   Emil micro-motion, scroll-fade nav, stat grid */
-nav.primary,nav.lanes{mask-image:linear-gradient(90deg,#000 92%,transparent)}
-@media(min-width:900px){nav.primary,nav.lanes{mask-image:none}}
-.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
-@media(hover:hover) and (pointer:fine){
-.card,.lane-panel{transition:transform .16s ease-out,border-color .16s ease-out}
-.card:hover,.lane-panel:hover{transform:translateY(-2px)}}
-@media(prefers-reduced-motion:reduce){.card,.lane-panel{transition:none}
-.card:hover,.lane-panel:hover{transform:none}}
-footer a{color:var(--muted)}
-
-/* ===== Pass 3: whole-site murim ink (2026-12-24) =====
-   Ink-black masthead/hero/footer in both modes, parchment ground in
-   light, deep ink + aura in dark, panel framing with offset ink
-   shadows, brush dividers, seal stamps, vertical marginalia. */
-:root{--bg:light-dark(#f1e7d0,#07090d);--surface:light-dark(#fbf4e2,#10141b);
---surface2:light-dark(#e9dcbc,#1a2029);--border:light-dark(#cdbb92,#2a3240);
---border-strong:light-dark(#8f7c52,#546276);--text:light-dark(#221a10,#f2ecdc);
---muted:light-dark(#5c4f36,#b3ab97);--ink:#0a0c10;--cream:#f6ecd4;--gold2:#e7c46a}
-body{background-image:
- radial-gradient(60rem 26rem at 12% -6rem,light-dark(rgba(125,211,252,.28),rgba(56,150,220,.20)),transparent 65%),
- radial-gradient(48rem 22rem at 92% -4rem,light-dark(rgba(231,196,106,.34),rgba(190,145,55,.18)),transparent 65%),
- radial-gradient(light-dark(rgba(90,70,38,.16),rgba(230,215,180,.10)) 1px,transparent 1.5px);
-background-size:auto,auto,26px 26px}
-/* vertical calligraphy-style marginalia: abstract brush strokes */
-@media(min-width:1100px){body::before,body::after{content:"";position:fixed;
-top:9rem;bottom:4rem;width:14px;z-index:0;pointer-events:none;opacity:.5;
-background:var(--border-strong);
-clip-path:polygon(30% 0,75% 4%,55% 30%,85% 55%,45% 78%,70% 100%,25% 96%,40% 60%,15% 35%)}
-body::before{left:.9rem}body::after{right:.9rem;transform:scaleX(-1)}}
-main{position:relative;z-index:1;padding-top:1.4rem;max-width:92rem}
-/* Ink masthead */
-header.site{background:linear-gradient(180deg,#12151d,#07090d);
-border-bottom:3px solid var(--seal);color:var(--cream)}
-.masthead{max-width:92rem}
-.site-title a,header.site h1 a{color:var(--cream);font-family:var(--serif);
-font-size:1.3rem;letter-spacing:.01em}
-.mark{width:40px;height:40px;background:none;box-shadow:none;transform:rotate(-3deg);
-border-radius:8px;overflow:hidden}
-.mark svg{width:100%;height:100%;display:block}
-nav.primary a{color:#cfc7ae}
-nav.primary a[aria-current]{color:#fff;box-shadow:inset 0 -3px 0 var(--gold2)}
-.theme-toggle{color:var(--cream);border:1px solid #4a4436;border-radius:999px;
-padding:.3rem .85rem;min-height:40px;margin-left:.4rem}
-@media(hover:hover) and (pointer:fine){
-nav.primary a:hover,.theme-toggle:hover{color:#fff;background:#1d222d}}
-.lane-strip{background:light-dark(#e7d9b8,#0d1016);
-border-top:1px solid light-dark(#c9b586,#232a36)}
-.lane-strip .inner{max-width:92rem;gap:.4rem;padding:.45rem clamp(1rem,4vw,2.5rem)}
-.lane-strip a{border:1.5px solid var(--border-strong);border-radius:999px;
-min-height:40px;padding:.3rem .85rem;color:var(--text);
-background:light-dark(rgba(251,244,226,.75),rgba(20,25,34,.8))}
-.lane-strip a[aria-current]{background:var(--ink);color:var(--cream);
-border-color:var(--ink)}
-@media(hover:hover) and (pointer:fine){
-.lane-strip a:hover{border-color:var(--text);background:var(--surface2)}
-.lane-strip a[aria-current]:hover{background:var(--ink);color:var(--cream)}}
-/* Hero: ink panel, aura, seal, tries rail */
-.hero{display:grid;gap:1.5rem;position:relative;overflow:hidden;
-background:radial-gradient(34rem 18rem at 8% 0%,rgba(56,150,220,.34),transparent 65%),
-radial-gradient(28rem 16rem at 96% 12%,rgba(231,196,106,.30),transparent 65%),
-radial-gradient(20rem 14rem at 62% 110%,rgba(179,53,43,.30),transparent 65%),
-linear-gradient(135deg,#141926,#07090d 62%);
-color:var(--cream);border:2px solid #000;border-radius:10px;
-box-shadow:8px 8px 0 light-dark(rgba(34,26,16,.85),rgba(231,196,106,.35));
-padding:clamp(1.4rem,4vw,2.6rem);margin-bottom:2rem}
-.hero::before{display:none}
-.hero::after{content:"";position:absolute;right:1.2rem;top:1.2rem;width:54px;
-height:54px;margin:0;background:var(--seal);border-radius:7px;transform:rotate(-4deg);
-box-shadow:inset 0 0 0 3px rgba(255,243,218,.5);opacity:.95}
-.hero .kicker{color:var(--gold2);letter-spacing:.14em;text-transform:uppercase;
-font-size:.8rem}
-.hero h1{color:#fff}
-.hero .tagline{color:#d9d0b8}
-@media(min-width:980px){.hero{grid-template-columns:minmax(0,1.55fr) minmax(17rem,1fr)}}
-.hero-tries{background:rgba(246,236,212,.07);border:1px solid rgba(231,196,106,.45);
-border-radius:8px;padding:1rem 1.1rem;align-self:start}
-.hero-tries h2{margin:0 0 .6rem;font:700 .85rem var(--sans);letter-spacing:.14em;
-text-transform:uppercase;color:var(--gold2)}
-.hero-tries ul{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
-.hero-tries a{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;
-color:var(--cream);text-decoration:none;font-weight:650;line-height:1.35;
-padding:.5rem .65rem;border-radius:6px;background:rgba(0,0,0,.28);
-border:1px solid rgba(246,236,212,.16)}
-.hero-tries small{color:var(--gold2);font-weight:700;flex:none}
-@media(hover:hover) and (pointer:fine){
-.hero-tries a:hover{border-color:var(--gold2);background:rgba(0,0,0,.45)}}
-.browse a{background:transparent;color:inherit;border:1.5px solid currentColor;
-border-radius:999px}
-.hero .browse a{color:var(--cream);border-color:rgba(246,236,212,.6)}
-.hero .browse a strong{color:var(--gold2)}
-@media(hover:hover) and (pointer:fine){
-.browse a:hover{border-color:var(--seal);color:var(--seal)}
-.hero .browse a:hover{border-color:var(--gold2);color:#fff}}
-/* Page titles + lane hero */
-main>h1,.lane-hero h1{position:relative;padding-bottom:.7rem}
-main>h1::after,.lane-hero h1::after{content:"";display:block;height:9px;
-margin-top:.55rem;max-width:26rem;
-background:linear-gradient(90deg,var(--seal),var(--gold2) 55%,transparent);
-clip-path:polygon(0 35%,96% 0,100% 55%,4% 100%,0 70%)}
-.lane-hero{position:relative;overflow:hidden;border:2px solid #000;
-border-radius:10px;color:var(--cream);padding:clamp(1.3rem,3.5vw,2.2rem);
-margin-bottom:1.4rem;
-background:radial-gradient(30rem 16rem at 92% 0%,color-mix(in srgb,var(--accent) 55%,transparent),transparent 65%),
-linear-gradient(135deg,#151a26,#07090d 65%);
-box-shadow:8px 8px 0 light-dark(rgba(34,26,16,.85),rgba(231,196,106,.30))}
-.lane-hero .kicker{color:var(--gold2);font:700 .8rem var(--sans);
-letter-spacing:.16em;text-transform:uppercase;margin:0 0 .4rem}
-.lane-hero h1{font-family:var(--serif);font-size:clamp(2rem,4.5vw,3.1rem);
-line-height:1.08;margin:0;color:#fff}
-.lane-hero .page-dek{color:#d9d0b8;margin:.6rem 0 1rem}
-.lane-hero .browse a{color:var(--cream);border-color:rgba(246,236,212,.6)}
-.lane-hero .browse a:hover{color:#fff;border-color:var(--gold2)}
-.lane-hero .tags{margin-top:1rem}
-.lane-hero .pill{color:var(--cream);border-color:rgba(246,236,212,.45);
-background:rgba(0,0,0,.3)}
-.lane-hero .tags-label{color:var(--gold2)}
-.stat-row{display:flex;gap:.7rem;flex-wrap:wrap;margin:0 0 1.1rem;padding:0;border:0}
-.stat-row div{display:flex;align-items:baseline;gap:.5rem;
-border:1.5px solid var(--border-strong);border-radius:999px;
-padding:.35rem .95rem;background:var(--surface)}
-.lane-hero .stat-row div,.hero .stat-row div{background:rgba(0,0,0,.35);
-border-color:rgba(231,196,106,.5);color:var(--cream)}
-.stat-row b{font-size:1.25rem}
-.stat-row span{color:inherit;opacity:.85}
-/* Pills everywhere links were soup */
-.pill,.tags a{display:inline-flex;align-items:center;min-height:38px;
-padding:.32rem .85rem;border:1.5px solid var(--border-strong);
-border-radius:999px;background:var(--surface);color:var(--text);
-text-decoration:none;font:650 .875rem var(--sans);
-transition:border-color 150ms ease,transform 120ms var(--ease-out),background-color 150ms ease}
-@media(hover:hover) and (pointer:fine){
-.pill:hover,.tags a:hover{border-color:var(--seal);color:var(--seal);
-transform:translateY(-1px)}}
-.tags{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
-.tags-label{font:700 .8rem var(--sans);letter-spacing:.12em;
-text-transform:uppercase;color:var(--seal);margin-right:.2rem}
-.crumbs{gap:.5rem;align-items:center}
-.crumbs a{border:1.5px solid var(--border-strong);border-radius:999px;
-padding:.3rem .85rem;min-height:38px;display:inline-flex;align-items:center;
-background:var(--surface);color:var(--text);text-decoration:none;font-weight:700}
-.crumbs a:hover{border-color:var(--seal);color:var(--seal)}
-.page-dek a{display:inline-flex;align-items:center;min-height:38px;
-padding:.3rem .9rem;border:1.5px solid var(--border-strong);border-radius:999px;
-background:var(--surface);color:var(--text);text-decoration:none;font-weight:700;
-font-size:.95rem;vertical-align:middle}
-.page-dek a:hover{border-color:var(--seal);color:var(--seal)}
-footer{background:linear-gradient(180deg,#10131a,#07090d);color:#cfc7ae;
-border-top:3px solid var(--seal)}
-.foot{max-width:92rem;align-items:center}
-footer a{border:1.5px solid #4a4436;border-radius:999px;padding:.35rem .9rem;
-color:var(--cream);text-decoration:none;display:inline-flex;min-height:40px;
-align-items:center;margin:.15rem .1rem}
-footer a:hover{border-color:var(--gold2);color:#fff}
-/* Day headings: seal + brush */
-.day{margin-top:2.2rem}
-.day>h2{font-family:var(--serif);font-size:1.6rem;align-items:center}
-.day>h2::before{content:"";width:16px;height:16px;flex:none;background:var(--seal);
-border-radius:3px;transform:rotate(-4deg);
-box-shadow:inset 0 0 0 2px rgba(255,243,218,.55)}
-.day>h2 .count{margin-left:auto}
-/* Cards: manhwa panel framing, denser */
-.grid{gap:1.15rem}
-@media(min-width:1240px){.grid{grid-template-columns:repeat(4,1fr)}
-.grid.today{grid-template-columns:repeat(4,1fr)}}
-@media(min-width:720px) and (max-width:1239px){.grid{grid-template-columns:repeat(3,1fr)}}
-@media(min-width:720px) and (max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}}
-.card{border:2px solid light-dark(#2a2114,#39424f);border-radius:8px;
-padding:1rem 1rem .95rem;gap:.5rem;
-box-shadow:5px 5px 0 light-dark(rgba(42,33,20,.28),rgba(0,0,0,.55))}
-.card.lead{padding:1rem 1rem .95rem}
-.card .cover,.card.lead .cover{width:calc(100% + 2rem);margin:-1rem -1rem .3rem;
-aspect-ratio:16/10;border-radius:5px 5px 0 0;border-bottom:2px solid light-dark(#2a2114,#39424f)}
-.card h2,.card h3,.card.lead h2,.card.lead h3{font-family:var(--serif);
-font-size:1.22rem;line-height:1.25}
-.card p{-webkit-line-clamp:2;font-size:.92rem}
-.card .tagrow{gap:.35rem}
-.card .tagrow span{border:1px solid var(--border);border-radius:999px;
-padding:.12rem .6rem;background:var(--surface2);font-size:.75rem}
-.chips{gap:.45rem}
-.chip{border:1.5px solid currentColor;border-radius:999px;padding:.18rem .7rem;
-background:light-dark(rgba(255,255,255,.55),rgba(0,0,0,.3))}
-@media(hover:hover) and (pointer:fine){
-.card:hover{transform:translate(-2px,-2px);
-box-shadow:8px 8px 0 light-dark(rgba(169,44,34,.45),rgba(231,196,106,.35));
-border-color:light-dark(#2a2114,#546276)}}
-/* Lane panels with cover art */
-.lane-panels{margin-top:1.6rem}
-.lane-panel{border:2px solid light-dark(#2a2114,#39424f);border-radius:8px;
-min-height:13.5rem;color:var(--cream);justify-content:flex-end;
-box-shadow:5px 5px 0 light-dark(rgba(42,33,20,.28),rgba(0,0,0,.55))}
-.lane-panel .panel-art{position:absolute;inset:0;width:100%;height:100%;
-object-fit:cover}
-.lane-panel::before{display:none}
-.lane-panel::after{content:"";position:absolute;inset:0;
-background:linear-gradient(180deg,transparent 30%,rgba(4,6,10,.88))}
-.lane-panel>*{position:relative;z-index:1}
-.lane-panel .glyph{color:var(--gold2);font-size:2rem;
-text-shadow:0 2px 10px rgba(0,0,0,.7)}
-.lane-panel h2{color:#fff;font-family:var(--serif)}
-.lane-panel p{color:#e2d9c2}
-.lane-panel .n{color:var(--gold2);font-weight:750}
-@media(hover:hover) and (pointer:fine){
-.lane-panel:hover{transform:translate(-2px,-2px);
-box-shadow:8px 8px 0 light-dark(rgba(169,44,34,.45),rgba(231,196,106,.35))}}
-/* Filters compact panel */
-.filter-bar{background:var(--surface);border:1.5px solid var(--border-strong);
-border-radius:8px;padding:.7rem .9rem;margin-bottom:1.2rem;align-items:center}
-.filter-bar label{display:flex;align-items:center;gap:.5rem}
-.filter-bar select{min-height:42px;border-radius:999px;font-weight:650}
-.filter-count{padding-bottom:0}
-/* Tries: chapter rows with thumbs, two-up desktop */
-.try-list{gap:.9rem}
-@media(min-width:980px){.try-list{grid-template-columns:1fr 1fr}}
-.try-row{display:flex;gap:1rem;align-items:stretch;border:2px solid light-dark(#2a2114,#39424f);
-border-radius:8px;padding:.8rem;box-shadow:4px 4px 0 light-dark(rgba(42,33,20,.25),rgba(0,0,0,.5))}
-.try-thumb{width:9.5rem;flex:none;object-fit:cover;border-radius:5px;
-border:1.5px solid light-dark(#2a2114,#39424f)}
-.try-main{display:grid;gap:.3rem;align-content:start;min-width:0}
-.try-row .from a{color:var(--accent);font-weight:700}
-@media(max-width:560px){.try-thumb{width:6.2rem}}
-/* Article: framed parchment panel */
-.article-layout{max-width:78rem;gap:2rem}
-article.prose{background:var(--surface);border:2px solid light-dark(#2a2114,#39424f);
-border-radius:10px;padding:clamp(1.2rem,3.5vw,2.4rem);
-box-shadow:7px 7px 0 light-dark(rgba(42,33,20,.30),rgba(0,0,0,.55))}
-.article-cover{aspect-ratio:16/8;border:2px solid light-dark(#2a2114,#39424f);
-border-radius:7px;margin-bottom:1.1rem}
-.verdicts{border:0;padding:.2rem 0 .6rem;gap:.5rem}
-article.prose a{color:var(--accent);font-weight:600;
-text-decoration:underline;text-decoration-thickness:2px;
-text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent);
-text-underline-offset:3px;border-radius:3px}
-article.prose a:hover{text-decoration-color:var(--seal);color:var(--seal);
-background:light-dark(rgba(231,196,106,.30),rgba(231,196,106,.16))}
-article.prose h2{position:relative;padding-bottom:.45rem}
-article.prose h2::after{content:"";display:block;height:7px;margin-top:.4rem;
-max-width:15rem;background:linear-gradient(90deg,var(--seal),var(--gold2) 60%,transparent);
-clip-path:polygon(0 35%,96% 0,100% 55%,4% 100%,0 70%)}
-.toc{background:var(--surface);border:1.5px solid var(--border-strong);
-border-radius:8px;padding:.9rem 1rem}
-.pager a{border:2px solid light-dark(#2a2114,#39424f);border-radius:8px;
-box-shadow:4px 4px 0 light-dark(rgba(42,33,20,.25),rgba(0,0,0,.5))}
-.tag-list a{border-width:1.5px;border-color:var(--border-strong);
-box-shadow:3px 3px 0 light-dark(rgba(42,33,20,.22),rgba(0,0,0,.45))}
-.tag-list a:hover{border-color:var(--seal);color:var(--seal)}
-.search-box input{border:2px solid var(--border-strong);border-radius:999px;
-background:var(--surface)}
-.search-box button{border-radius:999px;background:var(--seal);border-color:var(--seal);
-color:#fff3da}
-@media(max-width:719px){
-.hero{padding:1.25rem 1.1rem;box-shadow:5px 5px 0 light-dark(rgba(34,26,16,.85),rgba(231,196,106,.35))}
-.hero::after{width:38px;height:38px;right:.9rem;top:.9rem}
-article.prose{padding:1.1rem 1rem;box-shadow:4px 4px 0 light-dark(rgba(42,33,20,.30),rgba(0,0,0,.55))}
-main{padding-top:1rem}}
-
-/* Pass 3 iteration 2 */
-.hero::after{display:none}
-.hero-main{min-width:0}
-.lane-hero{display:grid;gap:1.4rem}
-@media(min-width:980px){.lane-hero{grid-template-columns:minmax(0,1.5fr) minmax(18rem,.9fr)}
-.lane-hero-art{align-self:center;order:2}}
-.lane-hero-art{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:7px;
-border:2px solid rgba(246,236,212,.5);box-shadow:6px 6px 0 rgba(0,0,0,.5)}
-.grid.flat{margin-top:.4rem}
-.day-head{grid-column:1/-1;font-family:var(--serif);font-size:1.45rem;
-margin:1.6rem 0 .2rem;display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
-.day-head:first-child{margin-top:.4rem}
-.day-head::before{content:"";width:15px;height:15px;background:var(--seal);
-border-radius:3px;transform:rotate(-4deg);flex:none;
-box-shadow:inset 0 0 0 2px rgba(255,243,218,.55)}
-.day-head .count{font:550 .8125rem var(--sans);color:var(--muted);margin-left:auto}
-.day-head::after{content:"";flex-basis:100%;height:8px;
-background:linear-gradient(90deg,var(--seal),var(--gold2) 45%,transparent 80%);
-clip-path:polygon(0 35%,98% 0,100% 55%,2% 100%,0 70%)}
-.lane-panel .glyph{display:none}
-.lane-panel{min-height:15rem}
-.lane-panel::after{background:linear-gradient(180deg,transparent 22%,rgba(4,6,10,.92) 78%)}
-
-
-/* Pass 3 iteration 3: art crops show motif, not cover lettering */
-.try-thumb{object-position:84% 50%}
-.lane-panel .panel-art{object-position:82% 50%;transform:scale(1.55);
-transform-origin:82% 50%}
-.lane-panel h2{font-size:1.45rem}
-
-
-/* Pass 3 iteration 4: detector clean (no eyebrow caps, no repeating stripes) */
-.hero .kicker,.lane-hero .kicker{text-transform:none;letter-spacing:.02em;
-font-size:.95rem;font-weight:700}
-body{background-image:
- radial-gradient(60rem 26rem at 12% -6rem,light-dark(rgba(125,211,252,.28),rgba(56,150,220,.20)),transparent 65%),
- radial-gradient(48rem 22rem at 92% -4rem,light-dark(rgba(231,196,106,.34),rgba(190,145,55,.18)),transparent 65%),
- radial-gradient(light-dark(rgba(90,70,38,.16),rgba(230,215,180,.10)) 1px,transparent 1.5px);
-background-size:auto,auto,26px 26px}
-@media(min-width:1100px){body::before,body::after{
-background:
- linear-gradient(var(--border-strong),var(--border-strong)) 50% 0/100% 9% no-repeat,
- linear-gradient(var(--seal),var(--seal)) 50% 14%/100% 2.5% no-repeat,
- linear-gradient(var(--border-strong),var(--border-strong)) 50% 30%/100% 13% no-repeat,
- linear-gradient(var(--gold2),var(--gold2)) 50% 52%/100% 2.5% no-repeat,
- linear-gradient(var(--border-strong),var(--border-strong)) 50% 68%/100% 10% no-repeat,
- linear-gradient(var(--seal),var(--seal)) 50% 88%/100% 2.5% no-repeat,
- linear-gradient(var(--border-strong),var(--border-strong)) 50% 100%/100% 7% no-repeat}}
-.hero-tries h2,.tags-label{text-transform:none;letter-spacing:.02em}
-
-
-/* ===== Pass 4: black / dark rust / ink red + frosted glass =====
-   Samsung One UI glass: translucent warm layers, blur+saturate on
-   chrome/hero only (bounded), soft rim highlight, large radii.
-   Every component audited by swarm (pass4-audits/01-10). Alignment:
-   one shell, one gutter, covers fill frames exactly, no stranded
-   grid rows, no offset shadows. */
-:root{--bg:light-dark(#f2e8d5,#060504);--bg-2:light-dark(#e9dbc0,#0d0906);
---ink:#120d0a;--cream:#f7efe3;--gold2:#eec08a;--ice:light-dark(#8a3b12,#eda06a);
---surface:light-dark(#fbf3e2,#17110d);--surface2:light-dark(#e9dbc0,#241a13);
---glass-chrome:light-dark(rgba(255,250,240,.62),rgba(28,19,14,.62));
---glass-card:light-dark(rgba(255,248,235,.72),rgba(255,238,220,.075));
---glass-raised:light-dark(rgba(255,250,240,.85),rgba(255,238,220,.12));
---glass-prose:light-dark(rgba(255,250,241,.90),rgba(22,15,11,.86));
---glass-scrim:light-dark(rgba(255,250,241,.90),rgba(18,13,10,.74));
---chip-bg:light-dark(rgba(255,248,235,.60),rgba(18,13,10,.55));
---glass-edge:light-dark(rgba(255,255,255,.80),rgba(255,240,222,.18));
---glass-edge-soft:light-dark(rgba(122,84,48,.22),rgba(255,238,220,.10));
---border:light-dark(rgba(122,84,48,.30),rgba(255,238,220,.13));
---border-strong:light-dark(#8a6f52,#8a6a52);
---text:light-dark(#241610,#f7efe3);--muted:light-dark(#5d4632,#d9c8ae);
---seal:light-dark(#9c2618,#a52a1e);--seal-text:light-dark(#9c2618,#ff8a70);
---rust:light-dark(#8a3b12,#eda06a);--ember:light-dark(#7c4413,#eec08a);
---accent:light-dark(#9c2a1a,#ff9d7a);
---try:light-dark(#3d5c2e,#a8c69a);--watch:light-dark(#8a430e,#f0a35e);
---skip:light-dark(#5f5245,#c4b8a4);
---shell:92rem;--gutter:clamp(1rem,3.5vw,2.5rem);
---radius-panel:24px;--radius-card:20px;
---glass-shadow:0 18px 44px light-dark(rgba(20,16,14,.16),rgba(0,0,0,.55)),inset 0 1px 0 var(--glass-edge);
---glass-shadow-sm:0 8px 24px light-dark(rgba(20,16,14,.13),rgba(0,0,0,.45)),inset 0 1px 0 var(--glass-edge)}
-body{background-color:var(--bg);background-image:
- radial-gradient(58rem 26rem at 8% -8rem,light-dark(rgba(179,85,46,.22),rgba(154,52,28,.36)),transparent 65%),
- radial-gradient(50rem 24rem at 96% -6rem,light-dark(rgba(255,255,255,.40),rgba(165,42,30,.30)),transparent 65%),
- radial-gradient(44rem 30rem at 50% 115%,light-dark(rgba(156,38,24,.10),rgba(138,59,18,.20)),transparent 65%);
-background-attachment:fixed;background-size:auto}
-::selection{background:var(--seal);color:#fff6ea}
-:focus-visible{outline-color:var(--seal-text)}
-@media(min-width:1100px){body::before,body::after{opacity:.32}}
-main{max-width:var(--shell);padding:1.6rem var(--gutter) 4rem}
-.masthead,.lane-strip .inner,.foot{max-width:var(--shell);
-padding-left:var(--gutter);padding-right:var(--gutter)}
-
-/* Masthead + lane strip: frosted glass chrome (blur bounded to chrome) */
-header.site{background:var(--glass-chrome);
--webkit-backdrop-filter:blur(18px) saturate(1.25);
-backdrop-filter:blur(18px) saturate(1.25);
-border-bottom:1px solid var(--glass-edge-soft);
-box-shadow:inset 0 1px 0 var(--glass-edge),0 10px 30px light-dark(rgba(20,16,14,.10),rgba(0,0,0,.45));
-color:var(--text)}
-.site-title a,header.site h1 a{color:var(--text)}
-nav.primary a{color:var(--muted);border-radius:999px;min-height:44px}
-nav.primary a[aria-current]{color:var(--text);background:var(--glass-raised);
-box-shadow:inset 0 1px 0 var(--glass-edge),0 4px 14px light-dark(rgba(20,16,14,.12),rgba(0,0,0,.4))}
-.theme-toggle{color:var(--text);border:1px solid var(--glass-edge-soft);
-background:var(--glass-card);min-height:40px}
-@media(hover:hover) and (pointer:fine){
-nav.primary a:hover,.theme-toggle:hover{color:var(--text);background:var(--glass-raised)}}
-.lane-strip{background:transparent;border-top:1px solid var(--glass-edge-soft)}
-.lane-strip .inner{gap:.45rem;padding-top:.5rem;padding-bottom:.55rem}
-.lane-strip a{border:1px solid var(--glass-edge-soft);background:var(--glass-card);
-color:var(--text);min-height:40px}
-.lane-strip a[aria-current]{background:var(--seal);color:#fff6ea;border-color:var(--seal)}
-@media(hover:hover) and (pointer:fine){
-.lane-strip a:hover{background:var(--glass-raised);border-color:var(--border-strong)}
-.lane-strip a[aria-current]:hover{background:var(--seal);color:#fff6ea}}
-
-/* Hero + lane hero: ink core, glass rail, rust aura */
-.hero,.lane-hero{border:1px solid var(--glass-edge-soft);border-radius:var(--radius-panel);
-box-shadow:var(--glass-shadow);
-background:radial-gradient(34rem 18rem at 6% 0%,rgba(154,52,28,.50),transparent 65%),
-radial-gradient(28rem 16rem at 97% 8%,rgba(165,42,30,.42),transparent 65%),
-radial-gradient(22rem 14rem at 60% 115%,rgba(138,59,18,.40),transparent 65%),
-linear-gradient(135deg,#1a110b,#060504 64%)}
-.hero .kicker,.lane-hero .kicker{color:var(--gold2)}
-.hero-tries{background:rgba(255,238,220,.08);border:1px solid rgba(255,240,222,.20);
-border-radius:18px;-webkit-backdrop-filter:blur(14px) saturate(1.2);
-backdrop-filter:blur(14px) saturate(1.2);align-self:stretch;
-display:flex;flex-direction:column}
-.hero-tries ul{flex:1;align-content:space-between}
-.hero-tries a{background:rgba(6,5,4,.42);border:1px solid rgba(255,240,222,.14);
-border-radius:12px;min-height:44px;align-items:center}
-.hero-tries small{color:var(--gold2)}
-@media(hover:hover) and (pointer:fine){
-.hero-tries a:hover{border-color:rgba(238,192,138,.65);background:rgba(6,5,4,.62)}}
-.browse a{border:1px solid var(--glass-edge-soft);background:var(--glass-card);
-min-height:44px}
-.hero .browse a,.lane-hero .browse a{background:rgba(255,238,220,.08);
-border-color:rgba(255,240,222,.30);color:var(--cream)}
-.hero .browse a strong{color:var(--gold2)}
-@media(hover:hover) and (pointer:fine){
-.browse a:hover{border-color:var(--seal-text);color:var(--seal-text)}
-.hero .browse a:hover,.lane-hero .browse a:hover{color:#fff;border-color:var(--gold2)}}
-main>h1::after,.lane-hero h1::after,.day>h2::after,.day-head::after,
-article.prose h2::after{background:linear-gradient(90deg,var(--seal),var(--rust) 55%,transparent)}
-.lane-hero-art{aspect-ratio:16/9;object-fit:cover;border:1px solid rgba(255,240,222,.28);
-border-radius:18px;box-shadow:0 16px 38px rgba(0,0,0,.5);width:100%;max-width:none}
-.lane-hero .pill{background:rgba(6,5,4,.42);border-color:rgba(255,240,222,.28);color:var(--cream)}
-.lane-hero .tags-label{color:var(--gold2)}
-.stat-row div{background:var(--glass-card);border:1px solid var(--glass-edge-soft);
-box-shadow:inset 0 1px 0 var(--glass-edge)}
-.lane-hero .stat-row div,.hero .stat-row div{background:rgba(6,5,4,.42);
-border-color:rgba(238,192,138,.45)}
-
-/* Grids: fill every row, one gutter rhythm */
-.grid{gap:1.1rem;grid-template-columns:1fr}
-@media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr)}}
-@media(min-width:1400px){.grid,.grid.today{grid-template-columns:repeat(4,1fr)}}
-.day{margin-top:2.4rem}
-.day>h2{margin-bottom:1.1rem}
-.more{margin-top:2.6rem}
-
-/* Cards: glass, cover edge-to-edge by construction (padding 0) */
-.card{padding:0;overflow:hidden;border:1px solid var(--glass-edge-soft);
-border-radius:var(--radius-card);background:var(--glass-card);
-box-shadow:var(--glass-shadow-sm);gap:.5rem}
-.card.lead{padding:0}
-.card .cover,.card.lead .cover{width:100%;max-width:none;margin:0;
-aspect-ratio:16/9;object-fit:cover;display:block;border-radius:0;
-border-bottom:1px solid var(--glass-edge-soft)}
-.card>*:not(.cover){margin-left:1.05rem;margin-right:1.05rem}
-.card .meta{margin-top:.95rem}
-.card h2,.card h3{margin-top:0}
-.card p{margin-top:0}
-.card .chips{margin-top:auto;margin-bottom:1rem;padding-top:.55rem}
-.card-link::after{border-radius:var(--radius-card)}
-.card .tagrow span{background:var(--chip-bg);border:1px solid var(--glass-edge-soft)}
-.chip{background:var(--chip-bg);border:1px solid currentColor;min-height:28px;
-align-items:center}
-@media(hover:hover) and (pointer:fine){
-.card{transition:transform .16s var(--ease-out),box-shadow .16s ease,border-color .16s ease}
-.card:hover{transform:translateY(-3px);border-color:var(--border-strong);
-box-shadow:0 16px 36px light-dark(rgba(20,16,14,.18),rgba(0,0,0,.6)),inset 0 1px 0 var(--glass-edge)}}
-.card:active{transform:scale(.995)}
-
-/* Lane panels: full cover art, glass caption, no lettering overlap */
-.lane-panels{gap:1.1rem;margin-top:1.8rem}
-.lane-panel{border:1px solid var(--glass-edge-soft);border-radius:var(--radius-card);
-box-shadow:var(--glass-shadow-sm);min-height:16rem;padding:1.1rem;
-justify-content:flex-end}
-.lane-panel .panel-art{object-fit:cover;object-position:center;transform:none;
-width:100%;height:100%;max-width:none}
-.lane-panel::after{background:linear-gradient(180deg,transparent 26%,rgba(6,5,4,.90) 82%)}
-.lane-panel h2{font-size:1.5rem}
-.lane-panel .n{color:var(--gold2)}
-@media(hover:hover) and (pointer:fine){
-.lane-panel:hover{transform:translateY(-3px);
-box-shadow:0 16px 36px light-dark(rgba(20,16,14,.18),rgba(0,0,0,.6))}}
-
-/* Filters / stats / pills / tags: glass controls */
-.filter-bar{background:var(--glass-card);border:1px solid var(--glass-edge-soft);
-border-radius:18px;box-shadow:inset 0 1px 0 var(--glass-edge);
-padding:.8rem 1rem}
-.filter-bar select,.search-box input{background:var(--glass-raised);
-border:1px solid var(--glass-edge-soft);border-radius:999px;color:var(--text)}
-.pill,.tags a,.crumbs a,.page-dek a{background:var(--glass-card);
-border:1px solid var(--glass-edge-soft);box-shadow:inset 0 1px 0 var(--glass-edge)}
-@media(hover:hover) and (pointer:fine){
-.pill:hover,.tags a:hover,.crumbs a:hover,.page-dek a:hover{
-border-color:var(--seal-text);color:var(--seal-text);background:var(--glass-raised)}}
-.tags-label{color:var(--seal-text)}
-.tag-list a{background:var(--glass-card);border:1px solid var(--glass-edge-soft);
-box-shadow:var(--glass-shadow-sm)}
-@media(hover:hover) and (pointer:fine){
-.tag-list a:hover{border-color:var(--seal-text);color:var(--seal-text)}}
-.search-box input{border-radius:999px}
-.search-box button{background:var(--seal);border:1px solid var(--seal);
-color:#fff6ea;border-radius:999px;min-height:48px;padding:.55rem 1.4rem}
-
-/* Tries: glass chapter rows, full-cover thumbs (16/9, never cropped text) */
-.try-list{gap:1rem}
-@media(min-width:1100px){.try-list{grid-template-columns:1fr 1fr}}
-.try-row{background:var(--glass-card);border:1px solid var(--glass-edge-soft);
-border-radius:18px;box-shadow:var(--glass-shadow-sm);padding:.85rem;
-align-items:center}
-.try-thumb{width:11rem;aspect-ratio:16/9;height:auto;object-fit:cover;
-object-position:center;border:1px solid var(--glass-edge-soft);
-border-radius:12px;max-width:none;flex:none}
-.try-row .from a{color:var(--accent)}
-@media(max-width:560px){.try-thumb{width:7rem}}
-
-/* Article: panel fills shell, measure centred inside, glass */
-.article-layout{max-width:none;gap:1.6rem}
-@media(min-width:1100px){
-.article-layout{grid-template-columns:15rem minmax(0,1fr);gap:1.6rem;
-justify-content:stretch}}
-article.prose{background:var(--glass-prose);border:1px solid var(--glass-edge-soft);
-border-radius:var(--radius-panel);box-shadow:var(--glass-shadow);
-padding:clamp(1.3rem,3.5vw,2.6rem)}
-article.prose>*{max-width:74ch;margin-left:auto;margin-right:auto}
-article.prose>.article-cover{max-width:none}
-.article-cover{width:100%;max-width:none;aspect-ratio:16/9;object-fit:cover;
-border:1px solid var(--glass-edge-soft);border-radius:18px}
-.toc{background:var(--glass-card);border:1px solid var(--glass-edge-soft);
-border-radius:18px;box-shadow:inset 0 1px 0 var(--glass-edge)}
-@media(min-width:1100px){.toc{top:8.5rem}}
-.toc a{border-radius:10px}
-@media(hover:hover) and (pointer:fine){
-.toc a:hover{background:var(--glass-raised);color:var(--text)}}
-article.prose a{color:var(--accent);
-text-decoration-color:color-mix(in srgb,var(--accent) 50%,transparent)}
-article.prose a:hover{color:var(--seal-text);text-decoration-color:var(--seal-text);
-background:light-dark(rgba(238,192,138,.35),rgba(238,192,138,.16))}
-blockquote{border-left:3px solid var(--seal)}
-.pager a{background:var(--glass-card);border:1px solid var(--glass-edge-soft);
-border-radius:18px;box-shadow:var(--glass-shadow-sm)}
-@media(hover:hover) and (pointer:fine){
-.pager a:hover{transform:translateY(-2px);border-color:var(--border-strong)}}
-.verdicts{gap:.5rem}
-
-/* Footer: black glass band */
-footer{background:light-dark(rgba(24,15,11,.94),rgba(13,9,6,.92));color:#e6d9c2;
-border-top:1px solid rgba(238,192,138,.35)}
-footer a{border:1px solid rgba(255,240,222,.28);background:rgba(255,238,220,.07);
-color:var(--cream)}
-footer a:hover{border-color:var(--gold2);color:#fff}
-
-@media(max-width:719px){
-main{padding-top:1.1rem}
-.hero,.lane-hero{border-radius:20px;padding:1.3rem 1.1rem}
-article.prose{padding:1.2rem 1.05rem;border-radius:20px}
-.card>*:not(.cover){margin-left:.95rem;margin-right:.95rem}
-nav.primary a{min-height:44px}
-.lane-panel{min-height:13.5rem}}
-@media(prefers-reduced-transparency:reduce){
-header.site,.hero-tries{-webkit-backdrop-filter:none;backdrop-filter:none;
-background:var(--surface)}
-.card,.try-row,.filter-bar,.toc,.pager a,.tag-list a{background:var(--surface)}
-article.prose{background:var(--surface)}}
-@media(forced-colors:active){
-.card,.try-row,article.prose,.toc,.filter-bar{border:1px solid CanvasText;
-box-shadow:none;background:Canvas}
-header.site{background:Canvas;-webkit-backdrop-filter:none;backdrop-filter:none}}
-
-
-
-/* Pass 4.1 swarm-audit leftovers */
-html{scroll-padding-top:9.5rem}
-article.prose h2,article.prose h3{scroll-margin-top:9.5rem}
-@media(min-width:1100px){.toc{top:9.5rem}}
-.pill,.tags a,.crumbs a,.page-dek a{min-height:44px}
-.lane-strip a,.theme-toggle,footer a{min-height:44px}
-.toc a{min-height:44px;display:flex;align-items:center}
-.day>h2{justify-content:flex-start}
-.day>h2 .count{margin-left:auto}
-.article-layout:not(:has(>.toc)){grid-template-columns:1fr}
-@media(min-width:1100px){.try-row:last-child:nth-child(odd){grid-column:1/-1}}
-@media(min-width:1760px){:root{--shell:112rem}}
-@media(prefers-reduced-motion:reduce){
-.card:hover,.lane-panel:hover,.pager a:hover,.pill:hover{transform:none}
-@view-transition{navigation:none}}
-
-
-/* Loop 1 fixes */
-:root{--muted:light-dark(#54402c,#e2d2b8);
---glass-edge-soft:light-dark(rgba(122,84,48,.30),rgba(255,238,220,.20));
---border:light-dark(rgba(122,84,48,.36),rgba(255,238,220,.18))}
-body::before,body::after{display:none}
-@media(min-width:1760px){body::before,body::after{display:block;
-left:calc((100vw - var(--shell))/2 - 3.2rem)}
-body::after{left:auto;right:calc((100vw - var(--shell))/2 - 3.2rem)}}
-.theme-toggle{margin-left:auto}
-@media(min-width:900px){.theme-toggle{margin-left:.4rem}}
-nav.primary a[aria-current]{border-radius:999px}
-.lane-strip a[aria-current]::before{background:#fff6ea}
-@media(min-width:900px){.lane-strip .inner{justify-content:space-between}
-.lane-strip a{flex:1;justify-content:center}}
-@media(max-width:899px){
-nav.primary,.lane-strip .inner{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);
-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);
-padding-right:2.5rem}}
-.hero-main{display:flex;flex-direction:column}
-.hero .browse{margin-top:auto;padding-top:1.2rem}
-@media(max-width:1099px){.hero .browse{display:grid;grid-template-columns:1fr 1fr}
-.hero .browse a{justify-content:center;text-align:center}}
-.hero-tries ul{grid-auto-rows:1fr}
-.hero-tries a{height:100%}
-@media(min-width:980px){.hero{grid-template-columns:minmax(0,1fr) minmax(20rem,26rem)}
-.lane-hero{align-items:stretch}
-.lane-hero-art{height:100%;min-height:16rem}}
-.lane-panel{justify-content:flex-end}
-.lane-panel .n{margin-top:.45rem}
-.lane-panel h2,.lane-panel p,.lane-panel .n{text-shadow:0 2px 14px rgba(0,0,0,.85)}
-.lane-panel::after{background:linear-gradient(180deg,rgba(6,5,4,.18),transparent 34%,rgba(6,5,4,.93) 80%)}
-.filter-bar label{flex:1 1 12rem;max-width:20rem}
-.filter-bar select{flex:1;width:100%}
-@media(max-width:719px){.filter-bar label{flex:1 1 100%;max-width:none}}
-.grid{gap:1.1rem}
-@media(min-width:1100px){.grid,.grid.today{grid-template-columns:repeat(4,1fr)}}
-@media(min-width:640px) and (max-width:1099px){
-.grid.flat .card:last-child:nth-child(odd){grid-column:span 2}}
-@media(min-width:1100px){
-.grid.flat .card:last-child:nth-child(4n+1){grid-column:span 2}
-.grid.flat .card:last-child:nth-child(4n+2){grid-column:span 2}}
-.card p{min-height:2.85em}
-.card .tagrow{min-height:1.7rem;align-content:flex-start}
-.tag-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.6rem}
-.tag-list a{justify-content:space-between;width:100%;min-height:48px}
-main{min-height:calc(100vh - 12rem)}
-.search-box{max-width:52rem}
-.search-box input::placeholder{color:var(--muted);opacity:1}
-.page-dek a{display:inline;padding:.1rem .2rem;border:0;background:none;
-color:var(--accent);text-decoration:underline;text-underline-offset:3px;
-box-shadow:none;min-height:0}
-.meta{flex-wrap:wrap;row-gap:.2rem}
-.cadence{white-space:nowrap}
-.toc summary{min-height:44px}
-@media(max-width:1099px){.toc{padding:.4rem 1rem}}
-.foot{justify-content:space-between}
-
-
-/* Loop 2 fixes */
-body::before,body::after{display:none!important}
-.lane-hero-art{height:auto;aspect-ratio:16/9;align-self:center}
-.lane-strip .inner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.lane-strip a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:899px){.lane-strip .inner{display:flex;overflow-x:auto}
-.lane-strip a{flex:none}}
-.filter-bar label{max-width:none}
-@media(min-width:640px) and (max-width:1099px){.grid{grid-template-columns:repeat(2,1fr)}}
-.tag-list{display:flex;flex-wrap:wrap}
-.tag-list a{flex:1 1 12rem;max-width:24rem}
-@media(max-width:719px){.stat-row{display:grid;grid-template-columns:repeat(3,1fr)}
-.stat-row div{justify-content:center;text-align:center;flex-wrap:wrap}}
-@media(min-width:1100px){.hero{grid-template-columns:minmax(0,1.35fr) minmax(22rem,30rem)}
-.hero .tagline{max-width:42rem;font-size:1.25rem}}
-article.prose>.meta,article.prose>h1,article.prose>.dek{max-width:74ch;
-margin-left:auto;margin-right:auto;text-align:left}
-.toc ol{gap:.35rem}
-@media(min-width:720px) and (max-width:1099px){
-.toc ol{grid-template-columns:repeat(3,1fr);display:grid}}
-
-
-/* Loop 3 fixes */
-@media(min-width:900px) and (max-width:1240px){
-.lane-strip a{font-size:.8rem;padding:.3rem .45rem;gap:.35rem}}
-.lane-hero-art{object-fit:contain;background:#0a0605}
-.toc{align-self:start}
-.toc summary::after{content:"\25BE";margin-left:auto;color:var(--seal-text)}
-article.prose h2,article.prose h3{scroll-margin-top:0}
-.filter-bar select{min-height:44px}
-.try-row h3 a{display:inline-block;padding:.55rem 0}
-.permalink{display:inline-flex;min-width:44px;min-height:44px;align-items:center;justify-content:center}
-@media(min-width:1760px){
-.hero h1{font-size:5rem}.hero .tagline{font-size:1.4rem;max-width:48rem}
-.hero .browse a{min-height:52px;padding:.6rem 1.3rem;font-size:1.05rem}
-.hero-tries a{padding:.8rem .9rem;font-size:1.05rem}}
-
-
-@media(min-width:1760px){.hero::before{display:block;inset:auto;left:56%;top:50%;
-width:19rem;height:19rem;transform:translate(-50%,-50%);filter:none;opacity:.16;
-border:2.2rem solid var(--rust);border-radius:50%;
-border-top-color:transparent;background:none;z-index:0}
-.hero>*{position:relative;z-index:1}}
-
+.card,.tile,.ledger,.rail,.nav,.chip,.vpill{border:1px solid CanvasText}
+.hero h1 .w-watch{color:CanvasText;-webkit-text-stroke:0}
+.ghost-no{display:none}
+}
 @media print{
-:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;
---bg:#fff;--surface:#fff;--surface2:#fff;--text:#000;--muted:#44403a;
---border:#c9c2b2;--border-strong:#8a8272;--try:#147a3d;--watch:#9a4a08;
---skip:#5f6773}
-body{--accent:#000}
-@page{margin:18mm}
-header.site,footer,.permalink,.toc,.pager,.more{display:none}
-article.prose h2:target,article.prose h3:target,.footnotes li:target{
-background:none;box-shadow:none}
-body{background:#fff;color:#000;font-size:11pt}
-main{padding:1rem 0 2rem;max-width:none}
-a{color:#000}.card{break-inside:avoid}
-pre,.table-wrap{overflow:visible}
-thead{display:table-header-group}tr{break-inside:avoid}
-pre{white-space:pre-wrap;overflow-wrap:anywhere}
-h1,h2,h3{break-after:avoid}blockquote,figure{break-inside:avoid}
-main article.prose a[href^="http"]:not(.autolink)::after{
-content:" (" attr(href) ")";font-size:.85em;overflow-wrap:anywhere}
-table:has(>thead>tr>:nth-child(4)){min-width:0}}
+:root{color-scheme:light}
+body{background:#fff;color:#111}
+.nav,.overlay,.search-btn,.side,.foot nav,.scroll-cue{display:none!important}
+.hero,.art-hero,.lane-hero{min-height:0}
+.hero .cover-art,.art-hero .cover-art,.lane-hero .cover-art,.ghost-no{display:none}
+.hero h1 .w-try,.hero h1 .w-watch,.hero .sub,.art-hero .dek,.lane-hero .dek{color:#111;-webkit-text-stroke:0}
+article.prose{color:#111;max-width:none}
+article.prose h2,article.prose h3,article.prose strong{color:#111}
+main article.prose a{color:#111}
+}
 """
 
 # ---------------------------------------------------------------- URLs
@@ -1348,35 +888,50 @@ OG_WIDTH, OG_HEIGHT = 1200, 630
 def og_png():
     """Deterministic 1200x630 og:image, stdlib PNG encoder.
 
-    Cream ground, ink top rule (masthead), cobalt square with a
-    white pixel 'A' (the favicon mark, scaled), four lane-accent
-    stripes. No text beyond the mark: no font dependency, and a
-    raster (not SVG) because major social scrapers ignore SVG
-    og:images. Same bytes every build.
+    Dark void ground, rust moon disc, C seal square (cream enso arc +
+    mountain peak + ground slash, rasterised), four lane-bright
+    stripes. Same mark as masthead/favicon/covers. Same bytes every
+    build; no font dependency.
     """
-    cream, ink, cobalt, white = (242, 232, 213), (18, 13, 10), \
-        (156, 38, 24), (247, 239, 227)
-    lane_rgb = [(166, 43, 26), (138, 59, 18), (158, 27, 48),
-                (122, 74, 14)]  # LANES light accents, in order
-    px = bytearray(bytes(cream) * OG_WIDTH * OG_HEIGHT)
+    void, red, cream, rust = (10, 9, 8), (158, 42, 27), (243, 231, 206), \
+        (143, 52, 24)
+    lane_rgb = [(204, 83, 64), (169, 192, 196), (201, 106, 62),
+                (217, 185, 106)]  # A1 lane brights, LANES order
+    px = bytearray(bytes(void) * OG_WIDTH * OG_HEIGHT)
 
     def rect(x0, y0, x1, y1, rgb):
+        x0, x1 = max(0, x0), min(OG_WIDTH, x1)
         row = bytes(rgb) * (x1 - x0)
-        for y in range(y0, y1):
+        for y in range(max(0, y0), min(OG_HEIGHT, y1)):
             start = (y * OG_WIDTH + x0) * 3
             px[start:start + len(row)] = row
 
-    rect(0, 0, OG_WIDTH, 18, ink)
-    rect(120, 135, 480, 495, cobalt)
-    glyph = (".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#")
-    cell = 40  # glyph 200x280, centred in the 360px square
-    for gy, row in enumerate(glyph):
-        for gx, ch in enumerate(row):
-            if ch == "#":
-                rect(200 + gx * cell, 175 + gy * cell,
-                     200 + (gx + 1) * cell, 175 + (gy + 1) * cell, white)
-    for i, rgb in enumerate(lane_rgb):  # stripes right of the mark
-        rect(560, 165 + i * 84, 1080, 165 + i * 84 + 36, rgb)
+    def disc(cx, cy, r, rgb):
+        for y in range(cy - r, cy + r):
+            if 0 <= y < OG_HEIGHT:
+                dx = int((r * r - (y - cy) ** 2) ** 0.5)
+                rect(cx - dx, y, cx + dx, y + 1, rgb)
+
+    disc(1030, 120, 210, rust)          # rust moon, top right
+    rect(110, 125, 490, 505, red)       # seal square
+    rect(132, 147, 468, 155, cream)     # inner hairline frame
+    rect(132, 475, 468, 483, cream)
+    rect(132, 147, 140, 483, cream)
+    rect(460, 147, 468, 483, cream)
+    # enso arc: ring with a gap at upper right
+    for y in range(185, 445):
+        for x in range(170, 430):
+            d2 = (x - 300) ** 2 + (y - 315) ** 2
+            if 105 ** 2 < d2 < 128 ** 2 and not (x > 370 and y < 245):
+                start = (y * OG_WIDTH + x) * 3
+                px[start:start + 3] = bytes(cream)
+    # mountain peak (filled triangle) + ground slash
+    for y in range(240, 420):
+        half = int((y - 240) * 0.62)
+        rect(300 - half, y, 300 + half, y + 1, cream)
+    rect(205, 440, 395, 452, cream)
+    for i, rgb in enumerate(lane_rgb):
+        rect(580, 190 + i * 84, 1090, 190 + i * 84 + 36, rgb)
     raw = b"".join(b"\x00" + bytes(px[y * OG_WIDTH * 3:(y + 1) * OG_WIDTH * 3])
                    for y in range(OG_HEIGHT))
 
@@ -2058,6 +1613,12 @@ def md_to_html(md, frag_base="", id_prefix="", _state=None):
             rows = []
             while i < len(lines) and "|" in lines[i] and lines[i].strip():
                 rows.append(_split_row(lines[i])); i += 1
+            # Loop4: a leading "#" index column is dropped (fixed
+            # layout + wrap instead of a clipped verdict table at
+            # 412px); pick numbering lives in the sidebar.
+            if header and header[0].strip() == "#":
+                header, seps = header[1:], seps[1:]
+                rows = [r[1:] if r else r for r in rows]
             width = len(header)
             # Empty header cell = plain <td> (round24, same rule as
             # round20's empty row header): <th scope="col"></th>
@@ -2080,13 +1641,21 @@ def md_to_html(md, frag_base="", id_prefix="", _state=None):
                     is_row_head = k == 0 and bool(c.strip())
                     tag = 'th scope="row"' if is_row_head else "td"
                     close = "th" if is_row_head else "td"
-                    cells.append(f"<{tag}{align}>{inl(c)}</{close}>")
+                    cell = inl(c)
+                    vm = re.fullmatch(
+                        r"(try(?: first| second| third)?|watch|skip)",
+                        c.strip(), re.I)
+                    if vm and not frag_base:
+                        kind = vm.group(1).split()[0].lower()
+                        cell = (f'<span class="vcell {kind}">'
+                                f'{cell}</span>')
+                    cells.append(f"<{tag}{align}>{cell}</{close}>")
                 trs.append("<tr>" + "".join(cells) + "</tr>")
             # Scrollable region must be keyboard-focusable (web only;
             # feed readers strip tabindex/role anyway). Only >=4-col
             # tables get the min-width that can overflow (CSS :has
             # rule); narrower ones wrap, so no tab stop/landmark.
-            if frag_base or width < 4:
+            if True:  # fixed layout wraps at every width (loop4)
                 wrap = '<div class="table-wrap">'
             else:
                 regions = _state.setdefault("regions", {})
@@ -2095,7 +1664,11 @@ def md_to_html(md, frag_base="", id_prefix="", _state=None):
                         'role="region" '
                         f'aria-label="Table {regions["table"]}, '
                         'scrollable horizontally">')
-            out.append(wrap + "<table>" + caption + "<thead><tr>" + th +
+            tcls = (' class="verdict-table"' if any(
+                c.strip().lower() == "verdict" for c in header)
+                and not frag_base else "")
+            out.append(wrap + f"<table{tcls}>" + caption
+                       + "<thead><tr>" + th +
                        "</tr></thead><tbody>" + "".join(trs) +
                        "</tbody></table></div>")
             continue
@@ -2218,64 +1791,885 @@ def _feed_links(feed="rss.xml"):
         for href, title, _ in entries)
 
 
-# Inline SVG favicon (round14: no icon at all meant every browser
-# 404'd /favicon.ico). Data URI keeps dist self-contained; cobalt
-# matches the link accent. Spaces are %20 -- a raw space in a data
-# URI href is not a valid URL character.
-FAVICON = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%279%27%20fill%3D%27%23a92c22%27%2F%3E%3Cpath%20d%3D%27M50%2020%20A20%2020%200%201%200%2054%2038%27%20fill%3D%27none%27%20stroke%3D%27%23fff3da%27%20stroke-width%3D%275.5%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M21%2046%20L32%2019%20L43%2046%27%20fill%3D%27none%27%20stroke%3D%27%23fff3da%27%20stroke-width%3D%275%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M13%2039%20C26%2034%2040%2041%2053%2034%27%20fill%3D%27none%27%20stroke%3D%27%23e7c46a%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E">')
+# Self-hosted fonts (pass 5): Oswald + Cormorant Garamond italic,
+# variable latin subsets extracted from the A1 prototype. The woff2
+# payloads ride inside build.py as base64 and are written to
+# dist/assets/ under content-hashed names at build time, so the
+# publish set (build.py + content + frontmatter.py) is unchanged and
+# no external request is ever made. @font-face lives in CSS with
+# __OSWALD__/__CORMORANT__ tokens swapped for the hashed hrefs.
+_FONT_B64 = {
+    "oswald": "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"
+        "/z9OCQ==",
+    "cormorant": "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",
+}
 
-def logo_svg(cls="mark"):
-    """Enso ring broken by a sword-slash crossbar over a brush A.
-    Reads at 16px (ring + A) and at masthead size (slash + seal)."""
-    return (f'<span class="{cls}" aria-hidden="true"><svg viewBox="0 0 64 64" '
-            'focusable="false"><rect width="64" height="64" rx="9" '
-            'fill="#9c2618"/><rect x="4" y="4" width="56" height="56" rx="6" '
-            'fill="none" stroke="#fff3da" stroke-opacity=".45" '
-            'stroke-width="2"/>'
-            '<path d="M50 20 A20 20 0 1 0 54 38" fill="none" '
-            'stroke="#fff3da" stroke-width="5.5" stroke-linecap="round"/>'
-            '<path d="M21 46 L32 19 L43 46" fill="none" stroke="#fff3da" '
-            'stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
-            '<path d="M13 39 C26 34 40 41 53 34" fill="none" '
-            'stroke="#eec08a" stroke-width="4" stroke-linecap="round"/>'
-            '</svg></span>')
+
+def _font_files():
+    """[(filename, bytes)] for the two embedded woff2 fonts."""
+    out = []
+    for name, b64 in _FONT_B64.items():
+        raw = base64.b64decode(b64)
+        digest = hashlib.sha256(raw).hexdigest()[:10]
+        out.append((f"font-{name}-{digest}.woff2", raw))
+    return out
+
+
+def _asset_root():
+    return "" if urlparse(BASE).path in ("", "/") else BASE
+
+
+def css_text():
+    text = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S)
+    for filename, _raw in _font_files():
+        token = "__OSWALD__" if "oswald" in filename else "__CORMORANT__"
+        text = text.replace(token, f"{_asset_root()}/assets/{filename}")
+    return text + lane_css()
 
 
 def lane_css():
-    return "".join(f".lane-{k}{{--accent:light-dark({c},{d})}}"
-                   for k, (_, _, c, d) in LANES.items())
+    return "".join(f".lane-{k}{{--accent:{d}}}"
+                   for k, (_, _, _c, d) in LANES.items())
 
 
 def css_href():
-    digest = hashlib.sha256((CSS + lane_css()).encode()).hexdigest()[:10]
-    root = "" if urlparse(BASE).path in ("", "/") else BASE
-    return f"{root}/assets/site-{digest}.css", digest
+    digest = hashlib.sha256(css_text().encode()).hexdigest()[:10]
+    return f"{_asset_root()}/assets/site-{digest}.css", digest
 
 
-# No-flash theme restore (head, before CSS paints) + toggle wiring.
-# Stored choice wins; absent = OS preference via color-scheme.
-_THEME_HEAD = ("<script>try{var t=localStorage.getItem('agent-brief-theme');"
-               "if(t==='light'||t==='dark')"
-               "document.documentElement.dataset.theme=t}catch(e){}</script>")
-_THEME_BODY = """<script>(function(){var b=document.querySelector('.theme-toggle');
-if(!b)return;var root=document.documentElement;
-function dark(){return root.dataset.theme?root.dataset.theme==='dark':
-matchMedia('(prefers-color-scheme:dark)').matches}
-function sync(){/* theme-color metas key off the OS scheme only
-(round20): after a manual toggle the browser chrome kept the OS
-colour against the opposite page. Pin both metas to the page. */
-document.querySelectorAll('meta[name="theme-color"]')
-.forEach(function(m){m.setAttribute('content',
-root.dataset.theme?(dark()?'#141210':'#faf9f6'):
-(m.media.indexOf('dark')>-1?'#141210':'#faf9f6'))})}
-b.addEventListener('click',function(){var t=dark()?'light':'dark';
-root.dataset.theme=t;try{localStorage.setItem('agent-brief-theme',t)}catch(e){}
-sync()});sync()})()</script>"""
+# C seal logo (pass 5): ink-red rounded square, cream inner hairline,
+# enso arc, mountain-peak stroke, ground slash, dot. One mark used in
+# the masthead, footer, favicon, og.png, favicon.ico and (as the lane
+# letter seal) on covers -- keep the geometry in sync across those.
+_SEAL_PATHS = (
+    '<rect x="2" y="2" width="60" height="60" rx="9" fill="#9E2A1B"/>'
+    '<rect x="6.5" y="6.5" width="51" height="51" rx="6" fill="none" '
+    'stroke="#F3E7CE" stroke-opacity=".45" stroke-width="1.4"/>'
+    '<path d="M46 14.5 A18.5 18.5 0 1 0 50.5 40 L46.4 38.2 '
+    'A14.6 14.6 0 1 1 43 18.8 Z" fill="#F3E7CE"/>'
+    '<path d="M18 45 C24 36 28.5 28.5 32.5 21.5 C33.4 20 34.8 20 '
+    '35.6 21.6 C39 28.6 43 36.4 47.5 43.6 C48.4 45.2 46.8 46.4 '
+    '45.2 45.2 C41.4 42.2 37.6 37.4 34.2 31.4 C31 37.6 26.8 42.6 '
+    '21.4 46.4 C19.6 47.6 17.2 46.6 18 45 Z" fill="#F3E7CE"/>'
+    '<path d="M19 50.6 C28 48.9 38 48.7 46.5 49.8 C47.2 51.8 46 '
+    '52.9 43.6 53 C34.5 53.2 26.5 53.1 20.4 53.4 C18.9 52.7 18.7 '
+    '51.4 19 50.6 Z" fill="#F3E7CE"/>'
+    '<circle cx="51" cy="13.5" r="2.1" fill="#F3E7CE" opacity=".85"/>')
+
+
+def logo_svg(size=44):
+    return (f'<svg class="emblem" width="{size}" height="{size}" '
+            f'viewBox="0 0 64 64" aria-hidden="true" focusable="false">'
+            f'{_SEAL_PATHS}</svg>')
+
+
+FAVICON = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,'
+           + html.escape(
+               '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+               + _SEAL_PATHS + '</svg>', quote=True)
+           .replace(" ", "%20").replace("#", "%23") + '">')
+
+
+def brush():
+    """A3 sparing brush rule: one per section head / article h2."""
+    return ('<svg class="brush" viewBox="0 0 600 12" '
+            'preserveAspectRatio="none" aria-hidden="true" focusable="false">'
+            '<path d="M2 7 C150 2 420 2 598 6 C420 10 150 11 2 7Z" '
+            'fill="currentColor"/>'
+            '<path d="M60 10 C220 7 400 7 540 10 C400 11.5 220 11.5 '
+            '60 10Z" fill="#9E2A1B" opacity=".8"/></svg>')
+
+
+def sec_head(title, meta="", seal=""):
+    seal_html = (f'<span class="seal" aria-hidden="true">{seal}</span>'
+                 if seal else "")
+    meta_html = f"<p>{meta}</p>" if meta else ""
+    return (f'<div class="sec-head">{seal_html}<h2>{title}</h2>'
+            f'{brush()}{meta_html}</div>')
 
 
 APP_JS = r"""(function(){
 "use strict";
-if(window.matchMedia("(min-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=true})}
+/* reveal (gated by .js on <html>; no-JS keeps everything visible) */
+var rvs=document.querySelectorAll(".rv");
+if("IntersectionObserver" in window){
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}});
+  },{threshold:0,rootMargin:"0px 0px -6% 0px"});
+  rvs.forEach(function(el){io.observe(el)});
+}else{rvs.forEach(function(el){el.classList.add("in")})}
+setTimeout(function(){rvs.forEach(function(el){el.classList.add("in")})},3000);
+document.querySelectorAll(".toc details").forEach(function(d){d.open=true});
+/* loop4: fit filtered grids so the last row is not stranded */
+function fitGrid(box,shown,total){
+  if(!box||!shown)return;
+  var w=window.innerWidth,base;
+  if(box.classList.contains("shelf-grid"))base=w>1180?3:2;
+  else if(box.classList.contains("wall"))base=w>1180?4:(w>760?3:2);
+  else base=w>1180?4:(w>760?3:2);
+  if(box.classList.contains("wall")&&shown===total){
+    box.classList.remove("is-filtered");box.style.gridTemplateColumns="";return}
+  if(box.classList.contains("wall"))box.classList.add("is-filtered");
+  var cols=Math.min(base,shown),best=1e9;
+  for(var c=base;c>=2;c--){
+    if(shown<=c)continue;
+    var rem=shown%c,score=(rem===0?0:c-rem)+(base-c)*0.5;
+    if(score<best){best=score;cols=c}
+  }
+  box.style.gridTemplateColumns="repeat("+Math.max(2,cols)+",1fr)";
+}
+var refitters=[];
+/* A2 filter/search bars (button variant: wall + lane shelf) */
+document.querySelectorAll("[data-filterbar]").forEach(function(bar){
+  var items=[].slice.call(document.querySelectorAll(bar.dataset.filterbar));
+  var empty=bar.parentElement.querySelector("[data-fbar-empty]");
+  var count=bar.querySelector("[data-fbar-count]");
+  var cur="all",query="";
+  function apply(){
+    var shown=0;
+    items.forEach(function(it){
+      var ok=(cur==="all"||it.dataset.lane===cur||
+        (it.dataset.v||"").split(" ").indexOf(cur)>-1)&&
+        (!query||(it.dataset.t||"").toLowerCase().indexOf(query)>-1);
+      it.hidden=!ok; if(ok){shown++;it.classList.add("in")}
+    });
+    if(empty)empty.hidden=shown>0;
+    if(count)count.textContent=shown+" of "+items.length+" "+(count.dataset.fbarUnit||"briefs");
+    if(items.length)fitGrid(items[0].parentElement,shown,items.length);
+  }
+  refitters.push(apply);
+  bar.querySelectorAll("button[data-f]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      bar.querySelectorAll("button[data-f]").forEach(function(x){
+        x.setAttribute("aria-pressed","false")});
+      btn.setAttribute("aria-pressed","true");cur=btn.dataset.f;apply();
+    });
+  });
+  var inp=bar.querySelector("input[data-q]");
+  if(inp){
+    inp.addEventListener("input",function(){
+      query=inp.value.trim().toLowerCase();apply()});
+    inp.addEventListener("keydown",function(e){
+      if(e.key==="Escape"){inp.value="";query="";apply()}});
+  }
+  apply();
+});
+/* select filter bars (archive / topics / digests / tries) */
 function applyFilters(root){
   var selects=root.querySelectorAll("[data-filter]");
   var cards=root.querySelectorAll("[data-card]");
@@ -2292,7 +2686,7 @@ function applyFilters(root){
         var have=(card.dataset[k]||"").split(" ");
         if(have.indexOf(want[k])<0){ok=false;break}
       }
-      card.hidden=!ok; if(ok)shown++;
+      card.hidden=!ok; if(ok){shown++;card.classList.add("in")}
     });
     root.querySelectorAll("section.day").forEach(function(sec){
       var any=false;
@@ -2300,9 +2694,13 @@ function applyFilters(root){
         if(!c.hidden)any=true});
       sec.hidden=!any;
     });
-    if(count)count.textContent=shown+" of "+cards.length+" "+(count.dataset.unit||"briefs");
+    if(count)count.textContent=shown+" of "+cards.length+" "+
+      (count.dataset.unit||"briefs");
     if(empty)empty.hidden=shown>0;
+    var box=root.querySelector(".grid.flat,.shelf-grid");
+    if(box)fitGrid(box,shown,cards.length);
   }
+  refitters.push(run);
   selects.forEach(function(sel){sel.addEventListener("change",run)});
   var params=new URLSearchParams(location.search);
   selects.forEach(function(sel){
@@ -2312,46 +2710,81 @@ function applyFilters(root){
   run();
 }
 document.querySelectorAll("[data-filter-root]").forEach(applyFilters);
-
+document.querySelectorAll(".tag-list").forEach(function(box){
+  function fitTags(){
+    var n=box.children.length,w=box.clientWidth;
+    var base=Math.max(2,Math.floor((w+12)/182));
+    if(window.innerWidth<=640)base=2;
+    var cols=Math.min(base,n),best=1e9;
+    for(var c=base;c>=2;c--){
+      if(n<=c)continue;
+      var rem=n%c,score=(rem===0?0:c-rem)+(base-c)*0.5;
+      if(score<best){best=score;cols=c}
+    }
+    box.style.gridTemplateColumns="repeat("+Math.max(2,cols)+",1fr)";
+  }
+  fitTags();refitters.push(fitTags);
+});
+var rzT;window.addEventListener("resize",function(){
+  clearTimeout(rzT);rzT=setTimeout(function(){
+    refitters.forEach(function(f){f()})},150)});
+/* search: page form + Ctrl-K overlay share the index */
+function esc(s){return String(s).replace(/[&<>\"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function loadIndex(url){
+  return fetch(url).then(function(r){return r.json()});
+}
+function hitsFor(index,q){
+  var terms=q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if(!terms.length)return [];
+  return index.filter(function(a){
+    var hay=(a.title+" "+a.dek+" "+a.lane+" "+a.tags.join(" ")+" "+
+      a.headings.join(" ")).toLowerCase();
+    return terms.every(function(t){return hay.indexOf(t)>-1});
+  });
+}
 var form=document.querySelector("[data-search-form]");
 if(form){
   var input=form.querySelector("input[type=search]");
   var results=document.querySelector("[data-search-results]");
   var status=document.querySelector("[data-search-status]");
   var index=null;
-  function esc(s){return s.replace(/[&<>"']/g,function(c){
-    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function pill(k,n){return '<span class="vpill '+k+'"><i></i>'+n+" "+k+"</span>"}
   function render(q){
     if(!index)return;
-    q=q.trim().toLowerCase();
+    q=q.trim();
     if(!q){results.innerHTML="";status.textContent=
       index.length+" briefs indexed. Type to search titles, topics and picks.";
       return}
-    var terms=q.split(/\s+/);
-    var hits=index.filter(function(a){
-      var hay=(a.title+" "+a.dek+" "+a.lane+" "+a.tags.join(" ")+" "+
-        a.headings.join(" ")).toLowerCase();
-      return terms.every(function(t){return hay.indexOf(t)>-1});
-    });
+    var hits=hitsFor(index,q);
     status.textContent=hits.length+" result"+(hits.length===1?"":"s")+
       " for \u201c"+q+"\u201d";
+    var comps=["moon","wave","slash","enso","gate","rain","cliff","stairs"];
+    var prev=[];
     results.innerHTML=hits.map(function(a){
+      var comp=a.motif||comps[0];
+      if(prev.slice(-4).indexOf(comp)>-1){
+        for(var k=0;k<comps.length;k++){
+          var cand=comps[(comps.indexOf(comp)+k)%comps.length];
+          if(prev.slice(-4).indexOf(cand)<0){comp=cand;break}
+        }
+      }
+      prev.push(comp);
+      var art=a.cover?a.cover.replace(/\.svg$/,"-"+comp+"-art.svg"):"";
       return '<article class="card lane-'+a.laneKey+'">'+
-      (a.cover?'<img class="cover" src="'+a.cover+'" alt="" loading="lazy" width="800" height="450">':"")+
-      '<div class="meta">'+
-      '<span class="lane-name">'+esc(a.lane)+'</span><time datetime="'+
-      a.date+'">'+esc(a.dateLabel)+'</time>'+
+      (art?'<div class="artbox"><img class="cover-art" src="'+art+
+        '" alt="" loading="lazy" width="600" height="800"></div>':"")+
+      '<div class="card-meta"><span class="lane-name">'+esc(a.lane)+
+      '</span><time datetime="'+a.date+'">'+esc(a.dateLabel)+"</time>"+
       (a.cadence!=="Daily"?'<span class="cadence">'+esc(a.cadence)+
-      '</span>':"")+'</div><h3><a class="card-link" href="'+a.url+'">'+
-      esc(a.title)+'</a></h3><p>'+esc(a.dek)+'</p>'+
-      '<div class="chips">'+
-      (a.try?'<span class="chip try">try '+a.try+'</span>':"")+
-      (a.watch?'<span class="chip watch">watch '+a.watch+'</span>':"")+
-      '<span class="chip skip">skip '+a.skip+'</span></div></article>';
+        "</span>":"")+"</div>"+
+      '<h3><a href="'+a.url+'">'+esc(a.title)+"</a></h3>"+
+      '<p class="dek">'+esc(a.dek)+"</p>"+
+      '<div class="foot-chips">'+pill("try",a.try)+pill("watch",a.watch)+
+      pill("skip",a.skip)+"</div></article>";
     }).join("");
   }
-  fetch(form.dataset.index).then(function(r){return r.json()})
-    .then(function(data){index=data;
+  loadIndex(form.dataset.index).then(function(data){index=data;
       var q=new URLSearchParams(location.search).get("q")||"";
       input.value=q;render(q);})
     .catch(function(){status.textContent=
@@ -2360,13 +2793,63 @@ if(form){
   form.addEventListener("submit",function(e){e.preventDefault();
     render(input.value)});
 }
+var overlay=document.querySelector("[data-search-overlay]");
+if(overlay){
+  var oInput=overlay.querySelector("input[type=search]");
+  var oList=overlay.querySelector("[data-overlay-results]");
+  var oHint=overlay.querySelector("[data-overlay-hint]");
+  var oIndex=null,lastFocus=null;
+  function oRender(q){
+    if(!oIndex)return;
+    var hits=hitsFor(oIndex,q).slice(0,12);
+    if(!q.trim()){oList.innerHTML="";oHint.textContent=
+      oIndex.length+" briefs. Type to search titles, topics and picks.";return}
+    oHint.textContent=hits.length?hits.length+" match"+
+      (hits.length===1?"":"es"):"No briefs match.";
+    oList.innerHTML=hits.map(function(a){
+      return '<li><a href="'+a.url+'">'+esc(a.title)+
+        "<span>"+esc(a.lane)+" · "+esc(a.dateLabel)+"</span></a></li>";
+    }).join("");
+  }
+  function openOverlay(){
+    lastFocus=document.activeElement;
+    overlay.classList.add("open");
+    overlay.setAttribute("aria-hidden","false");
+    document.querySelectorAll("[data-search-open]").forEach(function(b){
+      b.setAttribute("aria-expanded","true")});
+    oInput.focus();
+    if(!oIndex)loadIndex(overlay.dataset.index).then(function(d){
+      oIndex=d;oRender(oInput.value)}).catch(function(){
+      oHint.textContent="Search index failed to load."});
+  }
+  function closeOverlay(){
+    overlay.classList.remove("open");
+    overlay.setAttribute("aria-hidden","true");
+    document.querySelectorAll("[data-search-open]").forEach(function(b){
+      b.setAttribute("aria-expanded","false")});
+    if(lastFocus)lastFocus.focus();
+  }
+  document.querySelectorAll("[data-search-open]").forEach(function(b){
+    b.addEventListener("click",openOverlay)});
+  overlay.addEventListener("click",function(e){
+    if(e.target===overlay)closeOverlay()});
+  oInput.addEventListener("input",function(){oRender(oInput.value)});
+  document.addEventListener("keydown",function(e){
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){
+      e.preventDefault();
+      overlay.classList.contains("open")?closeOverlay():openOverlay();
+    }else if(e.key==="Escape"&&overlay.classList.contains("open")){
+      closeOverlay();
+    }
+  });
+}
 })();"""
 
 
 def app_js_href():
     digest = hashlib.sha256(APP_JS.encode()).hexdigest()[:10]
-    root = "" if urlparse(BASE).path in ("", "/") else BASE
-    return f"{root}/assets/app-{digest}.js", digest
+    return f"{_asset_root()}/assets/app-{digest}.js", digest
+
 
 
 def cadence(a):
@@ -2386,10 +2869,13 @@ def verdict_count(a, key):
         return 0
 
 
-def page(title, body, accent="#a62b1a", feed="rss.xml", canonical=None,
+_SITE_STATS = {"briefs": 0, "latest": ""}
+
+
+def page(title, body, accent="#CE7A52", feed="rss.xml", canonical=None,
          description="", og_type="website", author="", published="",
-         site_h1=False, extra_meta="", accent_dark="#ff8f73", current="",
-         current_exact=True, modified="", section="", tags=(), app_js=False):
+         site_h1=False, extra_meta="", accent_dark="#CE7A52", current="",
+         current_exact=True, modified="", section="", tags=(), app_js=True):
     def cur(key, exact=True):
         if current != key:
             return ""
@@ -2399,31 +2885,10 @@ def page(title, body, accent="#a62b1a", feed="rss.xml", canonical=None,
            f'<a href="{BASE}/topics"{cur("topics")}>Topics</a>'
            f'<a href="{BASE}/digests"{cur("digests")}>Digests</a>'
            f'<a href="{BASE}/archive"{cur("archive")}>Archive</a>'
-           f'<a href="{BASE}/search"{cur("search")}>Search</a>'
            f'<a href="{BASE}/{feed}">RSS</a>')
-    lane_strip = "".join(
-        f'<a class="lane-{k}" style="--lane-dot:light-dark({c},{d})" '
-        f'href="{BASE}/lanes/{k}"{cur(k, current_exact)}>{name}</a>'
-        for k, (_, name, c, d) in LANES.items())
-    theme_btn = (
-            # Label-in-name (round20): aria-label="Toggle dark
-            # mode" did not contain the visible "Light", and
-            # aria-pressed + a changing action label double-encoded
-            # state. The accessible name is now the visible action
-            # with an sr-only prefix ("Theme: switch to Dark");
-            # the display:none span is excluded from the name.
-            '<button type="button" class="theme-toggle">'
-            '<span class="sr-only">Theme: switch to </span>'
-            '<span class="to-dark">Dark</span>'
-            '<span class="to-light">Light</span></button>')
-    # canonical="" omits canonical + og:url (round20: the 404 page
-    # declared itself canonical while also noindex -- contradictory
-    # signals, and every missing URL would canonicalize to /404.html).
     if canonical is None:
         canonical = f"{BASE}/"
     desc = description or TAGLINE
-    site_tag = "h1" if site_h1 else "p"
-    site_cls = "" if site_h1 else ' class="site-title"'
     meta = [
         f'<meta name="description" content="{html.escape(desc, quote=True)}">',
     ]
@@ -2439,37 +2904,26 @@ def page(title, body, accent="#a62b1a", feed="rss.xml", canonical=None,
     if canonical:
         meta.append(f'<meta property="og:url" '
                     f'content="{html.escape(canonical, quote=True)}">')
-        # og:image (round28): generated og.png, BASE-relative like
-        # every other absolute URL here. Canonical pages only --
-        # the noindex 404 (canonical="") gets none, as with og:url.
         meta += [
             f'<meta property="og:image" content="{BASE}/og.png">',
             f'<meta property="og:image:width" content="{OG_WIDTH}">',
             f'<meta property="og:image:height" content="{OG_HEIGHT}">',
             '<meta property="og:image:type" content="image/png">',
             f'<meta property="og:image:alt" content="{SITE}">',
-            # twitter:image (round33): summary_large_image below
-            # otherwise relies on X falling back to og:image;
-            # name the same BASE-relative image explicitly.
             f'<meta name="twitter:image" content="{BASE}/og.png">',
             f'<meta name="twitter:image:alt" content="{SITE}">',
         ]
     meta += [
         f'<meta property="og:site_name" content="{SITE}">',
-        # Large card only where an image actually ships (above).
         '<meta name="twitter:card" content="'
         + ("summary_large_image" if canonical else "summary") + '">',
-        # twitter:title/description (round43): the card otherwise
-        # relies on X falling back to og:title/og:description
-        # (same gap twitter:image closed in round33); mirror og
-        # exactly. No twitter:site/creator -- no handle is known,
-        # and inventing one would misattribute the card.
         f'<meta name="twitter:title" '
         f'content="{html.escape(title, quote=True)}">',
         f'<meta name="twitter:description" '
         f'content="{html.escape(desc, quote=True)}">',
     ]
-    # No author byline/meta anywhere on the site (2026-12-24).
+    # No author byline/meta anywhere on the site (2026-12-24); the
+    # visible byline chip reads "Alden AI" (the briefs' byline).
     if published:
         meta.append(f'<meta property="article:published_time" content="{published}">')
     if modified:
@@ -2482,50 +2936,62 @@ def page(title, body, accent="#a62b1a", feed="rss.xml", canonical=None,
                     f'content="{html.escape(str(tag), quote=True)}">')
     if extra_meta:
         meta.append(extra_meta)
-    # Print: suppress the round14 URL expansion for internal links
-    # (round20) -- a cross-link to another brief printed the full
-    # provisional-base URL after its title. Same specificity as the
-    # CSS rule, later in the sheet, so it wins. BASE is validated
-    # whitespace/query-free; escape it for a CSS string regardless.
     base_css = BASE.replace("\\", "\\\\").replace('"', '\\"')
     print_internal = (f'@media print{{main article.prose '
                       f'a[href^="{base_css}/"]::after{{content:none}}}}')
+    lane_links = "".join(
+        f'<a href="{BASE}/lanes/{k}">{LANE_SHORT[k]}</a>' for k in LANES)
+    foot_right = ""
+    if _SITE_STATS["briefs"]:
+        foot_right = (f'{_SITE_STATS["briefs"]} briefs · updated '
+                      f'{_SITE_STATS["latest"]} · Dark by design')
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" media="(prefers-color-scheme:light)" content="#faf9f6">
-<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#141210">
-{_THEME_HEAD}<noscript><style>.theme-toggle{{display:none}}</style></noscript>
+<meta name="theme-color" content="#0A0908">
+<script>document.documentElement.classList.add('js')</script>
 <title>{html.escape(title)} · {SITE}</title>
 {chr(10).join(meta)}
 {FAVICON}
 {_feed_links(feed)}
 <link rel="stylesheet" href="{css_href()[0]}">
-<style>:root{{--accent:light-dark({accent},{accent_dark})}}{print_internal}</style>
+<style>:root{{--accent:{accent_dark}}}{print_internal}</style>
 <script type="speculationrules">{{"prerender":[{{"where":{{"href_matches":"/articles/*"}},"eagerness":"moderate"}}]}}</script>
 </head><body>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="site"><div class="masthead">
-<{site_tag}{site_cls}><a href="{BASE}/">{logo_svg()}{SITE}</a></{site_tag}>
-<nav class="primary" aria-label="Site">{nav}</nav>{theme_btn}</div>
-<div class="lane-strip"><div class="inner">
-<nav aria-label="Lanes" style="display:contents">{lane_strip}</nav>
-</div></div></header>
+<header class="nav">
+<a class="brand" href="{BASE}/" aria-label="Alden AI Briefs — home">{logo_svg(44)}<span><b>ALDEN</b><small>AI BRIEFS</small></span></a>
+<nav aria-label="Site">{nav}</nav>
+<button type="button" class="search-btn" data-search-open aria-expanded="false" aria-haspopup="dialog">Search <kbd>Ctrl K</kbd></button>
+</header>
 <main id="main" tabindex="-1">{body}</main>
-<footer><div class="foot"><span>{SITE} — {TAGLINE}</span>
-<span><a href="{BASE}/tries">Tries</a> · <a href="{BASE}/topics">Topics</a> · <a href="{BASE}/archive">Archive</a> · <a href="{BASE}/search">Search</a> · <a href="{BASE}/rss.xml">RSS</a></span></div></footer>
-{_THEME_BODY}
+<footer><div class="wrap"><div class="foot">
+<div>{logo_svg(58)}<p class="big">Try. Watch.<br><span>Skip.</span></p>
+<p class="blurb">Four briefs a day on coding agents — tested in a sandbox, watched with a recheck date, or passed on in the open. Never on a README alone.</p></div>
+<nav aria-label="Lanes"><h2 class="foot-h">Lanes</h2>{lane_links}</nav>
+<nav aria-label="Site"><h2 class="foot-h">Site</h2>
+<a href="{BASE}/tries">Tries</a><a href="{BASE}/topics">Topics</a>
+<a href="{BASE}/digests">Digests</a><a href="{BASE}/archive">Archive</a>
+<a href="{BASE}/search">Search</a><a href="{BASE}/rss.xml">RSS</a></nav>
+</div><div class="foot-base"><span>Alden AI Briefs · by Alden AI</span>
+<span>{foot_right}</span></div></div></footer>
+<div class="overlay" data-search-overlay data-index="{_asset_root()}/search-index.json" role="dialog" aria-modal="true" aria-label="Search briefs" aria-hidden="true">
+<div class="sheet"><label for="overlay-q">Search briefs</label>
+<input id="overlay-q" type="search" autocomplete="off" placeholder="Search titles, topics and picks">
+<p class="hint" data-overlay-hint>Type to search titles, topics and picks.</p>
+<ul data-overlay-results></ul></div></div>
 {('<script src="' + app_js_href()[0] + '" defer></script>') if app_js else ''}
 </body></html>"""
 
 
+def vpills(a):
+    """One verdict statement per surface (A2 pill, A1 colours)."""
+    return "".join(
+        f'<span class="vpill {k}"><i></i>{verdict_count(a, k)} {k}</span>'
+        for k in ("try", "watch", "skip"))
+
+
 def chips(a):
-    out = []
-    for k in ("try", "watch", "skip"):
-        n = _scalar(a.get(k, 0))
-        if k != "skip" and n in ("0", ""):
-            continue
-        out.append(f'<span class="chip {k}">{k} {html.escape(n)}</span>')
-    return "".join(out)
+    return vpills(a)
 
 
 def _fmt_date(iso):
@@ -2592,212 +3058,497 @@ def _article_json_ld(a, section, tags, upd):
     return f'<script type="application/ld+json">{payload}</script>'
 
 
+# ---- Cover wall (pass 5): seeded 600x800 volume covers, A1 engine ----
+# Lane palettes: sky-top, sky-bottom, accent, bright, silhouette.
 _COVER_PAL = {
-    # lane -> variants (bg1, bg2, accent, accent2, title ink, paper?)
-    # Pass 4: black, dark rust, ink red only. Lanes differ by hue step
-    # inside the family + composition, never rainbow.
-    "claude-code-agents": [
-        ("#0a0505", "#1c0a08", "#ff8f73", "#e0654a", "#f7efe3", False),
-        ("#120806", "#2a0f0a", "#e0654a", "#eec08a", "#f7efe3", False),
-        ("#060504", "#180d0a", "#ff9d7a", "#a52a1e", "#f7efe3", False),
-        ("#f2e4cf", "#e4cba6", "#a62b1a", "#8a3b12", "#2a1208", True),
-    ],
-    "skills-plugins-mcp": [
-        ("#0d0704", "#241106", "#eda06a", "#c96a2e", "#f7efe3", False),
-        ("#120806", "#2e1608", "#eec08a", "#eda06a", "#f7efe3", False),
-        ("#080505", "#1e0f08", "#e08a4e", "#a52a1e", "#f7efe3", False),
-        ("#efe0c6", "#dec39c", "#8a3b12", "#9c2618", "#2a1608", True),
-    ],
-    "design-ui-agents": [
-        ("#0d0407", "#260812", "#fb8a94", "#e0654a", "#f7efe3", False),
-        ("#12050a", "#2c0a14", "#f2707e", "#eec08a", "#f7efe3", False),
-        ("#070405", "#1c0810", "#ff8a70", "#9e1b30", "#f7efe3", False),
-        ("#f2e2d2", "#e3c2ac", "#9e1b30", "#8a3b12", "#2a0d12", True),
-    ],
-    "workflow-optimization": [
-        ("#0c0803", "#241806", "#e8bd7d", "#eda06a", "#f7efe3", False),
-        ("#100a05", "#2a1c08", "#eec08a", "#c96a2e", "#f7efe3", False),
-        ("#070504", "#1c1206", "#dfae6e", "#a52a1e", "#f7efe3", False),
-        ("#efe3c8", "#dfc79e", "#7a4a0e", "#9c2618", "#2a1a05", True),
-    ],
+    "claude-code-agents": ("#160B0C", "#2E0E0D", "#8E1B22", "#CC5340", "#0A0606"),
+    "skills-plugins-mcp": ("#0B1013", "#18262A", "#6E8B91", "#A9C0C4", "#06090B"),
+    "design-ui-agents": ("#150E09", "#2E1A0D", "#8F3418", "#C96A3E", "#0B0705"),
+    "workflow-optimization": ("#130F09", "#281D0E", "#A67C2E", "#D9B96A", "#0A0805"),
 }
+_BONE, _ASH = "#EDE6DA", "#C9BFAE"
+COMPS = ["moon", "wave", "slash", "enso", "gate", "rain", "cliff", "stairs"]
+# Editorial motif pins (A3, mapped onto A1 compositions: torii->gate;
+# the Wake brief's lanterns have no A1 twin, so it takes the seeded
+# probe in assign_today_motifs). Pins accumulate; never delete one or
+# an archive cover changes motif.
+PINNED_MOTIFS = {
+    "checker-caught-gradient-missed-text": "enso",
+    "discount-dies-on-lost-cache-reads": "wave",
+    "quiet-day-two-harnesses-to-watch": "gate",
+}
+_VOL = {}           # slug -> volume number, set by build_into
+_TODAY_MOTIFS = {}  # slug -> composition for today's row
+_MOTIFS = {}        # slug -> composition, adjacency-coloured (loop4)
+_UID = [0]          # per-instance SVG id counter (no duplicate ids)
 
 
-def _cover_art(rng, tpl, acc, acc2, paper):
-    """Murim motifs, original geometry only. 800x450 canvas."""
-    ink = "#241d12" if paper else "#05070a"
-    glow = f'filter="url(#b)"'
-    o = []
-    if tpl == 0:  # moon over layered mountains
-        mx, my = rng.randint(520, 680), rng.randint(80, 150)
-        o.append(f'<circle cx="{mx}" cy="{my}" r="86" fill="{acc}" opacity=".9"/>'
-                 f'<circle cx="{mx}" cy="{my}" r="130" fill="{acc}" opacity=".28" {glow}/>')
-        for i, (base, op) in enumerate(((300, .45), (345, .65), (392, .9))):
-            pts = " ".join(f"{x},{base - rng.randint(0, 90)}"
-                           for x in range(-40, 881, 115))
-            o.append(f'<polygon points="{pts} 840,450 -40,450" fill="{ink}" opacity="{op}"/>')
-        o.append(f'<path d="M{mx-150} {my+120} q60 -26 120 0 q60 26 130 2" stroke="{acc2}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>')
-    elif tpl == 1:  # great wave arcs
-        for i in range(7):
-            r = 90 + i * 62
-            o.append(f'<path d="M{-80+i*26} 470 A{r} {r} 0 0 1 {r-40} {450-r}" fill="none" stroke="{acc if i % 2 else acc2}" stroke-width="{13-i}" opacity="{.85-i*.09:.2f}" stroke-linecap="round"/>')
-        o.append(f'<circle cx="{rng.randint(600,700)}" cy="105" r="52" fill="{acc2}" opacity=".9"/>')
-        for _ in range(26):
-            o.append(f'<circle cx="{rng.randint(30,770)}" cy="{rng.randint(30,300)}" r="{rng.randint(2,6)}" fill="{acc}" opacity=".65"/>')
-    elif tpl == 2:  # sword slash diagonal + speed lines
-        o.append(f'<polygon points="0,450 800,60 800,450" fill="{ink}" opacity=".55"/>')
-        o.append(f'<path d="M-20 430 L820 40" stroke="{acc}" stroke-width="16" stroke-linecap="round"/>'
-                 f'<path d="M-20 448 L820 58" stroke="{acc2}" stroke-width="5" stroke-linecap="round" opacity=".85"/>')
-        for i in range(9):
-            y = 60 + i * 42 + rng.randint(-8, 8)
-            x = rng.randint(380, 620)
-            o.append(f'<path d="M{x} {y} L{x+rng.randint(90,200)} {y-rng.randint(18,44)}" stroke="{acc}" stroke-width="4" stroke-linecap="round" opacity=".55"/>')
-        o.append(f'<circle cx="640" cy="330" r="120" fill="{acc}" opacity=".30" {glow}/>')
-    elif tpl == 3:  # enso ring + aura
-        cx, cy = rng.randint(560, 660), rng.randint(150, 220)
-        o.append(f'<circle cx="{cx}" cy="{cy}" r="165" fill="{acc}" opacity=".30" {glow}/>')
-        o.append(f'<path d="M{cx+118} {cy-88} A148 148 0 1 0 {cx+140} {cy+52}" fill="none" stroke="{acc}" stroke-width="30" stroke-linecap="round" opacity=".92"/>')
-        o.append(f'<path d="M{cx-90} {cy+40} C{cx-20} {cy+8} {cx+60} {cy+58} {cx+128} {cy+18}" stroke="{acc2}" stroke-width="9" fill="none" stroke-linecap="round"/>')
-        for _ in range(18):
-            o.append(f'<circle cx="{rng.randint(20,780)}" cy="{rng.randint(20,430)}" r="{rng.randint(2,5)}" fill="{acc2}" opacity=".6"/>')
-    elif tpl == 4:  # manhwa panel split
-        split = rng.randint(430, 540)
-        o.append(f'<polygon points="{split},0 800,0 800,450 {split-130},450" fill="{ink}" opacity=".62"/>')
-        o.append(f'<path d="M{split} 0 L{split-130} 450" stroke="{acc}" stroke-width="7"/>')
-        o.append(f'<circle cx="{split+150}" cy="140" r="74" fill="{acc2}" opacity=".9"/>')
-        for i in range(5):
-            y = 280 + i * 34
-            o.append(f'<path d="M{split-40+i*18} {y} L800 {y-46}" stroke="{acc}" stroke-width="5" opacity=".5" stroke-linecap="round"/>')
-        o.append(f'<rect x="0" y="398" width="800" height="52" fill="{ink}" opacity=".7"/>')
-    elif tpl == 5:  # gate pillars + hanging moon
-        for x in (560, 680):
-            o.append(f'<rect x="{x}" y="90" width="34" height="360" fill="{ink}" opacity=".88"/>')
-        o.append(f'<path d="M520 96 C620 66 720 66 790 92 L790 122 C700 98 610 98 520 124 Z" fill="{ink}" opacity=".92"/>')
-        o.append(f'<circle cx="622" cy="215" r="58" fill="{acc}" opacity=".95"/>'
-                 f'<circle cx="622" cy="215" r="105" fill="{acc}" opacity=".28" {glow}/>')
-        o.append(f'<path d="M0 420 C200 398 420 430 800 404 L800 450 L0 450 Z" fill="{ink}" opacity=".8"/>')
-        for _ in range(14):
-            o.append(f'<circle cx="{rng.randint(20,500)}" cy="{rng.randint(24,240)}" r="{rng.randint(2,4)}" fill="{acc2}" opacity=".7"/>')
-    elif tpl == 6:  # rain / aura vertical strokes
-        for i in range(34):
-            x = rng.randint(0, 800); y = rng.randint(-40, 320)
-            ln = rng.randint(50, 150)
-            o.append(f'<path d="M{x} {y} L{x-14} {y+ln}" stroke="{acc if i % 3 else acc2}" stroke-width="{rng.randint(3,7)}" stroke-linecap="round" opacity="{rng.uniform(.25,.8):.2f}"/>')
-        o.append(f'<ellipse cx="620" cy="400" rx="300" ry="90" fill="{acc}" opacity=".32" {glow}/>')
-        o.append(f'<path d="M0 416 C220 394 480 428 800 400 L800 450 L0 450 Z" fill="{ink}" opacity=".82"/>')
-    else:  # big brush glyph stroke + rays
-        cx, cy = 615, 205
-        for i in range(12):
-            import math
-            ang = i * math.pi / 6 + rng.uniform(-.06, .06)
-            x2 = cx + 340 * math.cos(ang); y2 = cy + 340 * math.sin(ang)
-            o.append(f'<path d="M{cx} {cy} L{x2:.0f} {y2:.0f}" stroke="{acc}" stroke-width="10" opacity=".20" stroke-linecap="round"/>')
-        o.append(f'<path d="M{cx-95} {cy+130} C{cx-40} {cy-40} {cx+30} {cy-120} {cx+95} {cy-150}" stroke="{acc}" stroke-width="34" fill="none" stroke-linecap="round" opacity=".92"/>')
-        o.append(f'<path d="M{cx-120} {cy+30} C{cx-30} {cy-6} {cx+70} {cy+44} {cx+135} {cy-6}" stroke="{acc2}" stroke-width="13" fill="none" stroke-linecap="round"/>')
-        o.append(f'<circle cx="{cx}" cy="{cy}" r="150" fill="{acc2}" opacity=".22" {glow}/>')
-    # ink splatter, every template
-    for _ in range(16):
-        o.append(f'<circle cx="{rng.randint(0,800)}" cy="{rng.randint(0,450)}" r="{rng.randint(1,5)}" fill="{acc}" opacity="{rng.uniform(.25,.75):.2f}"/>')
-    return "".join(o)
+def _seed(slug):
+    return int(hashlib.md5(slug.encode()).hexdigest()[:8], 16)
 
 
-def cover_svg(a, art_only=False):
-    """Deterministic murim cover: 8 compositions x 4 lane palettes,
-    seeded by slug+lane+verdicts. Adjacent articles differ in template,
-    palette and geometry. SVG only, few KB, cached; og:image stays PNG."""
-    import random
-    title = str(a["title"]).strip()
-    seed_src = f"{a['slug']}|{a['lane']}|{a.get('try')}|{a.get('watch')}"
-    seed = int(hashlib.sha256(seed_src.encode()).hexdigest()[:12], 16)
-    rng = random.Random(seed)
-    pals = _COVER_PAL[a["lane"]]
-    bg1, bg2, acc, acc2, ink_text, paper = pals[3 if seed % 8 == 7 else (seed >> 5) % 3]
-    tpl = seed % 8
-    words, lines, cur = title.split(), [], ""
-    for w in words:
-        if len(cur) + len(w) + 1 > 23 and cur:
-            lines.append(cur); cur = w
+def assign_today_motifs(today):
+    """Deterministic distinct compositions for today's row (A3 merge
+    algorithm): reserve editorial pins first, then seeded pick with
+    +1 mod 8 linear probing in display order. A pin collision among
+    today's briefs fails the build -- pins are editorial, fix the dict."""
+    assert len(today) <= len(COMPS)
+    used, out = set(), {}
+    for a in today:
+        pin = PINNED_MOTIFS.get(a["slug"])
+        if pin is not None:
+            assert pin in COMPS and pin not in used, \
+                f"motif pin collision: {a['slug']}"
+            out[a["slug"]] = pin
+            used.add(pin)
+    for a in today:
+        if a["slug"] in out:
+            continue
+        i = _seed(a["slug"]) % len(COMPS)
+        while COMPS[i] in used:
+            i = (i + 1) % len(COMPS)
+        out[a["slug"]] = COMPS[i]
+        used.add(COMPS[i])
+    assert len(set(out.values())) == len(today)
+    return out
+
+
+def _comp_for(a, comp=None):
+    return (comp or _MOTIFS.get(a["slug"])
+            or _TODAY_MOTIFS.get(a["slug"])
+            or PINNED_MOTIFS.get(a["slug"])
+            or COMPS[_seed(a["slug"]) % len(COMPS)])
+
+
+def assign_motifs(articles, today_display):
+    """Loop4: no same motif within +-4 in any static grid.
+
+    Graph-colour the 8 compositions over every rendered sequence
+    (archive order, today row, lane shelves, topic pages, digests,
+    wall, ledger, related/same-day rails): an edge joins articles
+    within 4 places in any sequence. DSATUR backtracking with
+    seeded preference order and editorial pins pre-coloured; a
+    visit budget falls back to greedy min-conflict so a future
+    denser corpus can never hang or fail the build. Search results
+    are a dynamic subset, so the search JS re-picks from the
+    per-motif cover variants with the same +-4 rule at render."""
+    seqs = [articles, today_display,
+            [a for a in articles if cadence(a) != "Daily"],
+            [a for a in articles if cadence(a) == "Daily"][:12]]
+    for lane in LANES:
+        seqs.append([a for a in articles if a["lane"] == lane])
+    tags = {}
+    for a in articles:
+        for t in _tags(a):
+            tags.setdefault(tag_slug(t), []).append(a)
+    seqs += list(tags.values())
+    for a in articles:  # related rail + same-day minis sequences
+        tagset = {tag_slug(t) for t in _tags(a)}
+        related = [x for x in articles if x is not a and
+                   tagset & {tag_slug(t) for t in _tags(x)}]
+        related.sort(key=lambda x: -len(
+            tagset & {tag_slug(t) for t in _tags(x)}))
+        seqs.append((related + [x for x in articles
+                                if x["lane"] == a["lane"] and x is not a
+                                and x not in related])[:4])
+        seqs.append([x for x in articles
+                     if str(x["date"]) == str(a["date"])
+                     and x is not a][:3])
+    adj = {a["slug"]: set() for a in articles}
+    for seq in seqs:
+        for i, a in enumerate(seq):
+            for j in range(max(0, i - 4), min(len(seq), i + 5)):
+                if i != j:
+                    adj[a["slug"]].add(seq[j]["slug"])
+    pref = {}
+    for a in articles:
+        start = _seed(a["slug"]) % len(COMPS)
+        pref[a["slug"]] = [COMPS[(start + k) % len(COMPS)]
+                           for k in range(len(COMPS))]
+    color = {k: v for k, v in PINNED_MOTIFS.items() if k in adj}
+    budget = [30000]
+    slugs = [a["slug"] for a in articles]
+
+    def solve():
+        if len(color) == len(slugs):
+            return True
+        if budget[0] <= 0:
+            return False
+        budget[0] -= 1
+        cand = max((n for n in slugs if n not in color),
+                   key=lambda n: (len({color[m] for m in adj[n]
+                                       if m in color}), len(adj[n])))
+        used = {color[m] for m in adj[cand] if m in color}
+        for c in pref[cand]:
+            if c in used:
+                continue
+            color[cand] = c
+            if solve():
+                return True
+            del color[cand]
+        return False
+
+    if not solve():  # greedy min-conflict fallback, never fail
+        color = {k: v for k, v in PINNED_MOTIFS.items() if k in adj}
+        for n in slugs:
+            if n in color:
+                continue
+            color[n] = min(pref[n], key=lambda c: sum(
+                1 for m in adj[n] if color.get(m) == c))
+    return color
+
+
+def _ridge(rng, y, amp, w=600, h=800):
+    pts, x = [], -20
+    while x < w + 20:
+        pts.append(f"{x},{y + rng.uniform(-amp, amp):.0f}")
+        x += rng.uniform(45, 110)
+    return f"M-20,{h} L" + " L".join(pts) + f" L{w+20},{h} Z"
+
+
+def _pine(x, y, s, fill):
+    return (f'<g fill="{fill}"><rect x="{x-3*s}" y="{y-46*s}" width="{6*s}" height="{52*s}"/>'
+            f'<path d="M{x-44*s},{y-38*s} Q{x},{y-58*s} {x+44*s},{y-38*s} Q{x+18*s},{y-30*s} {x},{y-36*s} Q{x-18*s},{y-30*s} {x-44*s},{y-38*s}Z"/>'
+            f'<path d="M{x-34*s},{y-62*s} Q{x},{y-84*s} {x+34*s},{y-62*s} Q{x+14*s},{y-54*s} {x},{y-60*s} Q{x-14*s},{y-54*s} {x-34*s},{y-62*s}Z"/>'
+            f'<path d="M{x-22*s},{y-86*s} Q{x},{y-106*s} {x+22*s},{y-86*s} Q{x},{y-78*s} {x-22*s},{y-86*s}Z"/></g>')
+
+
+# Bird safe zones (A1 defect fix): lane seal + vertical masthead.
+_BIRD_EXCLUDE = ((480, 42, 564, 126), (548, 170, 586, 430))
+
+
+def _birds(rng, fill, hero=False, zone=None):
+    out = []
+    if hero:
+        # Inside/near the motif, clear of ghost numeral, nav and
+        # seal; thinner stroke so slice-scaling stays fine.
+        spots = zone or ((300, 205, 6), (338, 238, 5), (272, 248, 4))
+        for x, y, s in spots:
+            x += rng.uniform(-8, 8)
+            y += rng.uniform(-6, 6)
+            out.append(f'<path d="M{x-s},{y} Q{x-s/2},{y-s*.7} {x},{y} '
+                       f'Q{x+s/2},{y-s*.7} {x+s},{y}" fill="none" '
+                       f'stroke="{fill}" stroke-width="1.3" '
+                       f'stroke-linecap="round"/>')
+        return "".join(out)
+    for _ in range(rng.choice([3, 4, 4, 5])):
+        for _try in range(8):
+            x, y, s = (rng.uniform(60, 520), rng.uniform(90, 300),
+                       rng.uniform(5, 10))
+            if not any(x - s < x1 and x + s > x0 and y - s < y1 and y + s > y0
+                       for x0, y0, x1, y1 in _BIRD_EXCLUDE):
+                break
         else:
-            cur = (cur + " " + w).strip()
-    if cur:
-        lines.append(cur)
-    lines = lines[:3]
-    size = 47 if max(len(x) for x in lines) <= 20 else 41
-    tspans = "".join(
-        f'<tspan x="54" dy="{0 if i == 0 else size + 9}">'
-        f'{html.escape(ln)}</tspan>' for i, ln in enumerate(lines))
-    cad = cadence(a)
-    meta = f"{LANE_SHORT[a['lane']]} · {_fmt_date(a['date'])}"
-    if cad != "Daily":
-        meta += f" · {cad.split()[0]}"
-    tries = verdict_count(a, "try")
-    pips = "".join(
-        f'<circle cx="{58 + i * 26}" cy="402" r="8" fill="{acc}"/>'
-        for i in range(min(tries, 6)))
-    scrim = "#f6ecd4" if paper else "#04060a"
-    if art_only:
-        return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" aria-hidden="true">
-<defs><filter id="b" x="-40%" y="-40%" width="180%" height="180%">
-<feGaussianBlur stdDeviation="42"/></filter>
-<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="{bg2}"/><stop offset="1" stop-color="{bg1}"/>
-</linearGradient></defs>
-<rect width="800" height="450" fill="url(#g)"/>
-{_cover_art(rng, tpl, acc, acc2, paper)}
-<rect x="14" y="14" width="772" height="422" fill="none" stroke="{acc}" stroke-opacity=".4" stroke-width="3"/>
-</svg>"""
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="{html.escape(title, quote=True)}">
-<defs><filter id="b" x="-40%" y="-40%" width="180%" height="180%">
-<feGaussianBlur stdDeviation="42"/></filter>
-<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="{bg2}"/><stop offset="1" stop-color="{bg1}"/>
-</linearGradient>
-<linearGradient id="s" x1="0" y1="0" x2="1" y2="0">
-<stop offset="0" stop-color="{scrim}" stop-opacity=".88"/>
-<stop offset=".62" stop-color="{scrim}" stop-opacity=".45"/>
-<stop offset="1" stop-color="{scrim}" stop-opacity="0"/>
-</linearGradient></defs>
-<rect width="800" height="450" fill="url(#g)"/>
-{_cover_art(rng, tpl, acc, acc2, paper)}
-<rect width="800" height="450" fill="url(#s)"/>
-<rect x="14" y="14" width="772" height="422" fill="none" stroke="{acc}" stroke-opacity=".55" stroke-width="3"/>
-<text x="54" y="72" font-family="Georgia,serif" font-size="24" font-weight="700" fill="{acc}" letter-spacing="3">{html.escape(meta.upper())}</text>
-<path d="M54 92 C150 84 260 98 360 88" stroke="{acc2}" stroke-width="6" fill="none" stroke-linecap="round"/>
-<text x="54" y="168" style="paint-order:stroke" stroke="{scrim}" stroke-width="6" font-family="Georgia,serif" font-size="{size}" font-weight="800" fill="{ink_text}">{tspans}</text>
-{pips}
-<g transform="translate(692 356) rotate(-4)"><rect width="64" height="64" rx="8" fill="#9c2618"/>
-<path d="M50 16 A16 16 0 1 0 54 32" fill="none" stroke="#fff3da" stroke-width="4.5" stroke-linecap="round"/>
-<path d="M20 46 L32 18 L44 46" fill="none" stroke="#fff3da" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M11 39 C24 34 40 41 54 33" fill="none" stroke="#eec08a" stroke-width="3.5" stroke-linecap="round"/></g>
-</svg>"""
+            continue  # no safe spot in 8 draws: drop the bird
+        out.append(f'<path d="M{x-s},{y} Q{x-s/2},{y-s*.7} {x},{y} '
+                   f'Q{x+s/2},{y-s*.7} {x+s},{y}" fill="none" '
+                   f'stroke="{fill}" stroke-width="2.2" '
+                   f'stroke-linecap="round"/>')
+    return "".join(out)
 
-def cover_url(a, art=False):
-    root = "" if urlparse(BASE).path in ("", "/") else BASE
-    return f"{root}/covers/{a['slug']}{'-art' if art else ''}.svg"
+
+def _cover_art(a, comp, uid, hero=False):
+    seed = _seed(a["slug"]) ^ _seed(comp)
+    rng = random.Random(seed)
+    top, bot, acc, bri, sil = _COVER_PAL[a["lane"]]
+    g = f"g{uid}"
+    s = [f'<defs><linearGradient id="{g}" x1="0" y1="0" x2="0" y2="1">'
+         f'<stop offset="0" stop-color="{top}"/><stop offset="1" stop-color="{bot}"/></linearGradient>'
+         f'<radialGradient id="{g}v" cx=".5" cy=".42" r=".85">'
+         f'<stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>'
+         f'<filter id="{g}n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/>'
+         f'<feColorMatrix type="saturate" values="0"/></filter></defs>'
+         f'<rect width="600" height="800" fill="url(#{g})"/>']
+    if comp == "moon":
+        if hero:
+            # Poster: sun right-of-centre over the standfirst
+            # column, headline lower-left; ring + raised ridges
+            # fill the void (100svh kept). No hero birds: they
+            # collided with the ghost numeral/nav.
+            mx, my, mr = 392, 302, 146
+            s.append('<g class="moon-drift">'
+                     f'<circle cx="{mx}" cy="{my}" r="{mr+52}" fill="none" stroke="{bri}" stroke-width="2" opacity=".4"/>'
+                     f'<circle cx="{mx}" cy="{my}" r="{mr+34}" fill="{acc}" opacity=".24"/>'
+                     f'<circle cx="{mx}" cy="{my}" r="{mr}" fill="{acc}"/>'
+                     f'<circle cx="{mx-mr*.22}" cy="{my-mr*.28}" r="{mr*.82}" fill="{bri}" opacity=".9"/>'
+                     f'<circle cx="{mx-mr*.35}" cy="{my-mr*.2}" r="{mr*.13}" fill="{acc}" opacity=".3"/>'
+                     f'<circle cx="{mx+mr*.3}" cy="{my+mr*.35}" r="{mr*.08}" fill="{acc}" opacity=".26"/></g>')
+        else:
+            mx, my, mr = rng.choice([(300, 270, 185), (410, 220, 140),
+                                     (190, 240, 150), (350, 300, 160),
+                                     (240, 210, 128)])
+            mx += rng.uniform(-18, 18); my += rng.uniform(-16, 16)
+            mr += rng.uniform(-14, 14)
+            s.append(f'<circle cx="{mx}" cy="{my}" r="{mr+34}" fill="{acc}" opacity=".22"/>'
+                     f'<circle cx="{mx}" cy="{my}" r="{mr}" fill="{acc}"/>'
+                     f'<circle cx="{mx-mr*.22}" cy="{my-mr*.28}" r="{mr*.82}" fill="{bri}" opacity=".88"/>'
+                     f'<circle cx="{mx-mr*.35}" cy="{my-mr*.2}" r="{mr*.13}" fill="{acc}" opacity=".28"/>'
+                     f'<circle cx="{mx+mr*.3}" cy="{my+mr*.35}" r="{mr*.08}" fill="{acc}" opacity=".24"/>')
+        if not hero:
+            s.append(_birds(rng, sil))
+        s.append("".join(f'<circle cx="{rng.uniform(10,590):.0f}" cy="{rng.uniform(30,430):.0f}" r="{rng.uniform(.8,1.7):.1f}" fill="{_BONE}" opacity="{rng.uniform(.2,.5):.2f}"/>' for _ in range(34 if hero else 26)))
+        ridges = ([(438, 46, acc, .52), (502, 54, sil, .86),
+                   (566, 58, sil, 1)] if hero else
+                  [(470, 55, acc, .38), (560, 65, sil, .72),
+                   (660, 70, sil, 1)])
+        for y, amp, fill, op in ridges:
+            s.append(f'<path d="{_ridge(rng, y, amp)}" fill="{fill}" opacity="{op}"/>')
+        py = 574 if hero else 668
+        s.append(_pine(rng.uniform(90, 160), py, 1.15, sil)
+                 + _pine(rng.uniform(440, 520), py + 26, .85, sil))
+    elif comp == "wave":
+        wx, wy, wr = (rng.uniform(400, 485), rng.uniform(140, 205),
+                      rng.uniform(70, 98))
+        s.append(f'<circle cx="{wx:.0f}" cy="{wy:.0f}" r="{wr+26:.0f}" fill="{acc}" opacity=".25"/><circle cx="{wx:.0f}" cy="{wy:.0f}" r="{wr:.0f}" fill="{bri}"/>')
+        s.append(_birds(rng, _BONE, hero=hero))
+        y0 = rng.uniform(352, 402)
+        for i in range(7):
+            y = y0 + i * 62
+            r = 120 - i * 8
+            s.append("".join(
+                f'<path d="M{x},{y} a{r},{r} 0 0 1 {2*r},0" fill="none" '
+                f'stroke="{bri if i % 2 else acc}" stroke-width="{13-i}" '
+                f'opacity="{.95-i*.1}"/>'
+                for x in range(-140, 640, 2 * r - 18)))
+        s.append("".join(f'<circle cx="{rng.uniform(20,580):.0f}" cy="{rng.uniform(330,760):.0f}" r="{rng.uniform(2,5):.0f}" fill="{_BONE}" opacity=".35"/>' for _ in range(26)))
+        s.append(f'<path d="{_ridge(rng, 742, 26)}" fill="{sil}"/>')
+    elif comp == "slash":
+        sx, sy, sr, srot = (rng.uniform(262, 338), rng.uniform(292, 362),
+                            rng.uniform(178, 228), rng.uniform(-58, -18))
+        s.append(f'<circle cx="{sx:.0f}" cy="{sy:.0f}" r="{sr:.0f}" fill="none" stroke="{acc}" stroke-width="26" stroke-dasharray="1180 180" stroke-linecap="round" opacity=".8" transform="rotate({srot:.0f} {sx:.0f} {sy:.0f})"/>')
+        s.append(f'<path d="M-40,620 L640,120 L640,205 L-40,730 Z" fill="{_BONE}"/>'
+                 f'<path d="M-40,730 L640,205 L640,238 L-40,772 Z" fill="{acc}"/>')
+        for _ in range(14):
+            x, y = rng.uniform(40, 560), rng.uniform(120, 680)
+            ln = rng.uniform(24, 90)
+            s.append(f'<path d="M{x:.0f},{y:.0f} l{ln:.0f},{-ln*.62:.0f} l{-ln*.25:.0f},{ln*.18:.0f} Z" fill="{bri}" opacity="{rng.uniform(.4,.95):.2f}"/>')
+        s.append(f'<path d="{_ridge(rng, 716, 34)}" fill="{sil}"/>')
+    elif comp == "enso":
+        if hero:  # shrunk, right-of-title; seal sits inside (cover_svg)
+            ex, ey, er, erot, esw = 376, 268, 106, 118, 22
+        else:
+            ex, ey = rng.uniform(268, 332), rng.uniform(292, 344)
+            er, erot, esw = rng.uniform(178, 222), rng.uniform(86, 150), 34
+        dash = er * 6.283
+        s.append(f'<circle cx="{ex:.0f}" cy="{ey:.0f}" r="{er:.0f}" fill="none" stroke="{bri}" stroke-width="{esw}" stroke-dasharray="{dash*.82:.0f} {dash*.18:.0f}" stroke-linecap="round" transform="rotate({erot:.0f} {ex:.0f} {ey:.0f})"/>'
+                 f'<circle cx="{ex:.0f}" cy="{ey:.0f}" r="{er:.0f}" fill="none" stroke="{acc}" stroke-width="{esw}" stroke-dasharray="{dash*.22:.0f} {dash*.78:.0f}" stroke-linecap="round" transform="rotate({erot:.0f} {ex:.0f} {ey:.0f})" opacity=".85"/>')
+        mx0 = ex - er * .86
+        s.append(f'<path d="M{mx0:.0f},{ey+er*1.16:.0f} L{ex-er*.18:.0f},{ey+er*.36:.0f} L{ex+er*.18:.0f},{ey+er*.76:.0f} L{ex+er*.52:.0f},{ey+er*.4:.0f} L{ex+er*.9:.0f},{ey+er*1.16:.0f} Z" fill="{sil}"/>'
+                 f'<path d="M{ex-er*.18:.0f},{ey+er*.36:.0f} L{ex:.0f},{ey+er*.58:.0f} L{ex+er*.18:.0f},{ey+er*.76:.0f} L{ex+er*.03:.0f},{ey+er*.64:.0f} L{ex-er*.09:.0f},{ey+er*.72:.0f} Z" fill="{_BONE}" opacity=".9"/>')
+        zone = ((ex - 52, ey - 88, 6), (ex - 14, ey - 62, 5),
+                (ex - 78, ey - 48, 4)) if hero else None
+        s.append(_birds(rng, _BONE, hero=hero, zone=zone))
+        s.append(f'<path d="{_ridge(rng, 640, 40)}" fill="{sil}"/>')
+    elif comp == "gate":
+        gx, gy, gr = (rng.uniform(262, 338), rng.uniform(298, 356),
+                      rng.uniform(128, 164))
+        s.append(f'<circle cx="{gx:.0f}" cy="{gy:.0f}" r="{gr+32:.0f}" fill="{acc}" opacity=".25"/><circle cx="{gx:.0f}" cy="{gy:.0f}" r="{gr:.0f}" fill="{bri}"/>')
+        s.append(f'<g fill="{sil}"><rect x="92" y="196" width="416" height="34" rx="6"/><rect x="128" y="268" width="344" height="24"/>'
+                 f'<rect x="158" y="196" width="40" height="430"/><rect x="402" y="196" width="40" height="430"/>'
+                 f'<rect x="282" y="230" width="36" height="62"/></g>')
+        for i in range(4):
+            w = 300 + i * 74
+            s.append(f'<rect x="{300-w/2}" y="{626+i*38}" width="{w}" height="26" fill="{sil}" opacity="{1-i*.14}"/>')
+        s.append(_pine(84, 660, 1.0, sil) + _pine(522, 680, .8, sil))
+    elif comp == "rain":
+        rx, ry, rr = (rng.uniform(420, 500), rng.uniform(138, 208),
+                      rng.uniform(46, 68))
+        s.append(f'<circle cx="{rx:.0f}" cy="{ry:.0f}" r="{rr+38:.0f}" fill="{acc}" opacity=".3"/><circle cx="{rx:.0f}" cy="{ry:.0f}" r="{rr:.0f}" fill="{bri}"/>')
+        for _ in range(60):
+            x, y, ln = rng.uniform(-40, 620), rng.uniform(0, 700), rng.uniform(34, 86)
+            s.append(f'<line x1="{x:.0f}" y1="{y:.0f}" x2="{x-ln*.28:.0f}" y2="{y+ln:.0f}" stroke="{bri}" stroke-width="2.4" opacity="{rng.uniform(.25,.7):.2f}"/>')
+        s.append(f'<path d="M40,560 L300,448 L560,560 L516,560 L300,478 L84,560 Z" fill="{sil}"/>'
+                 f'<rect x="150" y="560" width="300" height="240" fill="{sil}"/>'
+                 f'<rect x="262" y="612" width="76" height="104" fill="{bri}"/>'
+                 f'<path d="M262,612 h76 M300,612 v104 M262,664 h76" stroke="{sil}" stroke-width="6"/>')
+        s.append("".join(f'<ellipse cx="{rng.uniform(30,570):.0f}" cy="{rng.uniform(742,788):.0f}" rx="{rng.uniform(16,44):.0f}" ry="5" fill="none" stroke="{bri}" stroke-width="2" opacity=".55"/>' for _ in range(9)))
+    elif comp == "cliff":
+        for i in range(6):
+            x = 60 + i * 46
+            s.append(f'<path d="M{x},800 L{x+120},800 L{x+70},{150+i*46} L{x-30},{230+i*40} Z" fill="{sil}" opacity="{.45+i*.11}"/>')
+        cx2, cy2, cr = (rng.uniform(408, 492), rng.uniform(162, 232),
+                        rng.uniform(84, 118))
+        s.append(f'<circle cx="{cx2:.0f}" cy="{cy2:.0f}" r="{cr:.0f}" fill="{bri}"/>')
+        for i, y in enumerate([330, 440, 552]):
+            s.append(f'<rect x="-20" y="{y}" width="640" height="{34+i*10}" fill="{_BONE}" opacity="{.13-i*.03}"/>')
+        s.append(_pine(rng.uniform(352, 432), rng.uniform(398, 448),
+                       rng.uniform(1.05, 1.45), sil))
+        s.append(_birds(rng, sil, hero=hero))
+    else:  # stairs / eclipse
+        tx, ty, tr = (rng.uniform(264, 336), rng.uniform(222, 286),
+                      rng.uniform(132, 172))
+        s.append(f'<circle cx="{tx:.0f}" cy="{ty:.0f}" r="{tr:.0f}" fill="none" stroke="{bri}" stroke-width="30"/>'
+                 f'<circle cx="{tx:.0f}" cy="{ty:.0f}" r="{tr-30:.0f}" fill="{sil}"/>'
+                 f'<circle cx="{tx:.0f}" cy="{ty:.0f}" r="{tr+38:.0f}" fill="none" stroke="{acc}" stroke-width="3" stroke-dasharray="4 14"/>')
+        for i in range(8):
+            s.append(f'<rect x="{86+i*54}" y="{700-i*52}" width="{514-i*54}" height="52" fill="{sil}" opacity="{.55+i*.06}"/>')
+        s.append(f'<circle cx="472" cy="322" r="11" fill="{_BONE}"/><path d="M472,334 L446,428 L498,428 Z" fill="{_BONE}" opacity=".92"/><path d="M472,334 L446,428 L472,428 Z" fill="{acc}" opacity=".8"/><path d="M446,428 L420,398" stroke="{_BONE}" stroke-width="5" stroke-linecap="round"/>')
+    s.append(f'<rect width="600" height="800" fill="url(#{g}v)"/>'
+             f'<rect width="600" height="800" filter="url(#{g}n)" '
+             f'opacity="{".13" if hero else ".08"}"/>')
+    return "".join(s)
+
+
+def cover_svg(a, art_only=False, comp=None, vb="0 0 600 800",
+              cls="cover-art", hero=False, standalone=False,
+              seal_units=34):
+    """Inline volume cover. Lettering carries lane/date/title/volume;
+    verdict counts live once, as pills beside the cover (A1 defect
+    fix: no triple statement). Decorative inside links: aria-hidden."""
+    _UID[0] += 1
+    comp = _comp_for(a, comp)
+    inner = _cover_art(a, comp, _UID[0], hero=hero)
+    extra = ""
+    if not art_only:
+        bri = _COVER_PAL[a["lane"]][3]
+        title = str(a["title"]).strip().strip('"').upper()
+        lines = textwrap.wrap(title, width=17) or [title]
+        if len(lines) > 3:
+            lines = textwrap.wrap(title, width=21)
+            fs = 40
+        else:
+            fs = 54 if max(len(x) for x in lines) <= 15 else 46
+        while len(lines) > 4 and fs > 30:  # shrink, never truncate
+            fs -= 4
+            lines = textwrap.wrap(title, width=max(17, int(900 / fs)))
+        while fs > 30 and max(len(x) for x in lines) * 0.42 * fs > 500:
+            fs -= 2
+        ty = 800 - 118 - (len(lines) - 1) * (fs + 6)
+        tspans = "".join(
+            f'<tspan x="44" dy="{0 if i == 0 else fs + 6}">'
+            f'{html.escape(x)}</tspan>' for i, x in enumerate(lines))
+        d = datetime.date.fromisoformat(str(a["date"]))
+        lane_date = (f'{LANE_SHORT[a["lane"]].upper()} — '
+                     f'{d.day} {d.strftime("%b %Y").upper()}')
+        vol = _VOL.get(a["slug"], 1)
+        extra = (
+            f'<rect x="0" y="{ty-64}" width="600" height="{800-ty+64}" fill="#060504" opacity=".72"/>'
+            f'<rect x="44" y="{ty-64}" width="64" height="7" fill="{bri}"/>'
+            f'<text x="44" y="{ty-26}" font-family="Oswald,\'Arial Narrow\',sans-serif" font-size="21" letter-spacing="4" fill="{bri}">{html.escape(lane_date)}</text>'
+            f'<text x="44" y="{ty+fs-8}" font-family="Oswald,\'Arial Narrow\',sans-serif" font-weight="600" font-size="{fs}" letter-spacing=".5" fill="{_BONE}">{tspans}</text>'
+            f'<rect x="44" y="736" width="512" height="1.5" fill="{_ASH}" opacity=".4"/>'
+            f'<text x="44" y="766" font-family="Oswald,\'Arial Narrow\',sans-serif" font-size="19" letter-spacing="3" fill="{_ASH}">ALDEN AI BRIEFS</text>'
+            f'<text x="556" y="766" text-anchor="end" font-family="Oswald,\'Arial Narrow\',sans-serif" font-size="20" letter-spacing="2" fill="{_ASH}">№ {vol:02d}</text>'
+            f'<g transform="rotate(6 522 84)"><rect x="492" y="54" width="60" height="60" rx="7" fill="#9E2A1B"/>'
+            f'<rect x="497" y="59" width="50" height="50" rx="5" fill="none" stroke="#F3E7CE" stroke-opacity=".45" stroke-width="1.4"/>'
+            f'<text x="522" y="98" text-anchor="middle" font-family="Oswald,\'Arial Narrow\',sans-serif" font-weight="700" font-size="34" fill="{_BONE}">{LANE_LETTER[a["lane"]]}</text></g>'
+            f'<text transform="rotate(90 566 300)" x="566" y="300" text-anchor="middle" font-family="Oswald,\'Arial Narrow\',sans-serif" font-size="17" letter-spacing="7" fill="{_BONE}" opacity=".75">ALDEN AI BRIEFS</text>')
+    if hero and comp != "moon":
+        vol = _VOL.get(a["slug"], 1)
+        if comp == "enso":
+            hx, hy = 376, 268
+        else:
+            hx, hy = 486, 196
+        u = seal_units
+        extra += (
+            f'<g transform="rotate(6 {hx} {hy-u//2})">'
+            f'<rect x="{hx-u/2:.0f}" y="{hy-u:.0f}" width="{u}" height="{u}" rx="5" fill="#9E2A1B"/>'
+            f'<rect x="{hx-u/2+3:.0f}" y="{hy-u+3:.0f}" width="{u-6}" height="{u-6}" rx="4" fill="none" stroke="#F3E7CE" stroke-opacity=".45" stroke-width="1.2"/>'
+            f'<text x="{hx}" y="{hy-u/2+u*.22:.0f}" text-anchor="middle" '
+            f'font-family="Oswald,\'Arial Narrow\',sans-serif" '
+            f'font-weight="700" font-size="{u*.56:.0f}" fill="{_BONE}">'
+            f'{LANE_LETTER[a["lane"]]}</text></g>'
+            f'<text x="{hx}" y="{hy+u*.62:.0f}" text-anchor="middle" '
+            f'font-family="Oswald,\'Arial Narrow\',sans-serif" '
+            f'font-size="{max(12, u*.42):.0f}" letter-spacing="2" '
+            f'fill="{_ASH}">№ {vol:02d}</text>')
+    xmlns = ' xmlns="http://www.w3.org/2000/svg"' if standalone else ""
+    return (f'<svg class="{cls}"{xmlns} viewBox="{vb}" '
+            f'preserveAspectRatio="xMidYMid slice" aria-hidden="true" '
+            f'focusable="false">{inner}{extra}</svg>')
+
+
+def cover_url(a, art=False, comp=None):
+    if comp:
+        return f"{_asset_root()}/covers/{a['slug']}-{comp}-art.svg"
+    return (f"{_asset_root()}/covers/{a['slug']}"
+            f"{'-art' if art else ''}.svg")
+
+
+def _data_attrs(a):
+    cad = cadence(a)
+    verdicts = " ".join(k for k in ("try", "watch")
+                        if verdict_count(a, k)) or "skip"
+    return (f'data-card data-lane="{a["lane"]}" '
+            f'data-cadence="{cad.split()[0].lower()}" '
+            f'data-verdict="{"try" if verdict_count(a, "try") else "watch"}" '
+            f'data-v="{verdicts}" '
+            f'data-tags="{" ".join(tag_slug(t) for t in _tags(a))}" '
+            f'data-t="{html.escape(str(a["title"]) + " " + LANE_SHORT[a["lane"]], quote=True)}"')
 
 
 def card(a, heading=3, lead=False):
-    emoji, name, color, _dark = LANES[a["lane"]]
     dek = _scalar(a.get("dek") or "")
-    dek_html = f"<p>{html.escape(dek)}</p>" if dek else ""
-    cls = "card lead" if lead else "card"
+    dek_html = f'<p class="dek">{html.escape(dek)}</p>' if dek else ""
     cad = cadence(a)
-    cad_html = (f'<span class="cadence">{cad}</span>'
-                if cad != "Daily" else "")
-    tags = _tags(a)
-    tag_html = ("".join(f"<span>{html.escape(t)}</span>" for t in tags[:3]))
-    tag_row = f'<div class="tagrow">{tag_html}</div>' if tag_html else ""
-    data = (f'data-card data-lane="{a["lane"]}" '
-            f'data-cadence="{cad.split()[0].lower()}" '
-            f'data-verdict="{"try" if verdict_count(a, "try") else "watch"}" '
-            f'data-tags="{" ".join(tag_slug(t) for t in tags)}"')
-    return f"""<article class="{cls} lane-{a['lane']}" {data}>
-<img class="cover" src="{cover_url(a)}" alt="" loading="lazy" width="800" height="450">
-<div class="meta">
-<span class="lane-name">{LANE_SHORT[a['lane']]}</span>{cad_html}
-<time datetime="{a['date']}">{_fmt_date(a['date'])}</time></div>
-<h{heading}><a class="card-link" href="{article_url(a)}">{html.escape(str(a['title']))}</a></h{heading}>
-{dek_html}{tag_row}<div class="chips">{chips(a)}</div></article>"""
+    cad_note = (f'<p class="card-cad"><span class="cadence">{cad}</span>'
+                f'<time datetime="{a["date"]}">{_fmt_date(a["date"])}</time></p>'
+                if cad != "Daily" else
+                f'<time class="sr-only" datetime="{a["date"]}">'
+                f'{_fmt_date(a["date"])}</time>')
+    return f"""<article class="card rv lane-{a['lane']}" {_data_attrs(a)}>
+<div class="artbox">{cover_svg(a)}</div>
+<h{heading} class="sr-only"><a href="{article_url(a)}">{html.escape(str(a['title']))}</a></h{heading}>
+{cad_note}{dek_html}<div class="foot-chips">{vpills(a)}</div></article>"""
+
+
+def tile(a, span):
+    """Wall tile: s6 feature (art + overlay) or s3 portrait volume."""
+    if span == "s6":
+        dek = _scalar(a.get("dek") or "")
+        d = datetime.date.fromisoformat(str(a["date"]))
+        meta = (f'{LANE_SHORT[a["lane"]]} · {d.day} {d.strftime("%b %Y")} '
+                f'· № {_VOL.get(a["slug"], 1):02d}')
+        return (f'<a class="tile s6 rv" href="{article_url(a)}" '
+                f'{_data_attrs(a)}>{cover_svg(a, art_only=True, vb="0 150 600 420")}'
+                f'<span class="chrome-seal" aria-hidden="true">'
+                f'{LANE_LETTER[a["lane"]]}</span>'
+                f'<span class="chrome-vert" aria-hidden="true">'
+                f'Alden AI Briefs</span>'
+                f'<span class="ovl"><span class="meta">{meta}</span>'
+                f'<h3>{html.escape(str(a["title"]))}</h3>'
+                + (f'<p>{html.escape(dek)}</p>' if dek else "")
+                + '</span></a>')
+    return (f'<a class="tile s3 rv" href="{article_url(a)}" '
+            f'aria-label="{html.escape(str(a["title"]), quote=True)}" '
+            f'{_data_attrs(a)}>{cover_svg(a)}</a>')
+
+
+def ledger(arts, lane_label=True):
+    rows = []
+    for a in arts:
+        d = datetime.date.fromisoformat(str(a["date"]))
+        label = LANE_SHORT[a["lane"]]
+        if cadence(a) != "Daily":
+            label += " " + cadence(a).split()[0].lower()
+        rows.append(
+            f'<a href="{article_url(a)}">'
+            f'<span class="lmeta"><span class="ld">{d.day} '
+            f'{d.strftime("%b")}</span>'
+            f'<span class="ll">{label if lane_label else ""}</span></span>'
+            f'<span class="lt">{html.escape(str(a["title"]))}</span>'
+            f'<span class="lc">{vpills(a)}</span></a>')
+    return f'<div class="ledger glass rv">{"".join(rows)}</div>'
+
+
+def fbar(target, buttons, search=True, count_total=None,
+         count_unit="briefs"):
+    """A2 filter/search bar. buttons: [(value, label)]."""
+    btns = "".join(
+        f'<button type="button" data-f="{v}" '
+        f'aria-pressed="{"true" if i == 0 else "false"}">{label}</button>'
+        for i, (v, label) in enumerate(buttons))
+    search_html = ('<input type="search" data-q placeholder="Search titles" '
+                   'aria-label="Search titles">' if search else "")
+    count_html = (f'<span class="filter-count" data-fbar-count '
+                  f'data-fbar-unit="{count_unit}">'
+                  f'{count_total} of {count_total} {count_unit}</span>'
+                  if count_total is not None else "")
+    return (f'<div class="fbar glass" data-filterbar="{target}" '
+            f'role="group" aria-label="Filter briefs">{btns}'
+            f'{search_html}{count_html}</div>'
+            '<p class="empty" data-fbar-empty hidden>'
+            'No briefs match. Clear the search or pick another filter.</p>')
 
 
 # ----------------------------------------------------------------- RSS
@@ -3049,12 +3800,9 @@ def _toc(body_html):
 
 def _day_groups(arts, heading=2, lead_first=False, flat=False):
     if flat:
-        # No day-head rows: a 1-brief day stranded its card in a 4-col
-        # row (pass-3 defect). Date prints on each card; rows fill.
         return ('<div class="grid flat">'
                 + "".join(card(a, heading) for a in arts)
                 + "</div>") if arts else ""
-
     """Cards grouped by date, newest first (articles pre-sorted)."""
     out, i = [], 0
     while i < len(arts):
@@ -3064,13 +3812,12 @@ def _day_groups(arts, heading=2, lead_first=False, flat=False):
         cards = "".join(card(a, heading + 1, lead=lead_first and not out)
                         for a in group)
         out.append(
-            f'<section class="day"><h{heading}>{_rel_date(date)}'
+            f'<section class="day"><div class="day-head">'
+            f'<h{heading}>{_rel_date(date)}</h{heading}>'
             f'<span class="count">{_fmt_date(date)} · {len(group)} brief'
-            f'{"s" if len(group) != 1 else ""}</span></h{heading}>'
-            f'<div class="grid{" today" if lead_first and len(out) == 0 else ""}">'
-            f"{cards}</div></section>")
+            f'{"s" if len(group) != 1 else ""}</span></div>'
+            f'<div class="grid">{cards}</div></section>')
     return "".join(out)
-
 
 def _headers():
     return """\
@@ -3097,7 +3844,7 @@ def _headers():
 def favicon_ico():
     """64x64 ICO wrapping a PNG (cobalt square, white A) so clients
     that request /favicon.ico get 200, not a 14 KB 404 page."""
-    size, cobalt, white = 64, (169, 44, 34), (255, 243, 218)
+    size, cobalt, white = 64, (158, 42, 27), (243, 231, 206)
     px = bytearray(bytes(cobalt) * size * size)
     glyph = (".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#")
     cell = 7
@@ -3122,7 +3869,10 @@ def favicon_ico():
                           len(png), 6 + 16) + png)
 
 
-def filter_bar(articles, lane=True, cadence_f=True, verdict=True, unit="briefs", total=None):
+def filter_bar(articles, lane=True, cadence_f=True, verdict=True,
+               unit="briefs", total=None):
+    """Select-variant glass filter bar (archive/topics/digests/tries);
+    query-param state (?lane=&cadence=&verdict=) is unchanged."""
     opts = []
     if lane:
         o = "".join(f'<option value="{k}">{LANE_SHORT[k]}</option>'
@@ -3142,14 +3892,12 @@ def filter_bar(articles, lane=True, cadence_f=True, verdict=True, unit="briefs",
                     '<option value="try">Has a try</option>'
                     '<option value="watch">Watch-only</option>'
                     '</select></label>')
-    return ('<div class="filter-bar">' + "".join(opts)
+    n = total if total is not None else len(articles)
+    return ('<div class="fbar fbar-select glass">' + "".join(opts)
             + f'<span class="filter-count" data-filter-count '
-              f'data-unit="{unit}">'
-              f'{total if total is not None else len(articles)} of '
-              f'{total if total is not None else len(articles)} {unit}</span></div>'
+              f'data-unit="{unit}">{n} of {n} {unit}</span></div>'
             '<p class="empty" data-filter-empty hidden>'
             'No briefs match those filters.</p>')
-
 
 _VERDICT_RE = re.compile(
     r"^\*\*Verdict: (try(?: first| second| third)?|watch),?\s*"
@@ -3168,6 +3916,20 @@ def verdict_items(a, kind="try"):
     return out
 
 
+def picks_all(a):
+    """Ordered (kind, name, effort, evidence) try+watch picks parsed
+    from verdict lines -- the article sidebar's data. Label-only
+    where the body carries no outcome/trigger (never fabricated)."""
+    body = clean_body(a["body"], str(a["title"]), a["lane"])
+    out = []
+    for verdict, name, effort, evidence in _VERDICT_RE.findall(body):
+        clean = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", name)
+        clean = re.sub(r"[*_`]", "", clean).strip()
+        out.append(("try" if verdict.startswith("try") else "watch",
+                    clean, effort.strip(), evidence.strip()))
+    return out
+
+
 def build_into(out, articles, source_hashes=None):
     (out / "articles").mkdir(parents=True)
     (out / "lanes").mkdir()
@@ -3175,22 +3937,44 @@ def build_into(out, articles, source_hashes=None):
     (out / "assets").mkdir()
     (out / "topics").mkdir()
     (out / "covers").mkdir()
+    # Volume numbers: newest highest, oldest № 01 (prototype rule).
+    _VOL.clear()
+    _VOL.update({a["slug"]: len(articles) - i
+                 for i, a in enumerate(articles)})
+    latest = str(articles[0]["date"]) if articles else ""
+    today_arts = [a for a in articles if str(a["date"]) == latest]
+    today_display = sorted(today_arts,
+                           key=lambda a: DISPLAY_ORDER.index(a["lane"]))
+    _MOTIFS.clear()
+    _MOTIFS.update(assign_motifs(articles, today_display))
+    _TODAY_MOTIFS.clear()
+    _TODAY_MOTIFS.update({a["slug"]: _MOTIFS[a["slug"]]
+                          for a in today_display})
+    _SITE_STATS.update(
+        briefs=len(articles),
+        latest=_fmt_date(latest) if latest else "")
     href, digest = css_href()
-    css_text = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S) + lane_css()
     (out / "assets" / f"site-{digest}.css").write_text(
-        css_text, encoding="utf-8")
+        css_text(), encoding="utf-8")
     (out / "assets" / f"app-{app_js_href()[1]}.js").write_text(
         APP_JS, encoding="utf-8")
+    for filename, raw in _font_files():
+        (out / "assets" / filename).write_bytes(raw)
     (out / "_headers").write_text(_headers(), encoding="utf-8")
     (out / "favicon.ico").write_bytes(favicon_ico())
     for a in articles:
         (out / "covers" / f"{a['slug']}.svg").write_text(
-            cover_svg(a), encoding="utf-8")
+            cover_svg(a, standalone=True), encoding="utf-8")
         (out / "covers" / f"{a['slug']}-art.svg").write_text(
-            cover_svg(a, art_only=True), encoding="utf-8")
+            cover_svg(a, art_only=True, standalone=True), encoding="utf-8")
+        for comp in COMPS:  # search/tries +-4 re-pick variants
+            (out / "covers" / f"{a['slug']}-{comp}-art.svg").write_text(
+                cover_svg(a, art_only=True, comp=comp, standalone=True),
+                encoding="utf-8")
+
+    # ---- Article pages: 88svh poster hero + prose/picks sidebar ----
     for idx, a in enumerate(articles):
         emoji, name, color, dark = LANES[a["lane"]]
-        author = ""
         tags = _tags(a)
         tags_html = ('<p class="tags"><span class="tags-label">Topics</span>'
                      + "".join(
@@ -3207,52 +3991,119 @@ def build_into(out, articles, source_hashes=None):
         read_min = max(1, round(words / 220))
         body_html = md_to_html(clean_body(a["body"], str(a["title"]),
                                           a["lane"]))
-        # Prev = newer, next = older (articles sorted newest first).
-        pager = ""
+        # Sparing brush: one under each prose h2 (A3).
+        body_html = re.sub(r'(<h2 id="[^"]+">.*?</h2>)',
+                           lambda m: m.group(1) + brush(),
+                           body_html, flags=re.S)
         links = []
-        if idx > 0:
-            n = articles[idx - 1]
-            links.append(f'<a href="{article_url(n)}"><span class="dir">'
-                         f'Newer brief</span><span class="t">'
-                         f'{html.escape(str(n["title"]))}</span></a>')
-        if idx + 1 < len(articles):
-            n = articles[idx + 1]
-            links.append(f'<a href="{article_url(n)}"><span class="dir">'
-                         f'Older brief</span><span class="t">'
-                         f'{html.escape(str(n["title"]))}</span></a>')
-        if links:
-            pager = f'<nav class="pager" aria-label="More briefs">{"".join(links)}</nav>'
+        for n, label in ((articles[idx - 1], "Newer brief")
+                         if idx > 0 else (None, ""),
+                         (articles[idx + 1], "Older brief")
+                         if idx + 1 < len(articles) else (None, "")):
+            if n is None:
+                continue
+            ndek = _scalar(n.get("dek") or "")
+            links.append(
+                f'<a href="{article_url(n)}">'
+                f'<span class="artbox">{cover_svg(n, art_only=True)}</span>'
+                f'<span><span class="dir">{label}</span>'
+                f'<span class="t">{html.escape(str(n["title"]))}</span>'
+                + (f'<span class="dek">{html.escape(ndek)}</span>'
+                   if ndek else "")
+                + f'<span class="meta">{LANE_SHORT[n["lane"]]} · '
+                  f'{_fmt_date(n["date"])}</span>'
+                  f'<span class="foot-chips">{vpills(n)}</span>'
+                  f'</span></a>')
+        pager = (f'<nav class="pager" aria-label="More briefs">'
+                 f'{"".join(links)}</nav>' if links else "")
         tagset = {tag_slug(t) for t in tags}
         related = [x for x in articles if x is not a and
                    tagset & {tag_slug(t) for t in _tags(x)}]
         related.sort(key=lambda x: (
-            -len(tagset & {tag_slug(t) for t in _tags(x)}),
-            ))
+            -len(tagset & {tag_slug(t) for t in _tags(x)}),))
         more_arts = (related + [x for x in articles
                                 if x["lane"] == a["lane"]
                                 and x is not a and x not in related])[:4]
         more = ""
         if more_arts:
-            more = (f'<section class="more"><h2>Related briefs</h2>'
-                    f'<div class="grid">'
+            more = (f'<section class="blk">'
+                    + sec_head(f"More {LANE_SHORT[a['lane']]}",
+                               "Related volumes, newest first.", "壁")
+                    + '<div class="grid">'
                     + "".join(card(x, 3) for x in more_arts)
                     + "</div></section>")
         cad = cadence(a)
-        cad_html = (f'<span class="cadence">{cad}</span>'
-                    if cad != "Daily" else "")
-        body = f"""<nav class="crumbs" aria-label="Breadcrumb">
-<a href="{BASE}/">Latest</a><span aria-hidden="true">/</span>
-<a href="{BASE}/lanes/{a['lane']}">{LANE_SHORT[a['lane']]}</a>
-<span aria-hidden="true">/</span><span>{_fmt_date(a['date'])}</span></nav>
-<div class="article-layout">{_toc(body_html)}
-<article class="prose lane-{a['lane']}"><div class="meta">
-<span class="lane-name">{name}</span>{cad_html}
-<time datetime="{a['date']}">{_fmt_date(a['date'])}</time>
-<span>{read_min} min read</span>{updated_html}{author}</div>
+        # Sidebar: verdict dashboard (the one aggregate statement),
+        # the picks, same-day minis, contents.
+        counts = {k: verdict_count(a, k) for k in ("try", "watch", "skip")}
+        total = max(1, sum(counts.values()))
+        dash = (
+            '<div class="panel glass dash"><h2>Verdict dashboard</h2>'
+            '<div class="nums">'
+            + "".join(f'<div class="num {k}"><b>{counts[k]}</b>'
+                      f'<span>{k}</span></div>'
+                      for k in ("try", "watch", "skip"))
+            + '</div><div class="vbar" aria-hidden="true">'
+            + "".join(f'<i class="{k[0]}" '
+                      f'style="width:{counts[k] * 100 / total:.1f}%"></i>'
+                      for k in ("try", "watch", "skip"))
+            + "</div></div>")
+        picks = picks_all(a)
+        picks_html = ""
+        if picks:
+            rows = "".join(
+                f'<div class="pick-row"><span class="n">{i}</span>'
+                f'<span><b>{html.escape(pname)}</b>'
+                f'<small>Effort: {html.escape(effort)} · '
+                f'Evidence: {html.escape(evidence)}</small></span>'
+                f'<span class="vpill {kind}"><i></i>{kind}</span></div>'
+                for i, (kind, pname, effort, evidence)
+                in enumerate(picks, 1))
+            picks_html = (f'<div class="panel glass"><h2>The picks</h2>'
+                          f'{rows}</div>')
+        same_day = [x for x in articles
+                    if str(x["date"]) == str(a["date"]) and x is not a]
+        same_html = ""
+        if same_day:
+            minis = "".join(
+                f'<a class="mini" href="{article_url(x)}">'
+                f'<span class="artbox">{cover_svg(x, art_only=True)}</span>'
+                f'<span><b>{html.escape(str(x["title"]))}</b>'
+                f'<span>{LANE_SHORT[x["lane"]]} · '
+                f'{verdict_count(x, "try")} try · '
+                f'{verdict_count(x, "watch")} watch</span></span></a>'
+                for x in same_day[:3])
+            same_html = (f'<div class="panel glass">'
+                         f'<h2>Same day, other lanes</h2>{minis}</div>')
+        toc = _toc(body_html)
+        toc_html = (f'<div class="panel glass">{toc}</div>' if toc else "")
+        keep_html = ""
+        if more_arts:
+            kminis = "".join(
+                f'<a class="mini" href="{article_url(x)}">'
+                f'<span class="artbox">{cover_svg(x, art_only=True)}</span>'
+                f'<span><b>{html.escape(str(x["title"]))}</b>'
+                f'<span>{LANE_SHORT[x["lane"]]} · '
+                f'{verdict_count(x, "try")} try · '
+                f'{verdict_count(x, "watch")} watch · '
+                f'{verdict_count(x, "skip")} skip</span></span></a>'
+                for x in more_arts[:3])
+            keep_html = (f'<div class="panel glass keep">'
+                         f'<h2>Keep reading</h2>{kminis}</div>')
+        tag_chips = "".join(
+            f'<a class="chip" href="{BASE}/topics/{tag_slug(t)}">'
+            f'{html.escape(t)}</a>' for t in tags[:3])
+        body = f"""<div class="art-hero">{cover_svg(a, art_only=True, vb="0 40 600 520", hero=True, cls="cover-art hero-d")}{cover_svg(a, art_only=True, vb="85 40 380 520", hero=True, cls="cover-art hero-m", seal_units=26)}
+<div class="wrap in">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="{BASE}/">Latest</a><span aria-hidden="true">·</span><a href="{BASE}/lanes/{a['lane']}">{LANE_SHORT[a['lane']]}</a><span aria-hidden="true">·</span><span>№ {_VOL.get(a['slug'], 1):02d}</span></nav>
 <h1>{html.escape(str(a['title']))}</h1>
-{dek_html}<img class="article-cover" src="{cover_url(a)}" alt="" width="800" height="450"><div class="verdicts">{chips(a)}</div>
-{body_html}
-{tags_html}{pager}</article></div>{more}"""
+{dek_html}
+<div class="meta-bar"><span class="chip"><time datetime="{a['date']}">{_fmt_date(a['date'])}</time></span><span class="chip">By <b>Alden AI</b></span><span class="chip">{read_min} min read{updated_html}</span>{tag_chips}</div>
+</div></div>
+<div class="wrap"><div class="art-layout">
+<article class="prose lane-{a['lane']}">{body_html}{tags_html}{pager}</article>
+<aside class="side">{dash}{picks_html}{same_html}{toc_html}{keep_html}</aside>
+</div>{more}</div>"""
         (out / "articles" / f"{a['slug']}.html").write_text(page(
             str(a["title"]), body, color, f"feeds/{a['lane']}.xml",
             canonical=article_url(a), accent_dark=dark,
@@ -3266,38 +4117,87 @@ def build_into(out, articles, source_hashes=None):
                 _article_json_ld(a, name, tags, upd)) if x),
             current=a["lane"], current_exact=False, app_js=True),
             encoding="utf-8")
+
+    # ---- Lane pages ----
+    lane_comp = {"claude-code-agents": "gate",
+                 "skills-plugins-mcp": "enso",
+                 "design-ui-agents": "wave",
+                 "workflow-optimization": "rain"}
     for lane, (emoji, name, color, dark) in LANES.items():
         lane_arts = [a for a in articles if a["lane"] == lane]
         lane_tries = sum(verdict_count(a, "try") for a in lane_arts)
+        lane_watches = sum(verdict_count(a, "watch") for a in lane_arts)
         lane_tags = sorted({t for a in lane_arts for t in _tags(a)})
-        tag_links = " · ".join(
-            f'<a href="{BASE}/topics/{tag_slug(t)}">{html.escape(t)}</a>'
-            for t in lane_tags)
         tag_chips = "".join(
             f'<a class="pill" href="{BASE}/topics/{tag_slug(t)}">'
             f'{html.escape(t)}</a>' for t in lane_tags)
-        lane_body = (
-            f'<section class="lane-hero lane-{lane}">'
-            + (f'<img class="lane-hero-art" src="{cover_url(lane_arts[0])}" alt="" width="800" height="450">' if lane_arts else "")
-            + f'<div class="lane-hero-main"><p class="kicker">'
-            f'Lane</p><h1>{name}</h1>'
-            f'<p class="page-dek">{len(lane_arts)} briefs, newest first.</p>'
-            f'<div class="stat-row"><div><b>{len(lane_arts)}</b>'
-            f'<span>briefs</span></div><div><b>{lane_tries}</b>'
-            f'<span>tries</span></div><div><b>'
-            f'{sum(cadence(a) != "Daily" for a in lane_arts)}</b>'
-            f'<span>digest{'s' if sum(cadence(a) != 'Daily' for a in lane_arts) != 1 else ''}</span></div></div>'
+        hero_art = (cover_svg(lane_arts[0], art_only=True,
+                              comp=lane_comp[lane], vb="0 150 600 420")
+                    if lane_arts else "")
+        latest_chip = (f'<span class="chip">Updated '
+                       f'<b>{_fmt_date(lane_arts[0]["date"])}</b></span>'
+                       if lane_arts else "")
+        hero = (
+            f'<div class="lane-hero lane-{lane}">{hero_art}'
+            f'<div class="wrap in">'
+            f'<nav class="crumbs" aria-label="Breadcrumb">'
+            f'<a href="{BASE}/">Latest</a><span aria-hidden="true">·</span>'
+            f'<span>Lane</span></nav>'
+            f'<h1>{LANE_SHORT[lane]}</h1>'
+            f'<p class="dek">{LANE_DESC[lane]}</p>'
+            f'<div class="meta-bar">'
+            f'<span class="chip"><b>{len(lane_arts)}</b> briefs</span>'
+            f'<span class="vpill try"><i></i>{lane_tries} tries</span>'
+            f'<span class="vpill watch"><i></i>{lane_watches} watches</span>'
+            f'{latest_chip}</div>'
             f'<nav class="browse" aria-label="Lane actions">'
             f'<a href="{BASE}/tries?lane={lane}">Tries in this lane</a>'
             f'<a href="{BASE}/feeds/{lane}.xml">RSS for this lane</a>'
             f'<a href="{BASE}/topics">All topics</a></nav>'
-            + (f'<p class="tags"><span class="tags-label">Topics</span>'
-               f'{tag_chips}</p>' if tag_chips else "")
-            + '</div></section>'
-            + '<div data-filter-root>'
-            + filter_bar(lane_arts, lane=False)
-            + (_day_groups(lane_arts, heading=2, flat=True)
-               or "<p>No articles yet.</p>") + "</div>")
+            f'</div></div>')
+        sections = []
+        if lane_arts:
+            row = lane_arts[:3]
+            tiles = tile(row[0], "s6") + "".join(
+                tile(x, "s3") for x in row[1:])
+            sections.append(
+                '<section class="blk" style="padding-top:10px">'
+                + sec_head("Latest volume",
+                           f'{_fmt_date(row[0]["date"])} · '
+                           f'{html.escape(str(row[0]["title"]))}', "今")
+                + f'<div class="wall">{tiles}</div></section>')
+            shelf = lane_arts[3:11]
+            if shelf:
+                sections.append(
+                    '<section class="blk">'
+                    + sec_head("The shelf",
+                               f"{LANE_SHORT[lane]} briefs, newest first.",
+                               "壁")
+                    + fbar(".shelf-card",
+                           [("all", "All briefs"), ("try", "With a try"),
+                            ("watch", "With a watch")],
+                           count_total=len(shelf),
+                           count_unit="on shelf")
+                    + '<div class="shelf-grid">'
+                    + "".join(card(x, 3).replace(
+                        'class="card rv', 'class="card shelf-card rv', 1)
+                        for x in shelf)
+                    + "</div></section>")
+            sections.append(
+                '<section class="blk">'
+                + sec_head("Every verdict",
+                           "The full lane ledger, weekly digest included.",
+                           "録")
+                + ledger(lane_arts) + "</section>")
+            if tag_chips:
+                sections.append(
+                    '<section class="blk">'
+                    + sec_head("Topics", "", "道")
+                    + f'<p class="tags">{tag_chips}</p></section>')
+        else:
+            sections.append('<section class="blk">'
+                            '<p class="empty">No articles yet.</p></section>')
+        lane_body = hero + '<div class="wrap">' + "".join(sections) + "</div>"
         (out / "lanes" / f"{lane}.html").write_text(page(
             name, lane_body, color, f"feeds/{lane}.xml",
             canonical=f"{BASE}/lanes/{lane}",
@@ -3307,79 +4207,225 @@ def build_into(out, articles, source_hashes=None):
             lane_arts, f"{SITE} — {name}", f"{BASE}/lanes/{lane}",
             f"{BASE}/feeds/{lane}.xml", f"{name} briefs from {SITE}.",
             LANE_FEED_CAP), encoding="utf-8")
+
+    # ---- Index: full poster hero, today, try-first, wall, lanes,
+    #      ledger ----
     if articles:
-        latest = str(articles[0]["date"])
-        today_arts = [a for a in articles if str(a["date"]) == latest]
         earlier = [a for a in articles if str(a["date"]) != latest]
-        tries = sum(int(_scalar(a.get("try", 0)) or 0) for a in today_arts)
-        today_try_rows = "".join(
-            f'<li><a href="{article_url(a)}"><span>{html.escape(n)}</span>'
-            f'<small>{LANE_SHORT[a["lane"]]}</small></a></li>'
-            for a in today_arts for n, _e, _v in verdict_items(a, "try"))
-        hero = f"""<section class="hero"><div class="hero-main">
-<p class="kicker">{_fmt_date(latest)} · {len(today_arts)} briefs · {tries} to try</p>
-<h1>{_rel_date(latest)}&rsquo;s briefs</h1>
-<p class="tagline">{TAGLINE} Verdicts first, evidence attached,
-nothing padded.</p>
-<nav class="browse" aria-label="Browse">
-<a href="{BASE}/tries"><strong>{tries}</strong> tries today</a>
-<a href="{BASE}/topics">Browse topics</a>
-<a href="{BASE}/digests">Weekly digests</a>
-<a href="{BASE}/search">Search briefs</a></nav></div>
-<aside class="hero-tries" aria-label="Tries in the latest briefs">
-<h2>Worth trying</h2><ul>{today_try_rows or "<li>Quiet day.</li>"}</ul>
-</aside></section>
-<div class="grid today">{"".join(card(a, 2, lead=True) for a in today_arts)}</div>
-<section class="lane-panels" aria-label="Lanes">{"".join(
-    f'<a class="lane-panel lane-{k}" href="{BASE}/lanes/{k}">'
-    + (f'<img class="panel-art" src="{cover_url(next(x for x in articles if x["lane"] == k), art=True)}" alt="" loading="lazy" width="800" height="450">'
-       if any(x["lane"] == k for x in articles) else "")
-    + f'<span class="glyph" aria-hidden="true">{LANE_SHORT[k][0]}</span>'
-    f'<h2>{LANE_SHORT[k]}</h2><p>{name}</p>'
-    f'<span class="n">{sum(x["lane"] == k for x in articles)} briefs · '
-    f'{sum(verdict_count(x, "try") for x in articles if x["lane"] == k)} tries</span></a>'
-    for k, (_, name, _c, _d) in LANES.items())}</section>
-{_day_groups(earlier[:12], heading=2)}
-<p class="page-dek"><a href="{BASE}/archive">All briefs in the archive</a></p>"""
+        tries_today = sum(verdict_count(a, "try") for a in today_arts)
+        hero_src = next((a for a in today_display
+                         if a["lane"] == "design-ui-agents"),
+                        today_display[0])
+        day_no = datetime.date.fromisoformat(latest).day
+        hero = f"""<div class="hero">{cover_svg(hero_src, art_only=True, comp="moon", vb="0 130 600 500", hero=True, cls="cover-art hero-d")}{cover_svg(hero_src, art_only=True, comp="moon", vb="150 110 380 540", hero=True, cls="cover-art hero-m")}
+<div class="ghost-no" aria-hidden="true">{day_no}</div>
+<div class="wrap hero-in">
+<div class="hero-copy"><p class="kick">Daily briefs · Agents — Extensions — Design — Workflow</p>
+<h1><span class="w-try">Try.</span> <span class="w-watch">Watch.</span><br><span class="w-skip">Skip.</span></h1></div>
+<div class="hero-side"><p class="sub">Four briefs a day on coding agents — tested in a sandbox, watched with a recheck date, or passed on in the open. Never on a README alone.</p>
+<div class="hero-stats"><span class="chip"><b>{len(articles)}</b> briefs</span><span class="chip"><b>4</b> lanes</span><span class="chip">Updated <b>{_fmt_date(latest)}</b></span><span class="chip"><b>{tries_today}</b> {"try" if tries_today == 1 else "tries"} today</span></div></div>
+</div><span class="scroll-cue" aria-hidden="true">Scroll</span></div>"""
+        d_latest = datetime.date.fromisoformat(latest)
+        today_sec = (
+            '<section class="blk" id="today">'
+            + sec_head("Today",
+                       f'{d_latest.strftime("%A %-d %B %Y")} · four lanes, '
+                       f'four verdicts', str(day_no))
+            + '<div class="today-grid">'
+            + "".join(card(a, 3) for a in today_display)
+            + "</div></section>")
+        # Try First strip (A2) merged with chapter rows + On Watch
+        # (A3): parsed verdict lines only, never fabricated outcomes
+        # or triggers; watch chips are label-only links.
+        try_items = [(a, n, e, v) for a in today_display
+                     for n, e, v in verdict_items(a, "try")]
+        watch_items = [(a, n) for a in today_display
+                       for n, _e, _v in verdict_items(a, "watch")]
+        watch_total = sum(verdict_count(a, "watch") for a in today_arts)
+        rail = ""
+        if try_items or watch_items:
+            chapters = "".join(
+                f'<div class="chapter"><span class="no">{i:02d}</span>'
+                f'<div><h3><a href="{article_url(a)}">'
+                f'{html.escape(n)}</a></h3>'
+                f'<p>{LANE_SHORT[a["lane"]]} · {html.escape(e)} · '
+                f'Evidence: {html.escape(v)}</p></div>'
+                f'<span class="stamp">Try</span></div>'
+                for i, (a, n, e, v) in enumerate(try_items[:6], 1))
+            more_tries = (f'<p class="sub" style="margin-top:12px">'
+                          f'<a href="{BASE}/tries" '
+                          f'style="color:var(--rust-tx);text-decoration:'
+                          f'underline;text-underline-offset:3px">'
+                          f'All {len(try_items)} tries today</a></p>'
+                          if len(try_items) > 6 else "")
+            watch_rows = "".join(
+                f'<a class="watch-item" href="{article_url(a)}">'
+                f'<span><b>{html.escape(n)}</b>'
+                f'<small>{LANE_SHORT[a["lane"]]}</small></span>'
+                f'<span class="stamp">Watch</span></a>'
+                for a, n in watch_items)
+            watch_panel = ""
+            if watch_items:
+                watch_panel = (
+                    '<div class="watch-panel"><h3>On watch</h3>'
+                    f'<p class="sub">{len(watch_items)} of '
+                    f'{watch_total} watches in today&rsquo;s briefs, '
+                    f'all named — no silent upgrades:</p>'
+                    f'<div class="watch-list">{watch_rows}</div>'
+                    '<p class="sub" style="margin-top:14px;border-top:'
+                    '1px solid var(--line);padding-top:12px">A watch '
+                    'stays a watch until the evidence changes the '
+                    'verdict — then it moves, in print. '
+                    f'<a class="watch-more" href="{BASE}/archive">'
+                    f'All briefs</a></p></div>')
+            skip_total = sum(verdict_count(a, "skip")
+                             for a in today_arts)
+            chapter_foot = (
+                '<div class="chapter-foot"><div class="nums">'
+                f'<div><b>{len(try_items)}</b><span>tries today</span></div>'
+                f'<div><b>{watch_total}</b><span>on watch</span></div>'
+                f'<div><b>{skip_total}</b><span>skipped</span></div></div>'
+                f'<a class="watch-more" href="{BASE}/tries">'
+                f'Every try, all lanes</a></div>')
+            rail = (
+                '<section class="blk" style="padding-top:'
+                'clamp(28px,3.5vw,44px)"><div class="rail glass rv">'
+                '<div class="rail-head"><span class="seal" '
+                'aria-hidden="true">試</span><h2>Try first today</h2>'
+                '<p>Each one tested or measured before it earned the '
+                'verdict. Effort and evidence attached.</p></div>'
+                f'<div class="tries-grid"><div>{chapters or "<p class=empty>Quiet day — no tries.</p>"}{more_tries}{chapter_foot}</div>'
+                f'{watch_panel}</div></div></section>')
+        wall_arts = earlier[:10]
+        rhythm = ["s6", "s3", "s3", "s3", "s3", "s6", "s3", "s3", "s3", "s3"]
+        wall_sec = ""
+        if wall_arts:
+            wall_sec = (
+                '<section class="blk" id="wall">'
+                + sec_head("The wall",
+                           "Every brief is a volume. Covers are generated "
+                           "per article — composition, palette and seal "
+                           "follow the lane.", "壁")
+                + fbar(".tile",
+                       [("all", "All")]
+                       + [(k, LANE_SHORT[k]) for k in DISPLAY_ORDER]
+                       + [("try", "With a try")],
+                       count_total=len(wall_arts))
+                + '<div class="wall">'
+                + "".join(tile(a, rhythm[i])
+                          for i, a in enumerate(wall_arts))
+                + "</div></section>")
+        banners = ""
+        for lane, (emoji, name, color, dark) in LANES.items():
+            lane_arts = [a for a in articles if a["lane"] == lane]
+            if not lane_arts:
+                continue
+            banners += (
+                f'<a class="lane-banner rv" href="{BASE}/lanes/{lane}">'
+                + cover_svg(lane_arts[0], art_only=True,
+                            comp=lane_comp[lane], vb="0 150 600 420")
+                + f'<span class="chrome-seal" aria-hidden="true">'
+                  f'{LANE_LETTER[lane]}</span>'
+                  f'<span class="chrome-vert" aria-hidden="true">'
+                  f'Alden AI Briefs</span>'
+                + f'<span class="in"><h3>{LANE_SHORT[lane]}</h3>'
+                  f'<p>{LANE_DESC[lane]}</p>'
+                  f'<span class="counts">'
+                  f'<span class="chip"><b>{len(lane_arts)}</b> briefs</span>'
+                  f'<span class="vpill try"><i></i>'
+                  f'{sum(verdict_count(x, "try") for x in lane_arts)} tries</span>'
+                  f'<span class="vpill watch"><i></i>'
+                  f'{sum(verdict_count(x, "watch") for x in lane_arts)} watches</span>'
+                  f'</span></span></a>')
+        lanes_sec = ('<section class="blk" id="lanes">'
+                     + sec_head("Four lanes",
+                                "One question each, answered daily.", "道")
+                     + f'<div class="lanes">{banners}</div></section>')
+        dailies = [a for a in articles if cadence(a) == "Daily"][:12]
+        ledger_sec = ('<section class="blk" id="ledger">'
+                      + sec_head("The ledger",
+                                 "Recent briefs, newest first — for "
+                                 "scanning, not shelving.", "録")
+                      + ledger(dailies)
+                      + f'<nav class="browse" aria-label="Browse">'
+                        f'<a href="{BASE}/archive">All briefs in the archive</a>'
+                        f'<a href="{BASE}/digests">Weekly digests</a>'
+                        f'<a href="{BASE}/search">Search briefs</a></nav>'
+                      + "</section>")
+        index_body = (hero + '<div class="wrap">' + today_sec + rail
+                      + wall_sec + lanes_sec + ledger_sec + "</div>")
     else:
-        hero = "<h1>Latest</h1><p>No articles yet.</p>"
+        index_body = ('<div class="wrap"><div class="page-head">'
+                      '<h1>Latest</h1><p class="page-dek">No articles yet.'
+                      '</p></div></div>')
     (out / "index.html").write_text(page(
-        "Latest", hero, canonical=f"{BASE}/", current="latest",
-        site_h1=False),
-        encoding="utf-8")
+        "Latest", index_body, canonical=f"{BASE}/", current="latest",
+        site_h1=False, app_js=True), encoding="utf-8")
+
+    def page_head(title, dek, seal="", art=None, comp=None,
+                  stats=(), crumbs=""):
+        """Utility hero (loop4): motif band + stat rail, no void."""
+        seal_html = (f'<span class="util-seal" aria-hidden="true">'
+                     f'{seal}</span>' if seal else "")
+        art_html = (cover_svg(art, art_only=True, comp=comp,
+                              vb="0 140 600 440") if art else "")
+        rail = ""
+        if stats:
+            rail = ('<div class="stat-rail">' + "".join(
+                f'<div><b>{n}</b><span>{label}</span></div>'
+                for n, label in stats) + "</div>")
+        return (f'<div class="util-hero">{art_html}'
+                f'<div class="util-in"><div>{crumbs}'
+                f'<h1>{seal_html}{title}</h1>'
+                f'<p class="page-dek">{dek}</p></div>{rail}'
+                f'</div></div>')
+
     (out / "archive.html").write_text(page(
-        "Archive", "<h1>Archive</h1>"
-        f'<p class="page-dek">Every brief, newest first. '
-        f'{len(articles)} articles. Filter by lane, cadence or verdict, '
-        f'or <a href="{BASE}/search">search by topic</a>.</p>'
-        '<div data-filter-root>' + filter_bar(articles)
-        + (_day_groups(articles, heading=2, flat=True) or "<p>No articles yet.</p>")
-        + "</div>",
+        "Archive",
+        '<div class="wrap">'
+        + page_head("Archive",
+                    f'Every brief, newest first. Filter by lane, '
+                    f'cadence or verdict, or '
+                    f'<a href="{BASE}/search">search by topic</a>.', "録",
+                    art=articles[0] if articles else None, comp="moon",
+                    stats=[(len(articles), "briefs"), (4, "lanes"),
+                           (sum(verdict_count(a, "try")
+                                for a in articles), "tries")])
+        + '<section class="blk" style="padding-top:26px">'
+          '<div data-filter-root>' + filter_bar(articles)
+        + (_day_groups(articles, heading=2, flat=True)
+           or '<p class="empty">No articles yet.</p>')
+        + "</div></section></div>",
         canonical=f"{BASE}/archive", current="archive", app_js=True,
         description=f"Every brief from {SITE}, newest first."),
         encoding="utf-8")
 
-    # ---- Tries: verdict-first, item level ----
+    # ---- Tries: chapter rows, item level ----
     try_rows = []
     for a in articles:
         for name_, effort, evidence in verdict_items(a, "try"):
             try_rows.append((a, name_, effort, evidence))
-    latest_date = str(articles[0]["date"]) if articles else ""
     week_ago = ""
-    if latest_date:
-        week_ago = (datetime.date.fromisoformat(latest_date)
+    if latest:
+        week_ago = (datetime.date.fromisoformat(latest)
                     - datetime.timedelta(days=6)).isoformat()
     today_tries = sum(1 for a, *_ in try_rows
-                      if str(a["date"]) == latest_date)
+                      if str(a["date"]) == latest)
     week_tries = sum(1 for a, *_ in try_rows
                      if str(a["date"]) >= week_ago)
+    row_comps, _prev = [], []
+    for a, *_ in try_rows:  # +-4 motif rule across thumb rows
+        comp = _comp_for(a)
+        if comp in _prev[-4:]:
+            comp = next(c for c in COMPS if c not in _prev[-4:])
+        row_comps.append(comp); _prev.append(comp)
     sections, seen_dates = [], []
     for a, name_, effort, evidence in try_rows:
         if str(a["date"]) not in seen_dates:
             seen_dates.append(str(a["date"]))
     for date in seen_dates:
         rows = []
-        for a, name_, effort, evidence in try_rows:
+        for ri, (a, name_, effort, evidence) in enumerate(try_rows):
             if str(a["date"]) != date:
                 continue
             rows.append(
@@ -3387,9 +4433,8 @@ nothing padded.</p>
                 f'data-lane="{a["lane"]}" '
                 f'data-cadence="{cadence(a).split()[0].lower()}" '
                 f'data-verdict="try">'
-                f'<img class="try-thumb" src="{cover_url(a, art=True)}" alt="" '
-                f'loading="lazy" width="800" height="450">'
-                f'<div class="try-main"><div class="meta">'
+                f'<span class="artbox crop-{ri % 4}"><img class="cover-art" src="{cover_url(a, comp=row_comps[ri])}" alt="" loading="lazy" width="600" height="800"></span>'
+                f'<div><div class="meta">'
                 f'<span class="lane-name">{LANE_SHORT[a["lane"]]}</span>'
                 + (f'<span class="cadence">{cadence(a)}</span>'
                    if cadence(a) != "Daily" else "")
@@ -3398,26 +4443,34 @@ nothing padded.</p>
                   f'<p class="from">Effort: {html.escape(effort)} · '
                   f'Evidence: {html.escape(evidence)} · from '
                   f'<a href="{article_url(a)}">'
-                  f'{html.escape(str(a["title"]))}</a></p></div></li>')
+                  f'{html.escape(str(a["title"]))}</a></p></div>'
+                  f'<span class="try-stamp">Try</span></li>')
         sections.append(
-            f'<section class="day"><h2>{_rel_date(date)}'
+            f'<section class="day"><div class="day-head">'
+            f'<h2>{_rel_date(date)}</h2>'
             f'<span class="count">{_fmt_date(date)} · {len(rows)} '
-            f'{"try" if len(rows) == 1 else "tries"}</span></h2>'
+            f'{"try" if len(rows) == 1 else "tries"}</span></div>'
             f'<ul class="try-list">{"".join(rows)}</ul></section>')
     tries_body = (
-        "<h1>Tries</h1>"
-        '<p class="page-dek">Every pick worth trying, across all four '
-        'lanes, newest first. Each links to the brief with the evidence '
-        'and the countercase.</p>'
-        f'<div class="stat-row"><div><b>{today_tries}</b>'
-        f'<span>tries in the latest briefs</span></div>'
-        f'<div><b>{week_tries}</b><span>tries in the last 7 days</span>'
-        f'</div><div><b>{len(try_rows)}</b><span>tries all time</span>'
-        f'</div></div>'
-        '<div data-filter-root>'
-        + filter_bar(articles, verdict=False, unit='tries', total=len(try_rows))
+        '<div class="wrap">'
+        + page_head("Tries",
+                    "Every pick worth trying, across all four lanes, "
+                    "newest first. Each links to the brief with the "
+                    "evidence and the countercase.", "試",
+                    art=articles[0] if articles else None, comp="stairs",
+                    stats=[(len(try_rows), "tries"), (4, "lanes"),
+                           (len(articles), "briefs")])
+        + f'<div class="stat-row"><div><b>{today_tries}</b>'
+          f'<span>tries in the latest briefs</span></div>'
+          f'<div><b>{week_tries}</b><span>tries in the last 7 days</span>'
+          f'</div><div><b>{len(try_rows)}</b><span>tries all time</span>'
+          f'</div></div>'
+          '<section class="blk" style="padding-top:26px">'
+          '<div data-filter-root>'
+        + filter_bar(articles, verdict=False, unit='tries',
+                     total=len(try_rows))
         + ("".join(sections) or '<p class="empty">No tries yet.</p>')
-        + "</div>")
+        + "</div></section></div>")
     (out / "tries.html").write_text(page(
         "Tries", tries_body, canonical=f"{BASE}/tries",
         current="tries", app_js=True,
@@ -3439,29 +4492,43 @@ nothing padded.</p>
                               key=lambda kv: (-kv[1], kv[0])))
     (out / "topics.html").write_text(page(
         "Topics",
-        "<h1>Topics</h1>"
-        '<p class="page-dek">Briefs grouped by topic across lanes. '
-        'Counts show how often a topic has come up.</p>'
-        f'<ul class="tag-list">{tag_items}</ul>'
-        '<section class="day"><h2>Latest briefs</h2>'
-        '<div class="grid">' + "".join(card(a, 3) for a in articles[:4])
-        + '</div></section>',
-        canonical=f"{BASE}/topics", current="topics",
+        '<div class="wrap">'
+        + page_head("Topics",
+                    "Briefs grouped by topic across lanes. Counts show "
+                    "how often a topic has come up.", "道",
+                    art=articles[0] if articles else None, comp="enso",
+                    stats=[(len(tag_counts), "topics"),
+                           (len(articles), "briefs"), (4, "lanes")])
+        + f'<section class="blk" style="padding-top:26px">'
+          f'<ul class="tag-list">{tag_items}</ul></section></div>', 
+        canonical=f"{BASE}/topics", current="topics", app_js=True,
         description=f"Topics covered by {SITE}."),
         encoding="utf-8")
     for slug in sorted(tag_counts):
         tagged = [a for a in articles
                   if slug in [tag_slug(t) for t in _tags(a)]]
-        body = (f'<nav class="crumbs" aria-label="Breadcrumb">'
-                f'<a href="{BASE}/topics">Topics</a>'
-                f'<span aria-hidden="true">/</span>'
-                f'<span>{html.escape(tag_names[slug])}</span></nav>'
-                f'<h1>{html.escape(tag_names[slug])}</h1>'
-                f'<p class="page-dek">{len(tagged)} briefs tagged '
-                f'{html.escape(tag_names[slug])}, newest first.</p>'
+        body = ('<div class="wrap">'
+                + page_head(
+                    html.escape(tag_names[slug]),
+                    f'Briefs tagged {html.escape(tag_names[slug])}, '
+                    f'newest first.', "道",
+                    art=tagged[0] if tagged else None,
+                    comp=COMPS[_seed(slug) % len(COMPS)],
+                    stats=[(len(tagged), "briefs"),
+                           (len({a["lane"] for a in tagged}), "lanes"),
+                           (sum(verdict_count(a, "try") for a in tagged),
+                            "tries")],
+                    crumbs=(f'<nav class="crumbs" '
+                            f'aria-label="Breadcrumb">'
+                            f'<a href="{BASE}/topics">Topics</a>'
+                            f'<span aria-hidden="true">·</span>'
+                            f'<span>{html.escape(tag_names[slug])}'
+                            f'</span></nav>'))
+                + '<section class="blk" style="padding-top:26px">'
                 '<div data-filter-root>'
                 + filter_bar(tagged)
-                + _day_groups(tagged, heading=2, flat=True) + "</div>")
+                + _day_groups(tagged, heading=2, flat=True)
+                + "</div></section></div>")
         (out / "topics" / f"{slug}.html").write_text(page(
             tag_names[slug], body, canonical=f"{BASE}/topics/{slug}",
             current="topics", app_js=True,
@@ -3472,45 +4539,59 @@ nothing padded.</p>
     digests = [a for a in articles if cadence(a) != "Daily"]
     (out / "digests.html").write_text(page(
         "Digests",
-        "<h1>Digests</h1>"
-        '<p class="page-dek">Weekly and monthly roundups: what survived '
-        'the week, what aged badly, and what to check next. Daily '
-        'briefs live in the <a href="' + BASE + '/archive">archive</a>.</p>'
-        '<div data-filter-root>'
-        + filter_bar(digests, cadence_f=False)
+        '<div class="wrap">'
+        + page_head("Digests",
+                    'Weekly and monthly roundups: what survived the '
+                    'week, what aged badly, and what to check next. '
+                    f'Daily briefs live in the '
+                    f'<a href="{BASE}/archive">archive</a>.', "録",
+                    art=digests[0] if digests else None, comp="wave",
+                    stats=[(len(digests), "digests"),
+                           (sum(1 for a in digests
+                                if cadence(a).startswith("Weekly")),
+                            "weekly"),
+                           (sum(1 for a in digests
+                                if cadence(a).startswith("Monthly")),
+                            "monthly")])
+        + '<section class="blk" style="padding-top:26px">'
         + (_day_groups(digests, heading=2, flat=True)
-           or '<p class="empty">No digests yet.</p>') + "</div>",
+           or '<p class="empty">No digests yet.</p>')
+        + "</section></div>", 
         canonical=f"{BASE}/digests", current="digests", app_js=True,
         description=f"Weekly and monthly digests from {SITE}."),
         encoding="utf-8")
 
     # ---- Search page + index ----
     search_body = (
-        "<h1>Search</h1>"
-        '<p class="page-dek">Search titles, topics and picks across '
-        'every brief.</p>'
-        f'<form class="search-box" data-search-form '
-        f'data-index="/search-index.json" role="search">'
-        '<label class="sr-only" for="q">Search briefs</label>'
-        '<input id="q" name="q" type="search" autocomplete="off" '
-        'placeholder="Try: mcp, checker, cache">'
-        '<button type="submit">Search</button></form>'
-        '<p class="filter-count" data-search-status role="status">'
-        'Loading the index…</p>'
-        '<nav class="browse" aria-label="Popular searches">'
+        '<div class="wrap">'
+        + page_head("Search",
+                    "Search titles, topics and picks across every brief.",
+                    "壁", art=articles[0] if articles else None,
+                    comp="slash",
+                    stats=[(len(articles), "briefs"),
+                           (len(tag_counts), "topics"), (4, "lanes")])
+        + f'<form class="search-box" data-search-form '
+          f'data-index="{_asset_root()}/search-index.json" role="search">'
+          '<label class="sr-only" for="q">Search briefs</label>'
+          '<input id="q" name="q" type="search" autocomplete="off" '
+          'placeholder="Try: mcp, checker, cache">'
+          '<button type="submit">Search</button></form>'
+          '<p class="search-status" data-search-status role="status">'
+          'Loading the index…</p>'
+          '<nav class="browse" aria-label="Popular searches">'
         + "".join(f'<a href="{BASE}/search?q={q}">{q}</a>'
                   for q in ("mcp", "checker", "cache", "permissions",
                             "skills", "agents"))
-        + '</nav>'
-        '<div class="grid" data-search-results></div>'
-        '<section class="day"><h2>Latest briefs</h2>'
-        '<div class="grid">'
-        + "".join(card(a, 3) for a in articles[:4])
-        + '</div></section>'
-        '<noscript><p class="empty">Search needs JavaScript. '
-        f'The <a href="{BASE}/archive">archive</a> and '
-        f'<a href="{BASE}/topics">topics</a> list every brief.</p>'
-        '</noscript>')
+        + '</nav><nav class="browse" aria-label="Browse lanes">'
+        + "".join(f'<a href="{BASE}/lanes/{k}">{LANE_SHORT[k]} lane</a>'
+                  for k in DISPLAY_ORDER)
+        + f'<a href="{BASE}/topics">All topics</a></nav>'
+          '<section class="blk" style="padding-top:30px">'
+          '<div class="grid" data-search-results></div></section>'
+          '<noscript><p class="empty">Search needs JavaScript. '
+        + f'The <a href="{BASE}/archive">archive</a> and '
+          f'<a href="{BASE}/topics">topics</a> list every brief.</p>'
+          '</noscript></div>')
     (out / "search.html").write_text(page(
         "Search", search_body, canonical=f"{BASE}/search",
         current="search", app_js=True,
@@ -3531,6 +4612,7 @@ nothing padded.</p>
             "watch": verdict_count(a, "watch"),
             "skip": verdict_count(a, "skip"),
             "url": article_url(a), "cover": cover_url(a),
+            "motif": _comp_for(a),
             "headings": heads + picks,
         })
     (out / "search-index.json").write_text(
@@ -3538,10 +4620,30 @@ nothing padded.</p>
         encoding="utf-8")
     (out / "404.html").write_text(page(
         "Not found",
-        "<h1>Not found</h1><p>That page is not in the brief. "
-        f'<a href="{BASE}/">Back to the latest briefs</a>.</p>',
+        '<div class="wrap">'
+        + page_head("Not found",
+                    "That page is not in the brief. Search it, or "
+                    "start from the latest volumes.", "壁",
+                    art=articles[0] if articles else None, comp="gate",
+                    stats=[(len(articles), "briefs"), (4, "lanes"),
+                           (len(tag_counts), "topics")])
+        + f'<form class="search-box" action="{BASE}/search" '
+          f'method="get" role="search">'
+          '<label class="sr-only" for="q404">Search briefs</label>'
+          '<input id="q404" name="q" type="search" autocomplete="off" '
+          'placeholder="Try: mcp, checker, cache">'
+          '<button type="submit">Search</button></form>'
+          '<section class="blk" style="padding-top:34px">'
+        + sec_head("Latest briefs", "Newest volumes first.", "今")
+        + ledger(articles[:4])
+        + f'<nav class="browse" aria-label="Browse">'
+          f'<a href="{BASE}/">Latest briefs</a>'
+          f'<a href="{BASE}/archive">Archive</a>'
+          f'<a href="{BASE}/topics">Topics</a></nav>'
+          '</section></div>',
         canonical="",
-        extra_meta='<meta name="robots" content="noindex">'), encoding="utf-8")
+        extra_meta='<meta name="robots" content="noindex">',
+        app_js=True), encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
     (out / "sitemap.xml").write_text(sitemap_xml(articles),
                                      encoding="utf-8")
@@ -3557,7 +4659,6 @@ nothing padded.</p>
     for f in out.rglob("*"):
         if f.is_file():
             os.utime(f, (stamp, stamp))
-
 
 
 def verify(out, articles):
@@ -3663,6 +4764,8 @@ def verify(out, articles):
         except ValueError as e:
             problems.append(f"search-index.json: invalid JSON: {e}")
     want_covers = ({f"{a['slug']}.svg" for a in articles}
+                   | {f"{a['slug']}-{c}-art.svg"
+                      for a in articles for c in COMPS}
                    | {f"{a['slug']}-art.svg" for a in articles})
     got_covers = ({f.name for f in (out / "covers").glob("*.svg")}
                   if (out / "covers").exists() else set())
@@ -3883,9 +4986,20 @@ def verify(out, articles):
             problems.append(f"assets: {len(css_files)} site css files, want 1")
         else:
             index_text += css_files[0].read_text(encoding="utf-8")
+        font_files = (list((out / "assets").glob("font-*.woff2"))
+                      if (out / "assets").exists() else [])
+        if len(font_files) != 2:
+            problems.append(f"assets: {len(font_files)} font files, want 2")
+        for banned in ("theme-toggle", "data-theme", "light-dark(",
+                       "prefers-color-scheme"):
+            if banned in index_text:
+                problems.append(f"index.html: dark-only redesign must "
+                                f"not ship {banned!r}")
         for needle in ("article.prose h2:target,article.prose h3:target",
                        ".footnotes li:target", "scroll-margin-top:5.5rem",
-                       "caption{text-align:left"):
+                       "article.prose caption{text-align:left",
+                       "color-scheme:dark", "min-height:100svh",
+                       "@font-face"):
             if needle not in index_text:
                 problems.append(f"index.html: missing permalink-landing "
                                 f"CSS {needle!r}")
@@ -3923,7 +5037,7 @@ def verify(out, articles):
                     problems.append(f"{a['slug']}: JSON-LD {key} "
                                     f"{ld.get(key)!r} != {want!r}")
         if re.search(r"(?m)^\|[\s:|-]+\|\s*$", a["body"]):
-            if "<table>" not in text:
+            if not re.search(r"<table[\s>]", text):
                 problems.append(f"{a['slug']}: source table did not render <table>")
         # Every id'd h2/h3 on the article page carries its own
         # permalink (round28/36). The sr-only Footnotes h2 has no
