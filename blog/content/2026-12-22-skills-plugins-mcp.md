@@ -36,7 +36,7 @@ Checked 9 items across 17-22 December. Both tries are untested. Effort figures a
 
 High or critical risk prompts for a decision, as does anything unchecked. In CI those prompts become denials. That fail-closed default is worth copying even without adopting the tool.
 
-Detection recall and precision come from a maintainer-built corpus of 512 malicious and 432 benign samples, regenerated each release. The README states a perfect score guards against regressions and claims nothing about attacks in the wild. The registry sweep is stronger evidence: 42,578 of 47,860 official MCP registry components scanned.
+Reported detection recall and precision come from a maintainer-built corpus of 512 malicious and 432 benign samples, regenerated each release. The README states a perfect score guards against regressions and claims nothing about attacks in the wild. The registry sweep is stronger evidence: 42,578 of 47,860 official MCP registry components scanned.
 
 Of 65 flagged components, code reading found 23 real constructs and 42 false positives, still flagged pending narrower rules. A scanner printing false-positive counts earns more trust than one printing a score.
 
@@ -58,13 +58,13 @@ Upgrade for the findings tool; leave auto-merge unenabled until proposed merges 
 
 ## Three watches, named triggers
 
-3. [Mario Radar](https://github.com/SimplibotAI/mario-plugin) watches project services for breaches and flaws, alerting with the key to rotate or version to install. The vendor states inventory sends tool and package names only, never values or code; the free beta covers 2 projects. Alert precision is unmeasured and the pull request check is untried on GitHub. Promote when measured alert accuracy is published.
+3. [Mario Radar](https://github.com/SimplibotAI/mario-plugin) watches project services for breaches and flaws, alerting with the key to rotate or version to install. The vendor states inventory sends tool and package names only, never values or code; the free beta covers 2 projects. Alert precision is unmeasured and the pull request check is untried on GitHub; promote when measured alert accuracy is published.
 **Verdict: watch, 3. Mario Radar** · Effort: 15 min · Evidence: repo
 
 4. [Spring Tools 5.5](https://spring.io/blog/2026/12/17/spring-tools-for-all-your-agents) brings the Spring-aware plugin to Codex and Copilot CLI beside Claude Code, standalone with the IDE closed. Bean, mapping and configuration answers come from classpath metadata before startup; Java 25 and Node 22 are required. Promote when a Spring Boot project enters the queue.
 **Verdict: watch, 4. Spring Tools 5.5** · Effort: 15 min · Evidence: primary docs/changelog
 
-5. [claude-mem v17.18.0](https://github.com/thedotmack/claude-mem/releases/tag/v17.18.0) re-observes archived transcript text locally for follow-up questions, with scope and maximum model calls previewed, quotes checked against the archive, and sums computed from cited quantities. Whether claude-mem is in use at all remains open. Promote when use is confirmed and a known total survives re-checking.
+5. [claude-mem v17.18.0](https://github.com/thedotmack/claude-mem/releases/tag/v17.18.0) re-observes archived transcript text locally for follow-up questions, with scope and maximum model calls previewed, quotes checked against the archive, and sums computed from cited quantities. Whether claude-mem is in use remains open. Promote when use is confirmed and a known total survives re-checking.
 **Verdict: watch, 5. claude-mem v17.18.0** · Effort: 15 min · Evidence: primary docs/changelog
 
 ## Passed on: paid tokens, robots, listicles

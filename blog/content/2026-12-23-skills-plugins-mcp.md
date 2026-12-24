@@ -38,17 +38,17 @@ Answers route to remote streamable-HTTP for cloud APIs, an MCPB bundle for local
 
 Skill descriptions an agent loads before execution were read as registration metadata; reading them before enabling matters, since a skill carries agent permissions. Timing limits the case: without an MCP server planned, three more skill descriptions sit in every session for an unused job.
 
-Install when a server is actually planned, start with `/mcp-server-dev:build-mcp-server`, and judge whether the questions catch a deployment mistake. Scaffold compilation is the weaker test.
+Install when a server is planned, start with `/mcp-server-dev:build-mcp-server`, and judge whether the questions catch a deployment mistake. Scaffold compilation is the weaker test.
 
 **Verdict: try first, 1. mcp-server-dev** · Effort: 5 min · Evidence: repo
 
 ## Quieter alerts, same server
 
-2. [GitHub MCP Server 2.4.2](https://github.com/github/github-mcp-server/releases/tag/v2.4.2) makes `get_file_blame` available without Insiders mode. Dependabot, code scanning and secret scanning alerts return chosen fields only, so triage stops paying for unread data. `get_commit` signals further changed files, raw patches are opt-in, and tool-call logging can omit arguments and response content.
+2. [GitHub MCP Server 2.4.2](https://github.com/github/github-mcp-server/releases/tag/v2.4.2) makes `get_file_blame` available without Insiders mode. Dependabot, code scanning and secret scanning alerts return chosen fields only; triage stops paying for unread data. Also, `get_commit` signals further changed files; raw patches opt-in; tool-call logging can omit arguments and response content.
 
 Registration metadata was checked. An experimental file-downloads extension covers public GitHub.com files in supported agents; experimental means experimental.
 
-Existing installs earn the upgrade; absent one, blame and alert fields are no reason to adopt the server. The auto-merge warning from 2.4.1 still stands unchanged. Choose the smallest alert field set that supports triage, and leave downloads off until a public-file need justifies testing them.
+Existing installs earn the upgrade; absent one, blame and alert fields are no reason to adopt the server. The auto-merge warning from 2.4.1 still stands. Choose the smallest alert field set that supports triage, and leave downloads off until a public-file need justifies testing them.
 
 **Verdict: try second, 2. GitHub MCP Server 2.4.2** · Effort: 5 min · Evidence: primary docs/changelog
 

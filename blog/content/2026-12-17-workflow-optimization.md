@@ -17,7 +17,9 @@ skip: 12
 
 # Subtract tools before buying token savers
 
-20 items checked (studies, repos, posts), favouring whole-task measurements over per-slice claims; most measured work is early-December, a catch-up rather than breaking news. Both tries are untested here and rest on other benchmarks and repos. Counting tokens in local files was a side check, not a test of either try. Effort figures are estimates.
+20 items checked, favouring whole-task measurements over per-slice claims. Most measured work is early-December: a catch-up, not breaking news. Both tries are untested here.
+
+Counting tokens in local files was a side check, not a test of either. Efforts are estimates.
 
 **Verdicts**
 2 try · 6 watch · 12 skip
@@ -35,9 +37,17 @@ skip: 12
 
 ## The harness is where the money leaks
 
-Count what the harness resends before switching models. [HarnessTax](https://arxiv.org/html/2612.05657v1), a 3 December 2026 preprint, ran 8 models across 3 harnesses in 7,092 core runs, with 11,887 released and trajectories where available [preprint, measured]. In 36 of 72 comparisons success was similar: the paper's test rules out a gap over 10 points, and observed gaps stayed within 5 points. Cost ran a median 1.33x. Quote the median, not the 5.1x maximum for GPT-5.6 Luna on SWE-bench Lite, Claude Code against Pi, where subagents accounted for most of the gap. All four benchmarks are public, so training overlap could hide harness differences, as the authors note; real sessions went unmeasured. The sharpest case: Claude Fable 5 on Terminal-Bench 4.0 cost 2.1x in Claude Code against Pi with no detectable success gap, and 4-tool Pi sat on the cost-success frontier throughout.
+Count what the harness resends before switching models. [HarnessTax](https://arxiv.org/html/2612.05657v1), a 3 December 2026 preprint, ran 8 models across 3 harnesses in 7,092 core runs, with 11,887 released and trajectories where available [preprint, measured].
 
-Two levers are available today. Capping tool output at 2,000 tokens in Codex on Terminal-Bench 2.0's 30 tasks cut cost 26% with GPT-5.6 Luna, 95% interval -36 to -12%, and 14% with GPT-5.6 Sol, -21 to -6%, with no detectable success change [measured, preprint]. Subagents in Codex on the same benchmark cost 3.0x with no success gain; the task count for that lever is unreported, and the output cap shortened outputs in 107 of 180 runs. Compacting Claude Code earlier than its 167K default, Opus 5.5 over 15 Terminal-Bench 4.0 tasks, raised cost 1.47-1.70x, detectable at the 100.8K threshold, and lowered success 13-24 points, detectable only at 64.8K. Cap output and audit always-loaded tools before model choice.
+In 36 of 72 comparisons success was similar: the test rules out a gap over 10 points, and observed gaps stayed within 5. Cost ran a median 1.33x.
+
+Quote the median, not the 2026 preprint's 5.1x maximum (GPT-5.6 Luna, SWE-bench Lite, Claude Code against Pi), where subagents drove most of the gap. All four benchmarks are public, so training overlap could hide harness differences, as the authors note; real sessions went unmeasured. The sharpest case: Claude Fable 5 on Terminal-Bench 4.0 cost 2.1x in Claude Code against Pi with no detectable success gap, and 4-tool Pi sat on the cost-success frontier throughout.
+
+Two measured levers are available today. Capping tool output at 2,000 tokens in Codex cut cost on Terminal-Bench 2.0's 30 tasks, benchmark version as named. GPT-5.6 Luna fell 26% (95% interval -36 to -12%); GPT-5.6 Sol fell 14% (-21 to -6%).
+
+Success showed no detectable change [measured, preprint]. Subagents in Codex on the same benchmark in the 2026 preprint cost 3.0x with no success gain; that lever's task count is unreported. The cap shortened outputs in 107 of 180 runs.
+
+Compacting Claude Code earlier than its 167K default (Opus 5.5, 15 Terminal-Bench 4.0 tasks, 2026 preprint) raised cost 1.47-1.70x, detectable at 100.8K. Success fell 13-24 points, detectable only at 64.8K. Cap output and audit always-loaded tools before model choice.
 
 Long, tool-heavy sessions pay first. If a needed line disappears under the cap, the cap is too low for that job. Revisit by 31 January 2027 for real-session replication.
 
@@ -45,11 +55,17 @@ Long, tool-heavy sessions pay first. If a needed line disappears under the cap, 
 
 ## Add-on savers have to beat noise first
 
-[Findy](https://tech.findy.co.jp/entry/2026/12/07/070000) ran 480 runs across 8 conditions and 12 tasks against plain Claude Code with personal config stripped, on Opus 5.5, Claude Code 2.1.322, and 3 internal repos. The duplicate baseline drifted +4.0%, 95% CI -3.9 to +12.2%, so effects inside roughly plus or minus 10% were indistinguishable and nothing cleared the pre-set bar. Forcing two search tools to be used first made things worse: turns rose 13.5-30.5%, Bash calls roughly halved, and cost rose with the turns.
+[Findy](https://tech.findy.co.jp/entry/2026/12/07/070000) ran 480 runs across 8 conditions and 12 tasks against plain Claude Code. Setup: Opus 5.5, Claude Code 2.1.322, 3 internal repos, personal config stripped.
+
+The duplicate baseline drifted +4.0%, 95% CI -3.9 to +12.2%, so effects inside roughly plus or minus 10% were indistinguishable and nothing cleared the pre-set bar. Forcing two search tools first made things worse: turns rose 13.5-30.5%, Bash calls roughly halved, and cost rose with turns.
 
 Slice compression disappoints for an arithmetic reason. In the author's two-month logs, one person, cache reads were 95.7% of tokens but 33.4% of cost; cache writes were 3.7% of tokens and 45.7% of cost [measured, n=1 logs]. Compressing search output attacks a small slice; adding turns attacks the bill.
 
-Stage the half day: run the duplicate baseline first, and spend the rest only if plain-versus-plain drift is smaller than the effect being hunted. If drift swallows the effect, stop; that is the result, bought for a baseline rather than a week. Remove one saver for a week before installing the next. Findy measured cost only, not quality, on 12 tasks over internal repos with personal config stripped, so a local run must also check the work still passes. A cheaper run that fails its checks is not a saving. A vendor publishing a duplicate-baseline A/B with cost and quality together would change the calculus.
+Stage the half day: run the duplicate baseline first. Spend the rest only if plain-versus-plain drift is smaller than the hunted effect. If drift swallows it, stop; that result cost a baseline, not a week.
+
+Remove one saver for a week before installing the next. Findy measured cost only, not quality, so a local run must also check the work still passes.
+
+A cheaper run that fails its checks is not a saving. A vendor publishing a duplicate-baseline A/B with cost and quality together would change the calculus.
 
 **Verdict: try, 2. Findy duplicate-baseline test on local add-ons** · Effort: half-day · Evidence: measured study
 
@@ -89,6 +105,6 @@ Stage the half day: run the duplicate baseline first, and spend the rest only if
 
 **Method and evidence**
 
-Coverage: 17 December, whole-task measurements first; neither try was executed here. The bounding limit is transfer: public benchmarks, internal repos, and cost without quality. Real-session replication would settle how far the results travel.
+Coverage: 17 December, whole-task measurements first; neither try was executed here. Transfer bounds the claims: public benchmarks, internal repos, cost without quality. Real-session replication would settle how far the results travel.
 
 Cap tool output, trim one unused always-loaded tool, save one lean correction template, then run `/context` in a fresh session and record the empty-session number.

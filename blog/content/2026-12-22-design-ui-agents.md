@@ -39,7 +39,7 @@ Handoff drift taxes design-to-code work: file and code disagree on a spacing val
 
 That claim is vendor-stated and untested, and the editor is proprietary even though the format is documented plain text. Five days out of beta is five days.
 
-The paid line is clear. Free covers editor, CLI, plugins and React canvas on existing agent subscriptions, with provider costs and limits still applying. Pro costs €20 per seat per month for multiple agents on one canvas, share links, commenting and Git worktrees.
+The paid line is clear. Free covers editor, CLI, plugins and React canvas on existing agent subscriptions, provider costs and limits still applying. Pro costs €20 per seat per month for multiple agents on one canvas, share links, commenting and Git worktrees.
 
 Real-time collaboration, scheduling and extensions are listed as coming soon to Pro. Test cheaply: one real screen, one agent edit through the CLI, then read the diff. A readable diff supports the thesis; soup ends the trial.
 
@@ -47,13 +47,17 @@ Real-time collaboration, scheduling and extensions are listed as coming soon to 
 
 ## Workshop, components and references wait
 
-2. [Storybook 11](https://storybook.js.org/blog/storybook-11) shipped 1 December with four official agent skills. They are `component-docs`, `write-stories`, `test-stories` and `ui-review`, beside a headless `storybook tools` CLI, type-safe CSF 4 stories and docgen across React, Vue, Angular, Web Components and Svelte. Storybook's December vendor benchmark (650 runs, Opus 5, one design-system app) reports up to 41% faster tasks, 31% fewer tokens and 16% leaner code, unrerun independently. Promote for existing Storybook repos after `component-docs` stops invented components.
+2. [Storybook 11](https://storybook.js.org/blog/storybook-11) shipped 1 December; agent skills: `component-docs`, `write-stories`, `test-stories`, `ui-review`. Headless `storybook tools` CLI; type-safe CSF 4; docgen for React, Vue, Angular, Web Components, Svelte. December 2026 vendor benchmark (650 runs, Opus 5, one design-system app): up to 41% faster tasks, 31% fewer tokens, 16% leaner code, unrerun independently.
+
+Promote for existing repos once `component-docs` stops invented components.
 **Verdict: watch, 2. Storybook 11** · Effort: 1 hour · Evidence: measured (vendor lab)
 
-3. [Arc UI](https://github.com/kuratlielia/uiarc) v2, updated 21 December, offers 122 free components and 15 free blocks, MIT, installed as source through the shadcn registry. Plain CSS modules suit Next.js and Vite with or without Tailwind; shared spring presets carry a reduced-motion path, and semantic tokens drive color, radius, type and motion. No tagged releases exist, some showcase items are Pro-only, and `components.json` needs a Radix style or the CLI breaks some items. Promote at first tagged release.
+3. [Arc UI](https://github.com/kuratlielia/uiarc) v2 (21 December): 122 components, 15 blocks, both free, MIT, source-installed via shadcn registry. CSS modules for Next.js/Vite, Tailwind or not; spring presets include reduced-motion path; semantic tokens drive color, radius, type, motion. No tagged releases; some showcase items Pro-only; `components.json` needs a Radix style or the CLI breaks some items — promote at first tagged release.
 **Verdict: watch, 3. Arc UI v2** · Effort: 15 min · Evidence: repo
 
-4. [Uizze](https://github.com/uizze/uizze) offers five free design skills, including `anti-ui-slop` and screenshot-based `image-to-ui`, without an account. Real app screens, flows, design systems, licensed fonts and icons sit behind a paid MCP plan; website browsing is free. A setup with a creator and two reviewers lacks reference material, not another opinion, and a paid gate breaks a free-only rule. Skill files were not read; workflow claims rest on the README. Promote if reference material opens without payment.
+4. [Uizze](https://github.com/uizze/uizze) five free design skills including `anti-ui-slop`, screenshot-based `image-to-ui`; no account needed. App screens, flows, design systems, licensed fonts, icons: behind a paid MCP plan; website browsing free. A creator-plus-two-reviewers setup lacks reference material, not opinion; a paid gate breaks a free-only rule.
+
+Skill files unread; claims rest on README. Promote if reference material opens without payment.
 **Verdict: watch, 4. Uizze** · Effort: 15 min · Evidence: repo
 
 ## Left out: overlaps and social posts

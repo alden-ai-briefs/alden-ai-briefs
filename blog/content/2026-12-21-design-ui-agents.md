@@ -37,19 +37,19 @@ A radius range and a banned list give an agent something to obey and a reviewer 
 
 Review comes before editing. The agent names the user's main task, checks phone, tablet and desktop widths, flags clipped content and missing states, then returns PASS, REVISE or ESCALATE with evidence.
 
-REVISE triggers on a hard visual ban or two failed checks. ESCALATE covers conflicts with accessibility, product constraints or an existing design system, the correct answer more often than redesigns admit.
+REVISE triggers on a hard visual ban or two failed checks. ESCALATE covers conflicts with accessibility, product constraints or an existing design system — correct more often than redesigns admit.
 
-The before-and-after turns three release cards into eight visible rows at 1280 by 800, from the same eight sample releases. That is an illustration, not proof: human design decisions sit inside the examples, with no reruns and no independent judge. The README and registration metadata were checked, not the skill text; read `SKILL.md` and its references before installing, since a skill carries agent permissions.
+The before-and-after turns three release cards into eight visible rows at 1280 by 800, from the same eight sample releases. Illustration, not proof: human design decisions sit inside the examples; no reruns, no independent judge. The README and registration metadata were checked, not the skill text; read `SKILL.md` and its references before installing, since a skill carries agent permissions.
 
 MIT and free. The no-install prompt makes the first test cheap.
 
-Overlap limits the case. A setup already running Impeccable and Ordinary Interfaces for review gains contradictory taste from a third permanent reviewer. Run the prompt once on a dense screen instead, and keep it only if ESCALATE catches what the others wave through.
+Overlap limits the case. A setup already running Impeccable and Ordinary Interfaces for review gains contradictory taste from a third permanent reviewer. Run the prompt once on a dense screen, and keep it only if ESCALATE catches what the others wave through.
 
 **Verdict: try, 1. No Slop UI** · Effort: 15 min · Evidence: repo
 
 ## Popularity and promises wait for proof
 
-2. [LinklyAI's Awesome AI Design Skills](https://github.com/LinklyAI/awesome-ai-design-skills) lists skills in 11 categories with live demos, example prompts and install commands, useful for slides, diagrams and 3D. Ranking follows popularity, stars and installs, with no inspectable check method. Promote when that method is published.
+2. [LinklyAI's Awesome AI Design Skills](https://github.com/LinklyAI/awesome-ai-design-skills) lists skills in 11 categories with live demos, example prompts and install commands, useful for slides, diagrams and 3D. Ranking follows popularity, stars and installs; no inspectable check method. Promote when that method is published.
 **Verdict: watch, 2. LinklyAI Awesome AI Design Skills** · Effort: 15 min · Evidence: repo
 
 3. [ViraUI](https://github.com/vira-soft/viraui-ds) claims semantic tokens, Base UI components, charts, motion and six agent skills. The public repo holds a one-line README, two commits and an unclear license; skill names and free-core claims come from a secondary review. Promote when license and package specs are readable on primary pages.

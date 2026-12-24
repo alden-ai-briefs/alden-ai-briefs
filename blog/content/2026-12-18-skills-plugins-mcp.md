@@ -31,10 +31,10 @@ skip: 9
 1. [GitHub's list_code_quality_findings](https://blog.github.com/changelog/2026-12-17-list-github-code-quality-findings-with-the-github-mcp-server/) pages Code Quality findings directly. Gates: `code_quality` toolset, Code Quality on, findings access, Team/Enterprise Cloud only. Promote when a repository qualifies.
 **Verdict: watch, 1. GitHub list_code_quality_findings** · Effort: 5 min · Evidence: primary changelog
 
-2. [Swift MCP SDK Tier 1](https://blog.modelcontextprotocol.io/posts/swift-sdk-tier-1/): v1.0.0 passes both scored spec versions, implements beta Skills (wire format may change), skips argument schema validation. Promote when Swift MCP code actually ships in production use.
+2. [Swift MCP SDK Tier 1](https://blog.modelcontextprotocol.io/posts/swift-sdk-tier-1/): v1.0.0 passes both scored spec versions, implements beta Skills (wire format may change), skips argument schema validation. Promote when Swift MCP code ships in production.
 **Verdict: watch, 2. Swift MCP SDK Tier 1** · Effort: 1 hour · Evidence: primary changelog
 
-3. [skill-of-skills](https://github.com/the911fund/skill-of-skills) claims ranked MCP discovery [claimed-only]; scoring unread, endpoint a trust surface. Promote after rankings survive spot-checks against skills already known well.
+3. [skill-of-skills](https://github.com/the911fund/skill-of-skills) claims ranked MCP discovery [claimed-only]; scoring unread, endpoint a trust surface. Promote after rankings survive spot-checks against well-known skills.
 **Verdict: watch, 3. skill-of-skills** · Effort: 15 min · Evidence: metadata (repo description)
 
 ## Skipped

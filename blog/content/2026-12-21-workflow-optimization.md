@@ -35,9 +35,9 @@ Checked 13 items across 20-21 December. All three tries are untested. Effort fig
 
 1. [JustMao's Code Mode test](https://justmao.com/en/posts/claude-code-code-mode/) measured two hono tasks three times each way on Claude Code 2.1.353 with Opus 5.5. Counting test density across 27 middleware folders, total input fell from 269K to 109K tokens.
 
-Answers matched a separate script every time. Weighted at API cache prices, input cost fell 42%, or 28% excluding the first cold-cache run without Code Mode. Runtime rose: 33.1 seconds against 27.9.
+Answers matched a separate script every time. Measured input cost, weighted at API cache prices, fell 42%, or 28% excluding the first cold-cache run without Code Mode. Runtime rose: 33.1 seconds against 27.9.
 
-The batch edit flatters less. Input fell 40%, from 586K to 352K, diffs were byte-identical, and weighted cost fell only 6%. Nearly all the saving was cache reads, billed at a twentieth of base input, while Code Mode wrote slightly more new text to cache.
+The batch edit flatters less: measured input fell 40%, from 586K to 352K, diffs were byte-identical, and weighted cost fell only 6%. Nearly all the saving was cache reads, billed at a twentieth of base input, while Code Mode wrote slightly more new text to cache.
 
 Batching wins when only a ranking comes back. The saving evaporates when the text to edit must be read.
 
@@ -63,16 +63,18 @@ It steps down only when cache maths pays and keeps follow-ups on the task model.
 
 Claimed savings of 29% and 76% are profile arithmetic on a balanced prompt mix at shipped prices, not a measured bill. The scorer trained on 33,000 prompts labelled by two judge models, so it predicts judged difficulty, not cheaper-model success.
 
-Held-out rank agreement was 0.906: judges imitated, outcomes unmeasured. Inspect the install first, including the request path and 840 MB model, then shadow for a week and grade routed prompts against actual need.
+Held-out rank agreement was 0.906: judges imitated, outcomes unmeasured. Inspect the install first, including the request path and 840 MB model, then shadow for a week and grade routed prompts against need.
 
 **Verdict: try third, 3. imr shadow mode** · Effort: 1 hour · Evidence: repo
 
 ## Watches argue with the tries
 
-4. [SpannerCG's independent test](https://max.nardit.com/articles/spannercg-code-graph-claude-code-token-test) warns against graph answers. Six tasks ran six times each way with Sonnet 5.5: tool calls fell on five, total tokens on one, best cost saving 14% on Excalidraw. A shared graph returned an edited file's old code unflagged; all five agents trusting it answered wrong. Promote only after a fix, or for uncloned-repo answers.
+4. [SpannerCG's independent test](https://max.nardit.com/articles/spannercg-code-graph-claude-code-token-test) warns against graph answers. Six tasks ran six times each way with Sonnet 5.5: tool calls fell on five, total tokens on one, best measured cost saving 14% on Excalidraw. A shared graph returned an edited file's old code unflagged; all five agents trusting it answered wrong.
+
+Promote only after a fix, or for uncloned-repo answers.
 **Verdict: watch, 4. SpannerCG** · Effort: half-day · Evidence: measured study
 
-5. [What Do Additional Agents Buy?](https://arxiv.org/abs/2612.28759) found an optimized single agent matching or beating every multi-agent system on Sonnet 5 and Gemini 3.8 Flash at equal test-time compute, up to three times cheaper in the abstract's terms. Multi-agent won only on older backbones. Promote when full text shows per-benchmark counts and costs.
+5. [What Do Additional Agents Buy?](https://arxiv.org/abs/2612.28759) found an optimized single agent matching or beating every multi-agent system on Sonnet 5 and Gemini 3.8 Flash at equal test-time compute. Cost ran up to three times cheaper in the abstract's terms; multi-agent won only on older backbones. Promote when full text shows per-benchmark counts and costs.
 **Verdict: watch, 5. Single-agent default** · Effort: 15 min · Evidence: measured study
 
 6. [ccusage v20.1.4](https://github.com/ccusage/ccusage) stops counting cache writes from zeroed compaction copies and skips Agent SDK forkSession usage copies. Older December totals may overstate spend where sessions compact or fork. Promote by re-running totals after upgrading.

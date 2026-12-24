@@ -291,7 +291,7 @@ overflow:auto}
 .toc summary{pointer-events:none}}
 article.prose{font-family:var(--serif);font-size:1.125rem;line-height:1.68;
 min-width:0}
-article.prose h1{font-family:var(--sans);font-size:clamp(2rem,5vw,3.1rem);
+article.prose h1{font-family:var(--serif);letter-spacing:-.01em;font-size:clamp(2rem,5vw,3.1rem);
 line-height:1.08;font-weight:800;letter-spacing:-.03em;
 margin:.6rem 0 .8rem;text-wrap:balance}
 .dek{font-family:var(--sans);font-size:1.25rem;color:var(--muted);
@@ -514,7 +514,7 @@ blockquote{border-left:3px solid var(--seal)}
    rhythm, rounded outline controls. CSS-generated, no artwork. */
 .hero{position:relative;isolation:isolate}
 .hero::before{content:"";position:absolute;inset:-3rem 0 auto;height:22rem;
-z-index:-1;filter:blur(38px);opacity:.5;pointer-events:none;
+z-index:-1;filter:blur(38px);opacity:.30;pointer-events:none;
 background:
  radial-gradient(38rem 16rem at 18% 0%,light-dark(rgba(125,211,252,.34),rgba(56,150,220,.30)),transparent 70%),
  radial-gradient(30rem 14rem at 85% 10%,light-dark(rgba(231,196,106,.30),rgba(190,145,55,.24)),transparent 70%),
@@ -542,6 +542,18 @@ aspect-ratio:16/9;object-fit:cover;border-radius:6px 6px 0 0}
 .card.lead .cover{width:calc(100% + 3rem);margin:-1.5rem -1.5rem .4rem}
 .article-cover{display:block;width:100%;aspect-ratio:21/9;object-fit:cover;
 border:1px solid var(--border);border-radius:8px;margin:0 0 1.5rem}
+
+/* Iteration: Hallmark anti-slop (faint single wash, no aurora),
+   Emil micro-motion, scroll-fade nav, stat grid */
+nav.primary,nav.lanes{mask-image:linear-gradient(90deg,#000 92%,transparent)}
+@media(min-width:900px){nav.primary,nav.lanes{mask-image:none}}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+@media(hover:hover) and (pointer:fine){
+.card,.lane-panel{transition:transform .16s ease-out,border-color .16s ease-out}
+.card:hover,.lane-panel:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.card,.lane-panel{transition:none}
+.card:hover,.lane-panel:hover{transform:none}}
+footer a{color:var(--muted)}
 @media print{
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;
 --bg:#fff;--surface:#fff;--surface2:#fff;--text:#000;--muted:#44403a;
@@ -1596,6 +1608,7 @@ sync()});sync()})()</script>"""
 
 APP_JS = r"""(function(){
 "use strict";
+if(window.matchMedia("(min-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=true})}
 function applyFilters(root){
   var selects=root.querySelectorAll("[data-filter]");
   var cards=root.querySelectorAll("[data-card]");
@@ -2225,7 +2238,7 @@ def _toc(body_html):
             items.append(f'<li><a href="#{hid}">{html.escape(text)}</a></li>')
     if len(items) < 2:
         return ""
-    return ('<nav class="toc" aria-label="Contents"><details open>'
+    return ('<nav class="toc" aria-label="Contents"><details>'
             "<summary>Contents</summary><ol>" + "".join(items)
             + "</ol></details></nav>")
 
@@ -2436,7 +2449,7 @@ def build_into(out, articles, source_hashes=None):
             extra_meta="\n".join(x for x in (
                 _passthrough_meta(a),
                 _article_json_ld(a, name, tags, upd)) if x),
-            current=a["lane"], current_exact=False),
+            current=a["lane"], current_exact=False, app_js=True),
             encoding="utf-8")
     for lane, (emoji, name, color, dark) in LANES.items():
         lane_arts = [a for a in articles if a["lane"] == lane]
@@ -2592,7 +2605,10 @@ nothing padded.</p>
         "<h1>Topics</h1>"
         '<p class="page-dek">Briefs grouped by topic across lanes. '
         'Counts show how often a topic has come up.</p>'
-        f'<ul class="tag-list">{tag_items}</ul>',
+        f'<ul class="tag-list">{tag_items}</ul>'
+        '<section class="day"><h2>Latest briefs</h2>'
+        '<div class="grid">' + "".join(card(a, 3) for a in articles[:4])
+        + '</div></section>',
         canonical=f"{BASE}/topics", current="topics",
         description=f"Topics covered by {SITE}."),
         encoding="utf-8")

@@ -43,9 +43,9 @@ A cheaper model at a hungry default can cost more than an expensive one set deli
 
 ## Deleting context can raise the bill
 
-2. [Context Has a Price](https://arxiv.org/abs/2611.22238) ran more than 20,000 runs of open models on SWE-bench Verified, SWE-bench and Loc-Bench.
+2. [Context Has a Price](https://arxiv.org/abs/2611.22238), a measured study, ran more than 20,000 runs of open models on SWE-bench Verified, SWE-bench and Loc-Bench.
 
-Masking old observations saved 19-36% with no cache discount, then cost 38-116% more when cached input cost a tenth of fresh input. Deleting an early block breaks the cached prefix, rebilling everything after it fresh once, and agents often take extra steps recovering removed material.
+Measured masking of old observations saved 19-36% with no cache discount, then cost 38-116% more when cached input cost a tenth of fresh input. Deleting an early block breaks the cached prefix, rebilling everything after it fresh once, and agents often take extra steps recovering removed material.
 
 Preloading retrieved code failed the same accounting in that study. Read and search commands fell 18-34%, cost rose 33-42% at tenth-price cache, and resolution did not measurably improve.
 
@@ -55,11 +55,9 @@ Open models in a minimal harness are not Claude Code, so percentages transfer lo
 
 ## Route around the cliff, count output
 
-3. [TadadakCode's comparison](https://tadadakcode.com/posts/claude-opus-5-6-vs-gpt-6-3-astra/) prices Opus 5.6 at half of GPT-6.3 Astra per token, one rate across 1M context.
+3. [TadadakCode's comparison](https://tadadakcode.com/posts/claude-opus-5-6-vs-gpt-6-3-astra/) reported Opus 5.6 at half of GPT-6.3 Astra per token, one rate across 1M context. Astra reprices the whole request, output included, once input passes 272,000 tokens. Repo reviews and long agent loops crossing that line route themselves.
 
-Astra reprices the whole request, output included, once input passes 272,000 tokens. Repo reviews and long agent loops crossing that line route themselves.
-
-Small-task runs cut the other way in the same comparison. Two tasks, three runs each at medium effort through Claude Code and Codex, all checks passed, and Astra cost less at API prices because Opus wrote two to three times as many output tokens.
+Small-task runs cut the other way in the same comparison. Two tasks, three runs each at medium effort through Claude Code and Codex; all checks passed. Astra cost less at API prices because Opus wrote two to three times as many output tokens.
 
 Model and harness are confounded and six runs are a sign, not a benchmark. Output length still belongs in routing beside input price.
 

@@ -34,7 +34,9 @@ Checked 6 items across 21-22 December. The one try is untested. Effort figures a
 
 Saved 5.5 picks move to 5.6. Enterprise is the exception: an admin allows it first.
 
-Effort starts at medium on both models. A level or auto-compact window saved for 5.5 does not carry over, so a first 5.6 session can feel worse for a boring reason unrelated to the model. Set effort again with `/effort` or `/autocompact`, then compare. `/model claude-opus-5-5` still works as a way back.
+Effort starts at medium on both models. A level or auto-compact window saved for 5.5 does not carry over, so a first 5.6 session can feel worse for a boring reason unrelated to the model.
+
+Set effort again with `/effort` or `/autocompact`, then compare. `/model claude-opus-5-5` still works as a way back.
 
 Prices stayed flat: Opus 5.6 at $4/$20 per million tokens in and out, Sonnet 5.6 at $2/$10. Sonnet is also the new free-plan default in the Claude apps. Flat token price is not flat session cost.
 
@@ -42,20 +44,20 @@ Anthropic reports Sonnet 5.6 pulling more tools into context and costing around 
 
 Anthropic's benchmark table, published 21 December 2026 at each model's highest reported effort unless noted, states no checker error rate. FrontierCode 2.0 Main: Opus 5.6 at 57.6%, Sonnet 5.6 at 52.1%, both xhigh, against 44.1% for GPT-6.3 Astra.
 
-Terminal-Bench 4.1: 73.0% and 67.9%. Directionally a real step, and no substitute for a test on a known repo at the effort level in daily use.
+Terminal-Bench v4.1, vendor-reported: 73.0% and 67.9%. A real step, and no substitute for a test on a known repo at daily effort.
 
 Safeguards redirect some biology, cybersecurity and cryptography requests to earlier models. Opus 5.6 also redirects LLM pretraining research.
 
-Anthropic calls the classifiers conservative at launch, with valuable work possibly blocked. A session answering like an older model warrants a check for the redirect notice before the prompt takes the blame.
+Anthropic calls the classifiers conservative at launch, with valuable work possibly blocked. A session answering like an older model warrants checking the redirect notice before blaming the prompt.
 
 **Verdict: try first, 1. Claude 5.6 defaults** · Effort: 5 min · Evidence: primary docs/changelog
 
 ## Rival frontier, partner door only
 
-2. [OpenAI Voyager](https://community.openai.com/t/introducing-openai-voyager-and-gpt-ada/1444596) gives partner companies and research organisations access to GPT-Ada. OpenAI reports GPT-Ada agents raising GPT-6.3 Astra throughput in Codex by over 30% at comparable latency, method and sample unstated. No general Codex or API access, pricing or usage pool is stated. Promote when Ada reaches a buyable plan with run costs stated.
+2. [OpenAI Voyager](https://community.openai.com/t/introducing-openai-voyager-and-gpt-ada/1444596) gives partner companies and research organisations access to GPT-Ada. OpenAI reports GPT-Ada agents raising GPT-6.3 Astra throughput in Codex by over 30% at comparable latency, method and sample unstated. No general Codex or API access, pricing or usage pool is stated; promote when Ada reaches a buyable plan with run costs stated.
 **Verdict: watch, 2. OpenAI Voyager and GPT-Ada** · Effort: commitment · Evidence: vendor
 
-3. [OpenCode native 0.1.0-preview.7](https://github.com/anomalyco/opencode/releases/tag/cli-rs-v0.1.0-preview.7) is a Rust terminal client sharing sessions, settings and the background server with existing OpenCode installs. It counts working subagents at any depth and shows cache hit rate and subagent spend in the sidebar. Preview status, vendor-tested on Linux x64 only. Promote when it leaves preview or other builds get vendor testing.
+3. [OpenCode native 0.1.0-preview.7](https://github.com/anomalyco/opencode/releases/tag/cli-rs-v0.1.0-preview.7) is a Rust terminal client sharing sessions, settings and background server with existing OpenCode installs. It counts working subagents at any depth and shows cache hit rate and subagent spend in the sidebar. Preview status, vendor-tested on Linux x64 only; promote when it leaves preview or other builds get vendor testing.
 **Verdict: watch, 3. OpenCode native preview** · Effort: 15 min · Evidence: repo
 
 ## Passed on: alphas, aggregators, recaps

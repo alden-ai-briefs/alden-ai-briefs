@@ -17,7 +17,9 @@ skip: 6
 
 # Update for the file-safety fixes; Sakana joins the watch list
 
-9 items checked, primary sources first. The one try is an update, untested; release notes and product pages were inspected, nothing installed or run. Effort figures are estimates.
+9 items checked, primary sources first. The one try is an update, untested; release notes and product pages were inspected, nothing installed or run.
+
+Registration metadata sits outside the check. Efforts are estimates.
 
 **Verdicts**
 1 try · 2 watch · 6 skip
@@ -30,21 +32,33 @@ skip: 6
 
 ## Take 2.1.353 for the deletions it prevents
 
-Update Claude Code today for the fixes rather than the features. [Claude Code 2.1.353](https://github.com/anthropics/claude-code/releases/tag/v2.1.353), 18 December, stops `/rewind` overwriting or deleting files that only the previous conversation edited, after `/resume` into a conversation with no checkpoints. It stops `claude purge` deleting memory and other files shared with a similarly named project; shared files now stay and get listed. A `find` command using both `-prune` and `-delete` could delete files inside the pruned folder on macOS and Linux; those commands are now refused. An agent editing a working tree earns trust by what it refuses to destroy, and three separate paths here could destroy the wrong thing.
+Update Claude Code today for the fixes, not the features. [Claude Code 2.1.353](https://github.com/anthropics/claude-code/releases/tag/v2.1.353), 18 December, stops `/rewind` overwriting or deleting files that only the previous conversation edited, after `/resume` into a conversation with no checkpoints. It stops `claude purge` deleting memory and other files shared with a similarly named project; shared files now stay and get listed.
 
-Features are smaller but real. `earlier_results` in headless JSON output carries answers from earlier turns when background work starts another turn, the case where scripted runs used to lose the first answer. `ctrl+x d` denies a blocked site or command and moves to the next prompt. `claude doctor` now warns on macOS and Linux about Windows-style sandbox paths in settings, and about a managed `sandbox.enabled: false` quietly overriding a local sandbox setting. Skills from MCP servers reached general availability in the same release; detail belongs with the installable tools.
+A `find` command using both `-prune` and `-delete` could delete files inside the pruned folder on macOS and Linux; those commands are now refused. An agent editing a working tree earns trust by what it refuses to destroy. Three paths here could destroy the wrong thing.
+
+Features are smaller but real. In headless JSON, `earlier_results` carries earlier turns' answers when background work starts another turn.
+
+Scripted runs used to lose that first answer. `ctrl+x d` denies a blocked site or command and moves to the next prompt.
+
+`claude doctor` now warns on macOS and Linux about Windows-style sandbox paths in settings. It also flags a managed `sandbox.enabled: false` quietly overriding a local setting. Skills from MCP servers reached general availability in the same release; detail belongs with the installable tools.
 
 **Verdict: try first, 1. Claude Code 2.1.353** · Effort: 5 min · Evidence: primary changelog
 
 ## Two watches, two different costs
 
-2. [Sakana Code](https://sakana.ai/code/) launched 15 December. Core engine and CLI are open source under Apache 2.0, desktop on macOS and CLI on macOS and Linux, and default model Fugu Max orchestrates a pool of expert models per step rather than answering with one set of weights. Permissions start sane: Workspace Write is the default, edits stay in the project, shell commands run sandboxed, and Full Access removes the sandbox. Blockers: Fugu Max benchmarks are Sakana-run against rival harnesses, so no spendable ranking exists. Data terms send messages, files, and tool results to Sakana's API; other providers may process requests; training is default until opt-out, with no file exclusion. Launch credits: $10, first 5,000 accounts, until 31 January 2027. Promote after an independent test, opt-out set, throwaway repo.
+2. [Sakana Code](https://sakana.ai/code/), launched 15 December: Apache 2.0 core engine and CLI; desktop macOS, CLI macOS/Linux. Default model Fugu Max orchestrates expert models per step. Permissions: Workspace Write default, edits in-project, shell sandboxed; Full Access removes the sandbox.
+
+Blockers: Fugu Max benchmarks are Sakana-run against rival harnesses, so no spendable ranking exists. Messages, files, and tool results go to Sakana's API; other providers may process requests. Training is default until opt-out, with no file exclusion.
+
+Launch credits: $10, first 5,000 accounts, until 31 January 2027. Promote after an independent test, opt-out set, throwaway repo.
 **Verdict: watch, 2. Sakana Code + Fugu Max** · Effort: 1 hour · Evidence: vendor
 
-3. [OpenCode v2.6.4](https://github.com/anomalyco/opencode/releases/tag/v2.6.4), 18 December, brings the sessions sidebar back in consolidated form: tabs across the top or a sidebar list, grouping by project, section, or status only when turned on. Long tool outputs now truncate from the middle by default, keeping head and tail with a marker showing the omitted range and where full output was saved. Head-plus-tail beats head-only when a test log would eat the error at the end. Promote when OpenCode Desktop is already in rotation; nothing here changes which model does the work.
+3. [OpenCode v2.6.4](https://github.com/anomalyco/opencode/releases/tag/v2.6.4), 18 December, restores the sessions sidebar in consolidated form: tabs across the top or a sidebar list. Grouping by project, section, or status applies only when turned on. Long tool outputs now truncate from the middle by default, keeping head and tail, with a marker for the omitted range and saved full output.
+
+Head-plus-tail beats head-only when a test log would eat the end error. Promote when OpenCode Desktop is already in rotation; nothing here changes which model does the work.
 **Verdict: watch, 3. OpenCode v2.6.4** · Effort: 15 min · Evidence: primary changelog
 
-The try costs an update. Sakana costs judgment: an account, an opt-out, and a repo that can be sent to an uninspectable model pool, with credits expiring regardless. That trade fits one bounded comparison and fails as a default.
+The try costs an update. Sakana costs judgment: an account, an opt-out, a repo sent to an uninspectable model pool, credits expiring regardless. That fits one bounded comparison, not a default.
 
 ## Passed on, each for a stated reason
 

@@ -36,11 +36,11 @@ Checked 9 items across 20-21 December. The one try is untested. Effort figures a
 
 Non-interactive and host-agent runs warn on medium and high risk, then block on critical. That blocking matters most in agent-driven setups, where nobody reads a warning before the install runs.
 
-A skill runs with agent permissions, so the gate sits at the right moment. The exits are named in the same release notes: `-y`, `--bypass-audit` and `audit.exclude` walk around it, and `skills install` from a lockfile skips audits altogether. Treat those flags as banned in routine commands rather than staying on the old version.
+A skill runs with agent permissions, so the gate sits at the right moment. The exits are named in the same release notes: `-y`, `--bypass-audit` and `audit.exclude` walk around it, and `skills install` from a lockfile skips audits altogether. Ban those flags in routine commands; do not stay on the old version.
 
 The release also standardises on the universal `.agents/skills` directory. `skills migrate` consolidates legacy folders, removing one excuse for skills hiding in five places.
 
-Audit quality itself stays unmeasured in the notes. A gate that waves through a poisoned description is a speed bump, so SkillSpector-style vetting before install still earns a place beside it. Registration metadata was checked here: descriptions and schemas presented before anything runs.
+Audit quality itself stays unmeasured in the notes. A gate that waves through a poisoned description is a speed bump; SkillSpector-style vetting before install still earns its place. Registration metadata was checked here: descriptions and schemas presented before anything runs.
 
 Executed code still needs inspection. A blocked critical skill proves the audit fired, not that medium-risk skills waved through were safe.
 
@@ -48,16 +48,16 @@ Executed code still needs inspection. A blocked critical skill proves the audit 
 
 ## Four vetting tools, none measured
 
-2. [CanaryCell 1.0.1](https://pypi.org/project/canarycell/) scans `SKILL.md` files and MCP servers offline, zero-dependency, with read-only MCP tools and trust scores from 14 static rules. Release files carry no provenance and no false-positive rate is stated. Promote when an attested release reports measured catch and false-positive rates.
+2. [CanaryCell 1.0.1](https://pypi.org/project/canarycell/) scans `SKILL.md` and MCP servers offline: zero-dependency, read-only MCP tools, trust scores from 14 static rules. No release provenance; no false-positive rate stated. Promote on an attested release with measured catch and false-positive rates.
 **Verdict: watch, 2. CanaryCell** · Effort: 15 min · Evidence: repo
 
-3. [SkillFoundry 0.5.0](https://pypi.org/project/skillfoundry/0.5.0/) keeps a skill library in a local vault, serves slices over MCP, and quarantines before staging. Maintainer-reported routing fell from 83.67% on dev tasks to 54.50% on an unseen-family holdout; that corpus is absent from the repo. Promote when an independent run counts retrieval misses on a real skill set.
+3. [SkillFoundry 0.5.0](https://pypi.org/project/skillfoundry/0.5.0/) local skill vault serving slices over MCP, quarantining before staging. Maintainer-reported routing fell 83.67% (dev tasks) to 54.50% (unseen-family holdout); corpus absent from the repo. Promote on an independent retrieval-miss count on a real skill set.
 **Verdict: watch, 3. SkillFoundry** · Effort: commitment · Evidence: repo
 
-4. [agent-readiness-mcp 0.1.8](https://github.com/alipajand/agent-readiness-action) audits `AGENTS.md`, `CLAUDE.md` and MCP settings offline inside named roots, in a worker that cannot write files or start processes. Whether the readiness score predicts fewer agent failures is unmeasured. Promote when a hand-checked audit of one real repo shows findings worth fixing.
+4. [agent-readiness-mcp 0.1.8](https://github.com/alipajand/agent-readiness-action) offline audit of `AGENTS.md`, `CLAUDE.md` and MCP settings inside named roots; worker cannot write files or start processes. Whether the score predicts fewer failures is unmeasured. Promote on a hand-checked audit of one real repo with findings worth fixing.
 **Verdict: watch, 4. agent-readiness-mcp** · Effort: 15 min · Evidence: repo
 
-5. [RakTikoo/skillsentry](https://github.com/RakTikoo/skillsentry) patches mechanical skill problems on a copy, then re-runs its unchanged scanner to prove the pattern is gone. Two days old, and its README says the MCP server is not yet in a published release. Promote when that release ships or a user test reports.
+5. [RakTikoo/skillsentry](https://github.com/RakTikoo/skillsentry) patches mechanical skill problems on a copy, re-running its unchanged scanner to prove the pattern gone. Two days old; README: MCP server not yet in a published release. Promote when that release ships, or on a user test.
 **Verdict: watch, 5. SkillSentry** · Effort: 1 hour · Evidence: repo
 
 ## Passed on: telemetry, clouds, bundles

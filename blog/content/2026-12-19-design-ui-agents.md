@@ -17,7 +17,7 @@ skip: 6
 
 # Your agent writes CSS from another decade
 
-10 items checked; one is worth trying, untested. The modern-css README and skill description were read; nothing was executed. Effort figures are estimates.
+10 items checked; one is worth trying, untested. The modern-css README and skill description were read; nothing was executed. Efforts are estimates.
 
 **Verdicts**
 1 try · 3 watch · 6 skip
@@ -31,24 +31,38 @@ skip: 6
 
 ## The tooltip does not need a library
 
-[modern-css](https://github.com/mikezupper/modern-css-skill) is built around one table: the JavaScript an agent was about to write, and the CSS that replaced it. Anchor positioning instead of a positioning library. Native nesting, `color-mix()`, and relative color instead of a preprocessor. `field-sizing`, `<dialog>`, container queries, and `light-dark()` instead of component hacks patching their absence.
+[modern-css](https://github.com/mikezupper/modern-css-skill) is built around one table: the JavaScript an agent was about to write, and the CSS that replaced it. Anchor positioning instead of a positioning library.
 
-The tier policy is the part worth keeping. Tier A is Baseline Widely Available: use unguarded. Tier B is newly available: make it the default, guard only if absence breaks function. Tier C is limited: ship behind `@supports` with a working fallback, always. Support becomes a lookup rather than an argument, the question agents get wrong most often in both directions.
+Native nesting, `color-mix()`, and relative color instead of a preprocessor. `field-sizing`, `<dialog>`, container queries, and `light-dark()` instead of component hacks patching their absence.
 
-Structure helps. Judgment lives in `SKILL.md`, which changes rarely. Browser support lives in a separate reference file, the only file needing monthly updates. Recipes sit in a third file, loaded on demand. Four example pages ship with the skill, including a storefront where filtering, product cards, and a cart drawer run on CSS with a small amount of JavaScript, each line justified in a comment.
+The tier policy is worth keeping. Tier A, Baseline Widely Available: use unguarded. Tier B, newly available: default, guard only if absence breaks function.
 
-Size is the catch: six stars, five commits, no releases, one author. Re-verification is a promise with the next pass due June 2027, and a stale support matrix is worse than none because an agent quotes it with confidence. Feature and recipe counts are the author's counts, not enumerated here, and no measured outcome says pages got better.
+Tier C, limited: ship behind `@supports` with a working fallback, always. Support becomes a lookup, not an argument agents get wrong in both directions.
 
-Install is a clone and a copy into a skills folder; read the skill text first, since it loads into every UI task it triggers on. CC BY 4.0, free. Greenfield work fits first, where layers and tokens precede the first component; a codebase whose design system already answers these questions does not need it.
+Structure helps. Judgment lives in `SKILL.md`, which changes rarely. Browser support sits in a separate reference file, the only one needing monthly updates.
+
+Recipes sit in a third file, loaded on demand. Four example pages ship, including a storefront where filtering, product cards, and a cart drawer run on CSS with little JavaScript, each line justified in a comment.
+
+Size is the catch: six stars, five commits, no releases, one author. Re-verification is promised, next pass due June 2027. A stale support matrix is worse than none; an agent quotes it with confidence.
+
+Feature and recipe counts are the author's, not enumerated here. No measured outcome says pages got better.
+
+Install is a clone and copy into a skills folder; read the skill text first, since it loads into every UI task it triggers on. CC BY 4.0, free.
+
+Greenfield work fits first, where layers and tokens precede the first component. A codebase whose design system already answers these questions does not need it.
 
 **Verdict: try, 1. modern-css** · Effort: 15 min · Evidence: repo
 
 ## Two updates, one newcomer, all waiting
 
-2. [Taste Skill v2.6.0](https://github.com/Leonxlnx/taste-skill) landed 17 December. Direction now starts from supplied photos, type, and data instead of a dealt palette, full sites get at least eight sections unless fewer are requested, and writing splits into a standalone Taste Copywriting skill needing no scripts. Browser checks still need Node 22 or later and Chrome, Edge, or Chromium. Promote after a judged screenshot run; existing Taste users should update.
+2. [Taste Skill v2.6.0](https://github.com/Leonxlnx/taste-skill) landed 17 December. Direction starts from supplied photos, type, and data, not a dealt palette. Full sites get at least eight sections unless fewer requested.
+
+Writing splits into a Taste Copywriting skill, no scripts needed. Browser checks need Node 22+ and Chrome, Edge, or Chromium. Promote after a judged screenshot run; existing users should update.
 **Verdict: watch, 2. Taste Skill v2.6.0** · Effort: 15 min · Evidence: repo release notes
 
-3. [Emil Kowalski's ui-research](https://github.com/emilkowalski/skills) researches how established products solve a UI problem before building, then returns one recommendation with exact values and an optional handoff prompt. The gap sits before the build, untouched by the animation skills. Promote at the first pattern decision that would otherwise be a guess.
+3. [Emil Kowalski's ui-research](https://github.com/emilkowalski/skills) researches how established products solve a UI problem before building. It returns one recommendation with exact values and an optional handoff prompt.
+
+The gap sits before the build, untouched by the animation skills. Promote at the first pattern decision that would otherwise be a guess.
 **Verdict: watch, 3. Emil ui-research** · Effort: 15 min · Evidence: repo
 
 4. [non-slop-components](https://github.com/Arthur-Bressan/non-slop-components) argues curation over prohibition: reuse project components, decide responsive behaviour before coding, re-tokenize anything copied. Sound method, MIT, created 15 December. Promote after a month of maintenance, or once catalog links are sampled against the live sites they point at.
@@ -60,7 +74,7 @@ Install is a clone and a copy into a skills folder; read the skill text first, s
 - [Magic UI guide](https://better-design.com/blog/magic-ui): same shape, a 2024 library.
 - [Impeccable guide](https://better-design.com/blog/impeccable-skill): repeats a command count corrected earlier this week.
 - [RapidWeaver Elements 4](https://blockoala.com/index.php/2026/12/18/rapidweaver-elements-4-lets-mac-users-customize-reusable-components-with-ai/): paid Mac website builder, mismatched stack.
-- [teach AI my taste reel](https://www.instagram.com/reel/DhE4W_5hGal/): social demo, no named tool.
+- ["teach AI my taste" reel](https://www.instagram.com/reel/DhE4W_5hGal/): social demo, no named tool.
 - [8 free design skills reel](https://www.instagram.com/reel/DhFDDHgBgMU/): listicle of skills already covered.
 
 **Method and evidence**

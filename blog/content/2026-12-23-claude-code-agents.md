@@ -27,7 +27,7 @@ Checked 7 items across 22-23 December. The one try is untested. Effort figures a
 | 1 | Codex 0.180.0 approval default | try | Eligible sessions default to automatic review |
 | 2 | Antigravity mobile | watch | Phone approvals inside a second harness |
 | 3 | Kimi K3.2 Flash | watch | Cheap parallel model, API weeks out |
-| 4 | Qwen Code 0.31.0 | watch | Managed-server storage, AUTO mode tightened |
+| 4 | Qwen Code 0.31.0 | watch | Managed storage, AUTO mode tightened |
 
 ## Check who approves the next run
 
@@ -45,13 +45,13 @@ Approval is the bottleneck these releases keep circling: what an agent may do ne
 
 ## Phone, Flash and managed servers wait
 
-2. [Google Antigravity mobile](https://discuss.ai.google.dev/t/google-antigravity-mobile-app-is-now-on-android-and-ios/216846) starts, steers and approves agents from a phone, with a Needs you filter and push-when-blocked alerts. Android 14 or iOS 26 or later is required. The pattern is right; adopting a second harness is the price. Promote when phone approval reaches an existing harness.
+2. [Google Antigravity mobile](https://discuss.ai.google.dev/t/google-antigravity-mobile-app-is-now-on-android-and-ios/216846) starts, steers and approves agents from a phone, with a Needs you filter and push-when-blocked alerts. Requires Android 14 or iOS 26+. The pattern is right; adopting a second harness is the price — promote when phone approval reaches an existing harness.
 **Verdict: watch, 2. Antigravity mobile** · Effort: 15 min · Evidence: vendor
 
 3. [Kimi K3.2 Flash](https://www.kimi.ai/blog/kimi-k3-2-flash) is a 1M-context Flash model pitched as cheap parallel executors under a stronger orchestrator, planned at $0.30/$1.20 per million tokens in and out. API and weights are weeks out, and Moonshot warns it can wander outside task scope. Promote when the API opens with scope fencing available.
 **Verdict: watch, 3. Kimi K3.2 Flash** · Effort: unknown until docs checked · Evidence: vendor
 
-4. [Qwen Code 0.31.0](https://github.com/QwenLM/qwen-code) adds MySQL 8+ storage for its managed server and makes AUTO mode ask before reading outside the workspace. The guard is sound; the team infrastructure is the mismatch for a typical solo setup. Release detail comes from summaries of official notes and stays provisional. Promote on primary release detail or a managed-server need.
+4. [Qwen Code 0.31.0](https://github.com/QwenLM/qwen-code) adds MySQL 8+ storage for its managed server and makes AUTO mode ask before reading outside the workspace. The guard is sound; the team infrastructure is the mismatch for a typical solo setup. Release detail from summaries of official notes; provisional — promote on primary release detail or a managed-server need.
 **Verdict: watch, 4. Qwen Code 0.31.0** · Effort: 1 hour · Evidence: aggregator/synthesis
 
 ## Passed on: patches and promos

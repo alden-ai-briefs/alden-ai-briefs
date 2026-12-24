@@ -31,7 +31,7 @@ Checked 9 items, 22-23 December; the try is untested. Effort figures are estimat
 
 Source scans catch generated-page habits; Playwright, when present, measures contrast, overflow, clipped text, target size and focus on phone and desktop, light and dark. Failure exits 1; exceptions take a visible ignore comment.
 
-A clean check means no measurable faults, not taste, and no blind comparison against other skills exists. Free and MIT, no account or key, 22 stars, no tagged releases.
+A clean check means no measurable faults, not taste; no blind comparison against other skills exists. Free and MIT, no account or key, 22 stars, no tagged releases.
 
 README and registration metadata were read; guides remain uninspected and no code ran. Keep the checker only if it catches a clipped label or focus state agents keep missing.
 
@@ -39,7 +39,7 @@ README and registration metadata were read; guides remain uninspected and no cod
 
 ## Generated catalogues cannot drift
 
-2. [CodeAtlas UI](https://github.com/codeatlasdev/ui) 5.1.0 reached release on 22 December. The Svelte 5 system for SvelteKit and Astro carries 380+ components, page templates, an OKLCH palette from one brand colour, and 14 styles. MCP server, skills and API manifest generate from component source; audits render routes at 320 to 1280 pixels. No Svelte project is in evidence and the repo has 7 stars. Promote when a SvelteKit screen lands.
+2. [CodeAtlas UI](https://github.com/codeatlasdev/ui) 5.1.0 released 22 December: Svelte 5 system for SvelteKit and Astro, 380+ components, page templates, OKLCH palette from one brand colour, 14 styles. MCP server, skills, API manifest generate from component source; audits render routes at 320 to 1280 pixels. No Svelte project in evidence; repo has 7 stars — promote when a SvelteKit screen lands.
 **Verdict: watch, 2. CodeAtlas UI** · Effort: 1 hour · Evidence: repo
 
 ## Left out: creators, lists, social posts

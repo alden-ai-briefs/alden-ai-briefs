@@ -17,7 +17,7 @@ skip: 9
 
 # One design skill per surface, one memory owner
 
-20 items checked (releases, repos, posts), primary pages and docs first. Impeccable's detector was tested in a sandbox; every other pick is untested, and no pick has a measured before-and-after design outcome. Effort figures are estimates.
+20 items checked, primary pages and docs first. Impeccable's detector was sandbox-tested; other picks are untested, with no measured before-and-after design outcome. Efforts are estimates.
 
 **Verdicts**
 1 try · 10 watch · 9 skip
@@ -38,23 +38,39 @@ skip: 9
 
 ## Refining existing UI is a mechanical job
 
-[Impeccable](https://github.com/pbakaus/impeccable) turns design feedback into named commands: bolder, quieter, distill, typeset, polish, harden. Its deterministic detector carries 63 rules, 31 slop and 32 quality in the pinned engine's `--list-rules` output, with no LLM or API key. Tested pinned at npm 4.13.16 and engine 0.1.51, offline: a clean page scored 0 findings at exit 0, a deliberately sloppy page 10 findings at exit 2, and this blog's built pages 38 findings, mostly low contrast and side-tab cards. Each of the 38 read as a real defect; planted clean and sloppy pages show rules fire, not a false-alarm rate. The 38 came from six root causes, and fixing them with darker chips and accents and no side-tab border took the pages to 0 findings. Dark mode was not checked by the detector, so those contrasts were verified by hand; expect waiver work on a larger site.
+[Impeccable](https://github.com/pbakaus/impeccable) turns design feedback into named commands: bolder, quieter, distill, typeset, polish, harden. Its deterministic detector carries 63 rules, 31 slop and 32 quality in the pinned engine's `--list-rules` output, with no LLM or API key. Tested pinned at npm 4.13.16, engine 0.1.51, offline.
 
-Of 24 listed commands, one is the deprecated `craft` alias, leaving 23 active. The detector runs as an agent hook on supported agents, in CI, or as a Chrome extension; rendered-page rules need a URL scan. Install it for named defects, not to certify that a page looks better: counts on clean, sloppy, and blog pages with dark mode unchecked show rules fired, not improvement. Existing UI is the fit; a blank page is where it is weakest. Published rendered-page accuracy would widen the job.
+A clean page scored 0 findings at exit 0; a deliberately sloppy page, 10 at exit 2. This blog's built pages scored 38, mostly low contrast and side-tab cards. Each of the 38 read as a real defect; planted clean and sloppy pages show rules fire, not a false-alarm rate.
 
-Costs sit in the hooks. In Claude Code they run outside model approval, the first edit can download an engine binary, and catalog telemetry is ask-first: nothing is fetched or sent until answered, opting out costs nothing, and a daily update check still runs separately. Read the skill description before enabling the hook. Impeccable grew out of Anthropic's frontend-design skill, so stacking both as creators duplicates the job.
+The 38 came from six root causes, and fixing them with darker chips and accents and no side-tab border took the pages to 0 findings. The detector did not check dark mode, so those contrasts were verified by hand. Expect waiver work on a larger site.
+
+Of 24 listed commands, one is the deprecated `craft` alias, leaving 23 active. The detector runs as an agent hook on supported agents, in CI, or as a Chrome extension; rendered-page rules need a URL scan. Install it for named defects, not proof a page looks better.
+
+Counts with dark mode unchecked show rules fired, not improvement. Existing UI fits; a blank page is where it is weakest. Published rendered-page accuracy would widen the job.
+
+Costs sit in the hooks. In Claude Code they run outside model approval, and the first edit can download an engine binary. Catalog telemetry is ask-first: nothing is fetched or sent until answered, and opting out costs nothing.
+
+A daily update check still runs separately. Read the skill description before enabling the hook. Impeccable grew out of Anthropic's frontend-design skill, so stacking both as creators duplicates the job.
 
 **Verdict: try, 1. Impeccable** · Effort: 15 min · Evidence: repo, detector tested in sandbox
 
 ## A closing surface, then unjudged screenshots
 
-2. [Claude Design moved into Claude](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude) on 14 December, and the standalone site closed the same day. Design now starts in any conversation, Claude Code, or Artifacts. Standalone chats and comments do not move and are unreadable; moved projects open one page at a time without the canvas. Move or download projects and design systems via Artifacts or the library: the project list caps at the 300 most recent, orgs with Artifacts off cannot move or download until an owner enables it, and design systems default off on Enterprise. The move is irreversible, leftovers are deleted sometime after close, and no date is given. Move old projects now; recheck for a deletion date by 24 December 2026.
+2. [Claude Design moved into Claude](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude) on 14 December; the standalone site closed that day. Design now starts in conversations, Claude Code, or Artifacts. Standalone chats and comments do not move and are unreadable; moved projects open one page at a time, no canvas.
+
+Move or download projects and design systems via Artifacts or the library (300 most recent listed). Orgs with Artifacts off cannot move or download until an owner enables it; design systems default off on Enterprise.
+
+The move is irreversible; leftovers face deletion on an unpublished date. Move old projects now; recheck by 24 December 2026.
 **Verdict: watch, 2. Claude Design built into Claude** · Effort: 15 min · Evidence: primary help guide
 
-3. [Taste Skill](https://github.com/Leonxlnx/taste-skill) is one skill, `design-taste-frontend`, for company websites, read at metadata level only. It deals palette and font by page kind, one section per screen at desktop width, credited photos, then gates headless-browser screenshots at several widths for up to three rounds; a Stop hook can block finishing until pass or rounds end. Needs Node 22+ and Chrome, Edge, or Chromium, with ffmpeg optional; dashboards are a different job. Quality is a [vendor claim, unverified] and outcome is unmeasured. Promote after a company-page run passes screenshots at widths named before the run.
+3. [Taste Skill](https://github.com/Leonxlnx/taste-skill), `design-taste-frontend` for company websites, was read at metadata level only. It deals palette and font by page kind, one section per screen at desktop width, credited photos. Headless-browser screenshots at several widths gate up to three rounds; a Stop hook can block finishing until pass or rounds end.
+
+Needs Node 22+ and Chrome, Edge, or Chromium; ffmpeg optional. Dashboards are a different job.
+
+Quality is a [vendor claim, unverified]; outcome unmeasured. Promote after a company-page run passes screenshots at pre-named widths.
 **Verdict: watch, 3. Taste Skill, company sites only** · Effort: 1 hour · Evidence: vendor metadata
 
-4. [shadcn AI Elements](https://ui.shadcn.com/docs/ai-elements) is not new in this batch: 21 copy-in patterns with agent steps on Trace, no package, code owned locally. [Trace](https://ui.shadcn.com/docs/components/base/trace) adds no roles, per the docs' caveat, so the wrapper supplies semantics. Promote when covered agent activity is worth the copy-in cost.
+4. [shadcn AI Elements](https://ui.shadcn.com/docs/ai-elements): 21 copy-in patterns, agent steps on Trace, no package, code owned locally. [Trace](https://ui.shadcn.com/docs/components/base/trace) adds no roles, per the docs' caveat, so the wrapper supplies semantics. Promote when covered agent activity is worth the copy-in cost.
 **Verdict: watch, 4. shadcn AI Elements + Trace** · Effort: 1 hour · Evidence: primary docs
 
 5. [Anthropic frontend-design](https://github.com/anthropics/skills) is Impeccable's baseline. Promote only as a replacement, never stacked as a second creator.
@@ -69,7 +85,7 @@ Costs sit in the hooks. In Claude Code they run outside model approval, the firs
 | 10. [Oil UI](https://github.com/oil-oil/oil-ui) | watch | 1 hour | repo | One direction by default, three-way comparison on request; DESIGN.md governance behind a $19.99 one-time Pro. Pay only if governance is the bottleneck. |
 | 11. [TulipFarm Sprout](https://sprout.tulipfarm.ai/installation/) | watch | 1 hour | vendor docs | Preview on React 19 and Tailwind 4, Tailwind prefixes unsupported, props not promised identical to shadcn's, though coexistence with a shadcn app is documented. Leaving preview promotes it. |
 
-Beyond the detector, quality claims are vendor claims or screenshots; stars prove distribution, not taste. Memory is the quiet risk: four tools want to own it. Delete a second memory file before reconciling two.
+Beyond the detector, quality claims rest on vendor claims or screenshots; stars prove distribution, not taste. Four tools want to own memory. Delete a second memory file before reconciling two.
 
 ## Left out, by name
 

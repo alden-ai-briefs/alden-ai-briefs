@@ -17,7 +17,7 @@ skip: 4
 
 # Stacked reviews land; sandbox retries ask again
 
-9 items checked from 17-18 December, primary sources first. Both tries are untested; release notes and tool descriptions were inspected, nothing installed or run. Effort figures are estimates.
+9 items checked, 17-18 December, primary sources first. Both tries are untested; release notes and tool descriptions were inspected, nothing installed or run. Efforts are estimates.
 
 **Verdicts**
 2 try · 3 watch · 4 skip
@@ -32,11 +32,15 @@ skip: 4
 
 ## One review run for the whole stack
 
-Update Claude Code and run `/code-review --stack` on the next stacked branch. [Claude Code 2.1.352](https://github.com/anthropics/claude-code/releases/tag/v2.1.352), 17 December, reviews a branch and those it is stacked on in one run, findings grouped by branch; with `--comment`, each finding goes to its own branch's pull request. Branch-by-branch review surfaces the same cross-branch finding repeatedly, and triage shifts from bugs to duplicates.
+Update Claude Code and run `/code-review --stack` on the next stacked branch. [Claude Code 2.1.352](https://github.com/anthropics/claude-code/releases/tag/v2.1.352), 17 December, reviews a branch and those it is stacked on in one run, findings grouped by branch; with `--comment`, each finding goes to its own branch's pull request. Branch-by-branch review repeats cross-branch findings, and triage shifts from bugs to duplicates.
 
-The permission half matters as much. Settings files now accept deny and ask rules on one parameter of an MCP tool, such as `mcp__github__create_pull_request(repo:acme*)`. The previous choice was coarse: allow the tool or block it. A parameter rule allows pull requests in named repositories and asks first elsewhere, the shape most real policies have. Start with one ask rule on the least-trusted write tool, not a deny list built from imagination.
+The permission half matters as much. Settings files now accept deny and ask rules on one MCP tool parameter, such as `mcp__github__create_pull_request(repo:acme*)`. Before, the choice was coarse: allow the tool or block it.
 
-Smaller additions: `/diff` gained tabs for the session's repositories, including one added with `/add-dir`; `sandbox.network.allowLocalPorts` lets sandboxed commands on macOS reach specific localhost ports; workflow agents resume after a usage-limit reset instead of restarting. Without stacked branches or MCP write tools this is a routine update, and `--stack` review quality on a deep stack stays unproven until run on one.
+A parameter rule allows pull requests in named repositories and asks elsewhere, the shape most real policies have. Start with one ask rule on the least-trusted write tool, not a deny list built from imagination.
+
+Smaller additions: `/diff` gained tabs for the session's repositories, including one added with `/add-dir`. `sandbox.network.allowLocalPorts` lets sandboxed macOS commands reach specific localhost ports. Workflow agents resume after a usage-limit reset instead of restarting.
+
+Without stacked branches or MCP write tools, this is a routine update. Deep-stack `--stack` quality stays unproven until run on one.
 
 **Verdict: try first, 1. Claude Code 2.1.352** · Effort: 15 min · Evidence: primary changelog
 
@@ -44,7 +48,9 @@ Smaller additions: `/diff` gained tabs for the session's repositories, including
 
 Update Codex for the approval fix, not the TUI polish. [Codex 0.179.0](https://github.com/openai/codex/releases/tag/rust-v0.179.0), 17 December, requires separate approval when a sandboxed command retries without sandbox restrictions, and preserves read-only restrictions when directories are reached through symlinks. A command approved inside a fence should not quietly run outside it; approving retries on autopilot now carries a different cost.
 
-Visible features are smaller: Ctrl+X then o hides both sidebars without losing a draft, Vim-style motions copy transcript text in select mode, Cloud tasks can be pinned in the agents overview, and files can be opened or revealed from the TUI sidebar on macOS and Linux. No model change appears in these notes, and 0.180.0 alphas exist without notes; wait for the stable release before reading anything into them.
+Visible features are smaller. Ctrl+X then o hides both sidebars without losing a draft. Vim-style motions copy transcript text in select mode.
+
+Cloud tasks can be pinned in the agents overview, and files opened or revealed from the TUI sidebar on macOS and Linux. No model change appears in these notes, and 0.180.0 alphas exist without notes; wait for the stable release before reading anything into them.
 
 **Verdict: try second, 2. Codex 0.179.0** · Effort: 5 min · Evidence: primary changelog
 
@@ -53,13 +59,17 @@ Visible features are smaller: Ctrl+X then o hides both sidebars without losing a
 3. [OpenCode v2.6.3](https://github.com/anomalyco/opencode/releases/tag/v2.6.3) brings Home back to the Desktop sidebar. Sessions list by day, grouped by server; experimental MCP Apps support returns behind the existing flag. Promote when MCP Apps leave experimental.
 **Verdict: watch, 3. OpenCode v2.6.3** · Effort: 15 min · Evidence: primary changelog
 
-4. [clemens33/ae](https://github.com/clemens33/ae) is a tmux coordination layer where named Claude Code, Codex, OpenCode, and other agents message each other, flag when input is needed, resume after a reboot, and reseat between profiles by quota. A tiny single-maintainer project installed by curl piped to bash, overlapping fleet tools already on watch. Promote on independent daily-use reports or documented permission defaults; inspect the installer before any sandbox test.
+4. [clemens33/ae](https://github.com/clemens33/ae) is a tmux layer where named Claude Code, Codex, OpenCode, and other agents message each other. They flag when input is needed, resume after reboot, and reseat between profiles by quota.
+
+Tiny, single-maintainer, installed by curl piped to bash, overlapping fleet tools on watch. Promote on independent daily-use reports or documented permission defaults; inspect the installer first.
 **Verdict: watch, 4. clemens33/ae** · Effort: 1 hour · Evidence: repo
 
-5. [Claude Conjectures](https://www.anthropic.com/conjectures) is biology, but the funnel transfers: thousands of agents proposed leads, others critiqued, checked novelty against the literature, tried to reproduce the analysis, and graded importance, then scientists refined survivors in a monitored forum. Anthropic reports preliminary lab evidence for four of several hundred conjectures and says some will prove false. Promote the pattern when external labs confirm or refute a meaningful share.
+5. [Claude Conjectures](https://www.anthropic.com/conjectures) is biology; the funnel transfers. Thousands of agents proposed leads; others critiqued, checked novelty in the literature, tried reproducing analysis, and graded importance. Scientists refined survivors in a monitored forum.
+
+Anthropic reports preliminary lab evidence for four of several hundred; some will prove false, it says. Promote when external labs confirm or refute a meaningful share.
 **Verdict: watch, 5. Claude Conjectures funnel** · Effort: 15 min · Evidence: vendor
 
-Both tries cost attention rather than money: one stacked review to judge, one approval prompt to stop rubber-stamping. The watches ask for more, and neither ae nor the Conjectures funnel carries repeated-trial reliability numbers.
+Both tries cost attention, not money: one stacked review to judge, one approval prompt to stop rubber-stamping. Neither ae nor the Conjectures funnel carries repeated-trial reliability numbers.
 
 ## Passed on, each for a stated reason
 
