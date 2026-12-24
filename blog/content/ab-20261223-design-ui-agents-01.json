@@ -53,5 +53,12 @@
     "contaminated_excluded": 0,
     "hash_match_current": false
   },
+  "cover": {
+    "comp": "enso",
+    "variant": 0,
+    "palette": "canonical",
+    "floor_score": 97.33,
+    "floor_passed": true
+  },
   "content_sha256": "69d5de9ed5f179033a2a3a73a17a7f2bf3bad932686ead517d3d0adec13201e2"
 }

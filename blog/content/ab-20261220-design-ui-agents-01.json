@@ -73,5 +73,12 @@
     "contaminated_excluded": 0,
     "hash_match_current": false
   },
+  "cover": {
+    "comp": "rain",
+    "variant": 3,
+    "palette": "canonical",
+    "floor_score": 86.93,
+    "floor_passed": true
+  },
   "content_sha256": "554c639511477ea0ee99bfdce9c3a55a9c8cd302b21569c75890b968d20c6446"
 }

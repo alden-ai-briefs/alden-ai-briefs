@@ -67,5 +67,12 @@
     "contaminated_excluded": 0,
     "hash_match_current": false
   },
+  "cover": {
+    "comp": "stairs",
+    "variant": 0,
+    "palette": "canonical",
+    "floor_score": 91.33,
+    "floor_passed": true
+  },
   "content_sha256": "d20560904574f29e1a231263dd5b41356c56b6634a14147d73525400fb043cd5"
 }

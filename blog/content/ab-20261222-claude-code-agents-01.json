@@ -62,5 +62,12 @@
     "contaminated_excluded": 0,
     "hash_match_current": false
   },
+  "cover": {
+    "comp": "cliff",
+    "variant": 3,
+    "palette": "canonical",
+    "floor_score": 95.17,
+    "floor_passed": true
+  },
   "content_sha256": "7216b03fdff3e04f641d2e027706559bd7d67ee2dffef3d002db7def761353d8"
 }

@@ -94,5 +94,12 @@
     "contaminated_excluded": 16,
     "hash_match_current": false
   },
+  "cover": {
+    "comp": "slash",
+    "variant": 0,
+    "palette": "canonical",
+    "floor_score": 100.0,
+    "floor_passed": true
+  },
   "content_sha256": "7dbda4510e883cb3abf700938a1ee9488f1ace7f188aa070c58d68f28a236a76"
 }

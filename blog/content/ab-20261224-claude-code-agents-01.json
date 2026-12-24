@@ -50,5 +50,12 @@
     "rows_considered": 1,
     "contaminated_excluded": 1
   },
+  "cover": {
+    "comp": "gate",
+    "variant": 0,
+    "palette": "canonical",
+    "floor_score": 98.24,
+    "floor_passed": true
+  },
   "content_sha256": "999e3acd34e2995f4855dda02b2817acb340583299eb1bb2234a1e19ee56fbeb"
 }

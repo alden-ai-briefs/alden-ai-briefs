@@ -65,5 +65,12 @@
     "contaminated_excluded": 0,
     "hash_match_current": false
   },
+  "cover": {
+    "comp": "moon",
+    "variant": 0,
+    "palette": "canonical",
+    "floor_score": 89.5,
+    "floor_passed": true
+  },
   "content_sha256": "ee9066d9ec6e253d861f26809b8f7aa308b5a91227381782d98052edd0f46d75"
 }

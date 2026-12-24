@@ -33,6 +33,12 @@ or nothing is written. A watch trigger is the tail-table cell, else
 the promote/revisit/recheck sentence in the prose above its verdict
 line, else null -- never invented.
 
+A frozen cover pin (``cover: {comp, variant, palette,
+floor_score, floor_passed}``, item 10) already in a sidecar is
+preserved verbatim across regeneration, like a carried score, so
+published covers never churn; build.py assigns semantic/floor
+covers only to articles without a pin.
+
 Scores come from tools/scores.csv, resolved through the alias
 registry (current slug, filename stem, known old slug, or bare lane
 name on the article's date). The final score is the last
@@ -352,10 +358,14 @@ def main(argv=None):
                 f"{want['try']} / {want['watch']}")
             continue
         carried = None
+        cover_pin = None
         sidecar_path = CONTENT / f"{a['id']}.json"
-        if not have_scores and sidecar_path.exists():
-            carried = json.loads(sidecar_path.read_text(
-                encoding="utf-8")).get("score")
+        if sidecar_path.exists():
+            existing_sidecar = json.loads(sidecar_path.read_text(
+                encoding="utf-8"))
+            cover_pin = existing_sidecar.get("cover")
+            if not have_scores:
+                carried = existing_sidecar.get("score")
         tags = meta.get("tags") or []
         sidecar = {
             "schema": SCHEMA,
@@ -378,6 +388,15 @@ def main(argv=None):
                                  if have_scores else None, carried),
             "content_sha256": a["sha256"],
         }
+        if cover_pin is not None:
+            # Frozen cover assignment (item 10): preserved verbatim,
+            # never recomputed here.
+            sidecar["cover"] = cover_pin
+            sidecar = {k: sidecar[k] for k in (
+                "schema", "id", "slug", "source_file", "title", "date",
+                "lane", "cadence", "scale", "tags", "aliases",
+                "verdicts", "tries", "watches", "skips_count", "score",
+                "cover", "content_sha256")}
         outputs[sidecar_path] = dump(sidecar)
     if errors:
         print("make_sidecars: count mismatch, nothing written:",

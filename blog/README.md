@@ -58,15 +58,21 @@ Cloudflare Pages deploy, live at alden-ai-briefs.pages.dev.
 - `build.py` — Python stdlib-only generator (no installs).
 - `dist/` — built site (local build output, gitignored, rebuilt on
   deploy): `index.html`, `tries.html`, `watch.html`, `best.html`,
-  `topics.html` + `topics/`,
+  `compare.html` + `compare/design-checkers.html`,
+  `cheatsheets.html` + `cheatsheets/` (evidence-grades + per-lane),
+  `data.html` + `data/` (ledger/tries/watches JSON+CSV downloads,
+  schema/license pages), `topics.html` + `topics/`,
   `digests.html`, `archive.html`, `search.html` + `search-index.json`,
   `lanes/<lane>.html`, `articles/<slug>.html`, `covers/<slug>.svg`,
   hashed `assets/` (CSS/JS/fonts), `rss.xml` (full-text RSS 2.0,
   capped 100 items) + styled-RSS assets, `feeds/<lane>.xml` (per-lane,
   capped 50), `404.html`, `_headers`, `manifest.webmanifest`,
-  `sitemap.xml` + `robots.txt` (BASE-relative; 404/feeds
-  excluded from the sitemap), `og.png` (generated 1200×630, referenced
-  as `og:image` on canonical pages). Article h2s carry permalink
+  `sitemap.xml` + `robots.txt` (BASE-relative; 404/feeds/search
+  excluded from the sitemap; article entries carry the sitemap image
+  extension), `og.png` (site card) + `og/<slug>.png` (per-article
+  1200×630 OG cards, stdlib-generated), and the IndexNow key file
+  `7f5b761dbec43e92819200f498b97164.txt` at the root. Article h2s
+  carry permalink
   anchors. Build is atomic: validate → tmp → verify (counts, XML, GUID
   host/prefix = base, no orphan HTML, no raw `|---|`, no `Reply like:`
   chat footer) → swap; a failed verify leaves the previous `dist/` intact.
@@ -222,11 +228,21 @@ them from old screenshots or notes.
   on the index; briefs below the fold is intentional. Do not compact
   the hero to pull cards above the fold. Article and lane heroes keep
   their tall poster geometry.
-- **Covers:** every article gets a deterministic, slug-seeded SVG
-  cover generated at build time (8 compositions × lane palette,
-  integrated title lettering, volume number, lane seal) served from
-  `/covers/<slug>.svg`, lazy-loaded. `og:image` stays the generated
-  PNG because SVG og support is spotty in social scrapers.
+- **Covers:** every article gets a deterministic SVG cover
+  generated at build time (8 compositions × lane palette, integrated
+  title lettering, volume number, lane seal) served from
+  `/covers/<slug>.svg`, lazy-loaded. Motif is semantic (item 10:
+  gate threshold, enso loop, slash cut, wave flow, rain shower,
+  cliff drop, stairs ascent, moon watched night) and floor-checked
+  (composite ≥70 plus hard rejects for anti-meaning, distance-1
+  repeats, masthead collision and lane-date contrast <4.5; slash
+  band clipped clear of the masthead, title scrim at 85%). The
+  chosen `{comp, variant, palette, floor_score, floor_passed}` is
+  frozen as a `cover` pin in each article's sidecar and preserved
+  by `make_sidecars.py`, so published covers never churn; only
+  unpinned (new) articles are assigned, oldest-first against frozen
+  neighbours. `og:image` is the per-article generated PNG
+  (`/og/<slug>.png`) because SVG og support is spotty in scrapers.
 - **Logo/seal:** ink-red square seal with cream enso arc,
   mountain-peak stroke and ground slash, in nav and footer; section
   seals reuse the ink-red square. Favicon/OG follow the same mark.
@@ -244,11 +260,18 @@ them from old screenshots or notes.
 
 ## Information architecture
 
-Primary nav: Latest, Tries, Watch, Best, Topics, Digests, Archive,
-Search, RSS. Lane strip below the masthead carries the four lanes.
-Tries is verdict-first and item-level (parsed from verdict lines,
-verify-checked against frontmatter try totals), grouped by date,
-filterable by lane and cadence. Watch (`/watch`) is the watch index
+Primary nav: Latest, Tries, Watch, Best, Compare, Topics, Digests,
+Archive, RSS (Search is the nav button). Lane strip below the
+masthead carries the four lanes. Tries is the ledger database
+(item 8): every try+watch pick from the sidecars (197 picks at
+2026-12-24: 63 tries, 134 watches), searchable and filterable by
+verdict (default try), lane, evidence class, effort band, cadence
+and queue state, sortable, with the item-6 queue/action bar per
+row and every row listed without JavaScript. Compare holds ledger
+comparisons only where executed evidence supports one (design
+checkers; no fabricated winner). Cheatsheets are generated
+evidence-grade and per-lane try sheets. Data is the downloadable
+dataset (JSON/CSV) with schema and licence pages. Watch (`/watch`) is the watch index
 rendered from sidecars: every watch grouped by lane and date with
 its promotion trigger (or an honest "none stated"), filterable by
 lane and cadence. Best (`/best`) ranks briefs by final clean blind
@@ -265,6 +288,53 @@ Performance: clean URLs (no .html redirect tax; RSS GUIDs keep legacy
 .html), hashed external CSS cached immutable via `_headers`,
 speculation-rules prerender for article links, view transitions, no
 external requests.
+
+## SEO, measurement and IndexNow (item 7, 2026-12-24)
+
+- Per-article OG cards (`/og/<slug>.png`, 1200×630, deterministic,
+  stdlib) are each article's `og:image`/`twitter:image`/JSON-LD
+  image with a title/lane/date alt; the home page keeps `/og.png`,
+  title `Alden AI Briefs`, and WebSite+Organization JSON-LD.
+  Articles carry Article (publisher+logo, `dateModified` mirroring
+  published when uncorrected, keyword labels) and BreadcrumbList
+  JSON-LD. `/search` is `noindex,follow` and out of the sitemap
+  (robots stays allow-all so crawlers can see the noindex).
+- IndexNow: key file at the dist root; `tools/publish_gh.sh` pings
+  only after verifying the key file live in the same run (first
+  ping = full sitemap, later pings = today's articles + hubs),
+  non-fatally. Covers Bing/Yandex/Naver/Seznam/Yep/Amazon, not
+  Google.
+- Search Console / Bing verification metas render only when
+  `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION` env vars
+  are set. Blocked on account approval (not done): create the
+  URL-prefix property for `https://alden-ai-briefs.pages.dev/`
+  (pages.dev subdomain, no DNS verification), HTML-tag method, set
+  the env var in the Pages project, redeploy, verify, submit
+  `sitemap.xml`. Bing Webmaster Tools can import from GSC.
+- Analytics: the 5-event snippet (`try_click`, `queue_add`,
+  `copy_prompt`, `rss_click`, `search`; cookieless, no storage, no
+  PII, DNT+GPC respected, search sends no query text) ships in the
+  app JS but is a no-op until `BLOG_EVT_ENDPOINT` is set at build
+  time. Blocked on account approval (not done): enable Cloudflare
+  Web Analytics for pageviews (Pages project `alden-ai-briefs` →
+  Metrics → Enable; auto-injected beacon, no token in repo), and
+  create the KV namespace + `EVENTS` binding + Pages Function
+  (`functions/api/e.js`, trial copy in `item7-seo/`) for custom
+  events, then set `BLOG_EVT_ENDPOINT=/api/e` in the Pages env and
+  redeploy. Shipping the function also expands the publish set
+  (repo-root `functions/`); do that only with the KV binding.
+
+## Evergreen dataset (item 8, 2026-12-24)
+
+`/data/ledger.json` (picks + articles), `tries`/`watches` JSON+CSV
+are generated at build time from the sidecars, deterministically
+(`as_of` = newest article date). Schema v1 and licence (CC BY 4.0
+compilation) live at `/data/schema` and `/data/license`. `pick_id`
+is `<article_id>--<verdict>-<rank:02d>`, frozen once published;
+`entity_key` is a provisional name grouping, not an identity.
+Skips are counts only, never itemised. Comparison pages follow
+the publishability rule on `/compare`: no winner without one task,
+one fixture and one metric per tool.
 
 ## Local-only design artifacts (not published)
 

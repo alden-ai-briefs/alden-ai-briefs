@@ -26,9 +26,13 @@ pubDate desc (cap keeps the newest); pubDate = article date
 lanes do not share identical timestamps and rebuilds are byte-identical.
 Feed content links are absolute: in-article anchors/footnotes point at
 the article URL, never bare #fragments a reader cannot resolve.
-Also generated (round28): sitemap.xml + robots.txt (BASE-relative;
-404/feeds excluded from the sitemap), a deterministic 1200x630
-og.png (stdlib PNG, no external asset) referenced as og:image, and
+Also generated (round28, items 7/8/10): sitemap.xml + robots.txt
+(BASE-relative; 404/feeds/search excluded, image extension per
+article), deterministic 1200x630 og.png + per-article og/<slug>.png
+cards (stdlib PNG), the IndexNow key file, evergreen surfaces
+(tries database, compare, cheatsheets, data downloads) rendered
+from the sidecars, semantic floor-checked covers frozen by sidecar
+pins, and
 h2/h3 permalink anchors (web: #fragment; feed: article URL + fragment;
 h3 added round36, h4+ keep ids but no anchor -- tab-stop budget;
 round39: :target tint + scroll-margin so a cited section is
@@ -84,7 +88,12 @@ import struct
 import sys
 import tempfile
 import textwrap
+import unicodedata
 import zlib
+import colorsys
+import csv
+import io
+import math
 import xml.etree.ElementTree as ET
 from email.utils import format_datetime, parsedate_to_datetime
 from urllib.parse import urljoin, urlparse
@@ -108,6 +117,9 @@ def _validated_base():
 
 BASE = _validated_base()
 SITE = "Alden AI Briefs"
+# IndexNow key (item 7): public by design once the key file is live
+# at the site root; proves host control to participating engines.
+INDEXNOW_KEY = "7f5b761dbec43e92819200f498b97164"
 # og:locale (round43): the OG spec's own default, made explicit.
 # html lang, RSS <language> and JSON-LD inLanguage all say plain
 # "en" with no territory, so en_US asserts nothing new; a
@@ -802,7 +814,7 @@ article.prose{max-width:820px}
    fitGrid refines when JS runs) */
 @media(min-width:1021px){.grid>.card:last-child:nth-child(4n+1){grid-column:span 2}}
 @media(min-width:761px) and (max-width:1020px){.grid>.card:last-child:nth-child(odd){grid-column:span 2}}
-/* ===== Nasif photo fixes: covers, stats, dropdown ===== */
+/* ===== photo fixes: covers, stats, dropdown ===== */
 /* covers never crop lettering: portrait tiles stay portrait even
    when the wall is filtered; art fills its exact-ratio frame */
 .wall.is-filtered .tile.s3{grid-column:span 1!important;aspect-ratio:3/4}
@@ -882,6 +894,48 @@ main article.prose a{color:#111}
 .tq-btn{padding:10px 13px}
 }
 @media print{.tq-bar,.tq-filters{display:none!important}}
+
+/* ===== evergreen surfaces (item 8): tries DB, compare, cheatsheets, data ===== */
+.db-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:26px 0 8px;padding:16px;border:1px solid var(--glass-brd);border-radius:20px;background:rgba(24,20,16,.58)}
+.db-filters[hidden]{display:none!important}
+.db-filters label{display:grid;gap:5px;font:600 11px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.db-filters input,.db-filters select{min-height:48px;border-radius:12px;border:1px solid var(--glass-brd);background:rgba(237,230,218,.07);color:var(--bone);font:500 15px var(--ui);padding:10px 14px;width:100%}
+.db-filters select{appearance:none;-webkit-appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23DE9168' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center;color-scheme:dark}
+.db-filters select option{background:#1B1712;color:#EDE6DA}
+.db-count{color:var(--dim);font-size:14px;margin:12px 0 6px;font-variant-numeric:tabular-nums}
+.db-scroll{overflow-x:auto}
+.db-table{width:100%;border-collapse:collapse;border-top:1px solid var(--line);table-layout:fixed}
+.db-table caption{text-align:left;font:600 11.5px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);padding:14px 10px 4px}
+.db-table th{font:600 11.5px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}
+.db-table td{padding:14px 10px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ash);overflow-wrap:anywhere}
+.db-table td.pick{color:var(--bone);font-weight:600}
+.db-table td.pick a{text-decoration:none}
+.db-table td.pick a:hover{color:var(--rust-tx)}
+.db-table td small{display:block;color:var(--dim);font-size:12.5px;font-weight:400;margin-top:3px}
+.db-table .mono{font:12px var(--mono);color:var(--dim)}
+.db-table tr[data-tq-state=queued]{box-shadow:inset 3px 0 0 var(--rust)}
+.db-table tr[data-tq-state=tried]{box-shadow:inset 3px 0 0 var(--cream)}
+.db-thumb{display:block;width:44px;aspect-ratio:3/4;border-radius:6px;overflow:hidden;margin-bottom:8px}
+.db-thumb img{width:100%;height:100%;object-fit:cover}
+.stamp{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;border-radius:4px;padding:4px 10px;transform:rotate(-2deg)}
+.stamp.try{background:var(--red);color:var(--cream)}
+.stamp.watch{background:transparent;border:1px solid var(--frost);color:var(--frost)}
+.ever-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:26px 0}
+.ever-card{border:1px solid var(--line);border-radius:16px;background:var(--ink);padding:22px}
+.ever-card h2,.ever-card h3{font-family:var(--disp);text-transform:uppercase;line-height:1.1;margin-bottom:10px;font-size:24px}
+.ever-card p{color:var(--ash);font-size:15px}
+.ever-card .n{font-family:var(--disp);font-size:34px;color:var(--rust-tx);line-height:1.1}
+.ever-card a.more{display:inline-flex;align-items:center;min-height:44px;color:var(--rust-tx);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.dl-list{display:grid;gap:10px;margin:22px 0}
+.dl-list a{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;background:var(--ink);padding:14px 18px;min-height:44px}
+.dl-list a:hover{border-color:rgba(206,122,82,.6)}
+.dl-list .f{font:600 14px var(--mono);color:var(--bone);overflow-wrap:anywhere}
+.dl-list .d{color:var(--dim);font-size:14px}
+.tries-table th:nth-child(1){width:30%}.tries-table th:nth-child(2){width:9%}.tries-table th:nth-child(3){width:13%}.tries-table th:nth-child(4){width:9%}.tries-table th:nth-child(5){width:24%}.tries-table th:nth-child(6){width:15%}
+.cheat-table th:nth-child(1){width:34%}.cheat-table th:nth-child(2){width:12%}.cheat-table th:nth-child(3){width:12%}.cheat-table th:nth-child(4){width:30%}.cheat-table th:nth-child(5){width:12%}
+.db-table .tq-btn{padding:9px 12px;font-size:12.5px}
+@media(max-width:760px){.db-table .hide-m{display:none}.tries-table th:nth-child(1){width:42%}.tries-table th:nth-child(2){width:15%}.tries-table th:nth-child(3){width:20%}.tries-table th:nth-child(5){width:23%}.tries-table .ev-class{display:none}.cheat-table th:nth-child(1){width:40%}.cheat-table th:nth-child(2){width:22%}.cheat-table th:nth-child(4){width:26%}.cheat-table th:nth-child(5){width:12%}.db-table .tq-btn{padding:8px 10px}.db-table td,.db-table th{padding:12px 5px;font-size:14px}.db-table th{letter-spacing:.06em}.stamp{padding:4px 6px;white-space:nowrap}.db-thumb{width:34px}.db-scroll .db-table{min-width:620px}}
+@media print{.db-filters{display:none!important}}
 """
 
 # ---------------------------------------------------------------- URLs
@@ -956,45 +1010,68 @@ def article_url(a):
 # provisional host. No external asset/fetch for og:image.
 
 def sitemap_xml(articles):
-    """Home, archive, lane pages, articles. 404 (noindex) and the
-    feeds are excluded; lastmod is the newest article date in scope
-    (article: `updated` when valid, else `date`), omitted when a
-    scope has no articles. Order is deterministic."""
+    """Home, hubs, lane/topic pages, articles. 404 (noindex), the
+    feeds and /search (noindex utility page) are excluded; lastmod
+    is the newest article date in scope (article: `updated` when
+    valid, else `date`), omitted when a scope has no articles.
+    Article entries carry the image extension pointing at the
+    per-article OG card. Order is deterministic."""
     def lastmod(scope):
         dates = [str(a.get("updated") or a["date"])
                  if updated_datetime(a) else str(a["date"])
                  for a in scope]
         return max(dates) if dates else ""
 
-    entries = [(f"{BASE}/", lastmod(articles)),
-               (f"{BASE}/tries", lastmod(articles)),
-               (f"{BASE}/watch", lastmod(articles)),
-               (f"{BASE}/best", lastmod(articles)),
-               (f"{BASE}/topics", lastmod(articles)),
-               (f"{BASE}/digests", lastmod(articles)),
-               (f"{BASE}/archive", lastmod(articles)),
-               (f"{BASE}/search", lastmod(articles))]
+    entries = [(f"{BASE}/", lastmod(articles), None),
+               (f"{BASE}/tries", lastmod(articles), None),
+               (f"{BASE}/watch", lastmod(articles), None),
+               (f"{BASE}/best", lastmod(articles), None),
+               (f"{BASE}/compare", lastmod(articles), None),
+               (f"{BASE}/compare/design-checkers",
+                lastmod(articles), None),
+               (f"{BASE}/cheatsheets", lastmod(articles), None),
+               (f"{BASE}/cheatsheets/evidence-grades",
+                lastmod(articles), None)]
+    entries += [(f"{BASE}/cheatsheets/{lane}",
+                 lastmod([a for a in articles if a["lane"] == lane]),
+                 None) for lane in LANES]
+    entries += [(f"{BASE}/data", lastmod(articles), None),
+                (f"{BASE}/data/schema", lastmod(articles), None),
+                (f"{BASE}/data/license", lastmod(articles), None),
+                (f"{BASE}/topics", lastmod(articles), None),
+                (f"{BASE}/digests", lastmod(articles), None),
+                (f"{BASE}/archive", lastmod(articles), None)]
     tag_set = sorted({tag_slug(t) for a in articles for t in _tags(a)})
     entries += [(f"{BASE}/topics/{t}",
                  lastmod([a for a in articles
-                          if t in [tag_slug(x) for x in _tags(a)]]))
+                          if t in [tag_slug(x) for x in _tags(a)]]),
+                 None)
                 for t in tag_set]
     entries += [(f"{BASE}/lanes/{lane}",
-                 lastmod([a for a in articles if a["lane"] == lane]))
+                 lastmod([a for a in articles if a["lane"] == lane]),
+                 None)
                 for lane in LANES]
-    entries += [(article_url(a), lastmod([a])) for a in articles]
-    urls = "".join(
-        f"<url><loc>{_x(loc)}</loc>"
-        + (f"<lastmod>{_x(mod)}</lastmod>" if mod else "")
-        + "</url>"
-        for loc, mod in entries)
+    entries += [(article_url(a), lastmod([a]),
+                 (f"{BASE}/og/{a['slug']}.png", str(a["title"]).strip()))
+                for a in articles]
+    urls = ""
+    for loc, mod, image in entries:
+        urls += f"<url><loc>{_x(loc)}</loc>"
+        if mod:
+            urls += f"<lastmod>{_x(mod)}</lastmod>"
+        if image:
+            urls += (f"<image:image><image:loc>{_x(image[0])}"
+                     f"</image:loc><image:title>{_x(image[1])}"
+                     f"</image:title></image:image>")
+        urls += "</url>"
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
-            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'
             f"{urls}</urlset>\n")
 
-
 def robots_txt():
-    # Allow-all: the only noindex page (404) carries its meta tag.
+    # Allow-all: noindex pages (404, /search) carry meta tags, which
+    # crawlers must be allowed to fetch in order to see.
     # NOTE: crawlers read /robots.txt at the DOMAIN root; if BASE
     # ever gains a path component this file must be served at the
     # root (or the Sitemap line copied there) to be seen.
@@ -1098,6 +1175,193 @@ def og_png():
     ihdr = struct.pack(">IIBBBBB", OG_WIDTH, OG_HEIGHT, 8, 2, 0, 0, 0)
     return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr)
             + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+
+# Per-article OG cards (item 7): 1200x630, stdlib only, same
+# encoder approach as og_png(). Rust family: void ground, lane
+# moon + stripe, red seal with lane letter, bone title, verdict
+# line. Same article -> same bytes; emitted to dist/og/<slug>.png.
+_OG_VOID, _OG_RED, _OG_CREAM, _OG_BONE = (10, 9, 8), (158, 42, 27), \
+    (243, 231, 206), (237, 230, 218)
+_OG_LANE_RGB = {
+    "claude-code-agents": ((212, 95, 75), (142, 27, 34)),
+    "skills-plugins-mcp": ((201, 122, 94), (126, 53, 36)),
+    "design-ui-agents": ((201, 106, 62), (143, 52, 24)),
+    "workflow-optimization": ((206, 138, 78), (156, 90, 40)),
+}
+_OG_GLYPHS = {
+ "A": (".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"),
+ "B": ("####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."),
+ "C": (".####", "#....", "#....", "#....", "#....", "#....", ".####"),
+ "D": ("####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."),
+ "E": ("#####", "#....", "#....", "####.", "#....", "#....", "#####"),
+ "F": ("#####", "#....", "#....", "####.", "#....", "#....", "#...."),
+ "G": (".####", "#....", "#....", "#.###", "#...#", "#...#", ".###."),
+ "H": ("#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"),
+ "I": ("#####", "..#..", "..#..", "..#..", "..#..", "..#..", "#####"),
+ "J": ("..###", "...#.", "...#.", "...#.", "...#.", "#..#.", ".##.."),
+ "K": ("#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"),
+ "L": ("#....", "#....", "#....", "#....", "#....", "#....", "#####"),
+ "M": ("#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"),
+ "N": ("#...#", "##..#", "##..#", "#.#.#", "#..##", "#..##", "#...#"),
+ "O": (".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."),
+ "P": ("####.", "#...#", "#...#", "####.", "#....", "#....", "#...."),
+ "Q": (".###.", "#...#", "#...#", "#...#", "#.#.#", "#..#.", ".##.#"),
+ "R": ("####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"),
+ "S": (".####", "#....", "#....", ".###.", "....#", "....#", "####."),
+ "T": ("#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."),
+ "U": ("#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."),
+ "V": ("#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", "..#.."),
+ "W": ("#...#", "#...#", "#...#", "#.#.#", "#.#.#", "##.##", ".#.#."),
+ "X": ("#...#", ".#.#.", "..#..", "..#..", "..#..", ".#.#.", "#...#"),
+ "Y": ("#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."),
+ "Z": ("#####", "....#", "...#.", "..#..", ".#...", "#....", "#####"),
+ "0": (".###.", "#..##", "#.#.#", "##..#", "#...#", "#...#", ".###."),
+ "1": ("..#..", ".##..", "..#..", "..#..", "..#..", "..#..", "#####"),
+ "2": (".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"),
+ "3": ("#####", "...#.", "..#..", "...#.", "....#", "#...#", ".###."),
+ "4": ("...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#."),
+ "5": ("#####", "#....", "####.", "....#", "....#", "#...#", ".###."),
+ "6": (".###.", "#....", "#....", "####.", "#...#", "#...#", ".###."),
+ "7": ("#####", "....#", "...#.", "..#..", "..#..", "..#..", "..#.."),
+ "8": (".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."),
+ "9": (".###.", "#...#", "#...#", ".####", "....#", "....#", ".###."),
+ " ": (".....",) * 7,
+ ".": (".....", ".....", ".....", ".....", ".....", ".....", ".##.."),
+ ",": (".....", ".....", ".....", ".....", ".##..", ".##..", ".#..."),
+ "'": ("..#..", "..#..", ".#...", ".....", ".....", ".....", "....."),
+ '"': (".#.#.", ".#.#.", ".#.#.", ".....", ".....", ".....", "....."),
+ "-": (".....", ".....", ".....", "#####", ".....", ".....", "....."),
+ ":": (".....", ".##..", ".##..", ".....", ".##..", ".##..", "....."),
+ ";": (".....", ".##..", ".##..", ".....", ".##..", ".##..", ".#..."),
+ "/": ("....#", "....#", "...#.", "..#..", ".#...", "#....", "#...."),
+ "(": ("...#.", "..#..", ".#...", ".#...", ".#...", "..#..", "...#."),
+ ")": (".#...", "..#..", "...#.", "...#.", "...#.", "..#..", ".#..."),
+ "&": (".##..", "#..#.", "#.#..", ".#...", "#.#.#", "#..#.", ".##.#"),
+ "+": (".....", "..#..", "..#..", "#####", "..#..", "..#..", "....."),
+ "%": ("##..#", "##.#.", "....#", "...#.", "..#..", ".#.##", "#..##"),
+ "?": (".###.", "#...#", "....#", "...#.", "..#..", ".....", "..#.."),
+ "!": ("..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.."),
+ "=": (".....", ".....", "#####", ".....", "#####", ".....", "....."),
+ "*": (".....", "#.#.#", ".###.", "#####", ".###.", "#.#.#", "....."),
+ "#": (".#.#.", ".#.#.", "#####", ".#.#.", "#####", ".#.#.", ".#.#."),
+}
+
+
+def _og_fold(text):
+    """Uppercase, accent-fold, map dashes/quotes, drop unknown glyphs."""
+    text = str(text).replace("—", "-").replace("–", "-") \
+        .replace("‘", "'").replace("’", "'") \
+        .replace("“", '"').replace("”", '"').replace("·", "-")
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore") \
+        .decode().upper()
+    return "".join(ch if ch in _OG_GLYPHS else " " for ch in text)
+
+
+def _og_wrap_title(title, max_width_px=1008):
+    """Pick the largest scale whose wrap fits <=3 lines; ellipsise if not.
+
+    Returns (lines, scale). Char advance is 6*scale (5 glyph + 1 gap).
+    A single word longer than a line is hard-split, never overflowed.
+    """
+    words = _og_fold(title).split()
+    for scale in (11, 10, 9, 8, 7, 6):
+        per = max_width_px // (6 * scale)
+        lines, cur = [], ""
+        for w in words:
+            while len(w) > per:            # hard-split overlong word
+                if cur:
+                    lines.append(cur)
+                    cur = ""
+                lines.append(w[:per])
+                w = w[per:]
+            if not cur:
+                cur = w
+            elif len(cur) + 1 + len(w) <= per:
+                cur += " " + w
+            else:
+                lines.append(cur)
+                cur = w
+        if cur:
+            lines.append(cur)
+        if len(lines) <= 3:
+            return lines, scale
+    lines = lines[:3]                       # scale 6 still too long
+    lines[-1] = lines[-1][:max(1, len(lines[-1]) - 3)].rstrip() + "..."
+    return lines, 6
+
+
+def article_og_png(a):
+    lane = a.get("lane") if a.get("lane") in _OG_LANE_RGB else "claude-code-agents"
+    bright, deep = _OG_LANE_RGB[lane]
+    px = bytearray(bytes(_OG_VOID) * OG_WIDTH * OG_HEIGHT)
+
+    def rect(x0, y0, x1, y1, rgb):
+        x0, x1 = max(0, x0), min(OG_WIDTH, x1)
+        if x1 <= x0:
+            return
+        row = bytes(rgb) * (x1 - x0)
+        for y in range(max(0, y0), min(OG_HEIGHT, y1)):
+            s = (y * OG_WIDTH + x0) * 3
+            px[s:s + len(row)] = row
+
+    def disc(cx, cy, r, rgb):
+        for y in range(cy - r, cy + r):
+            if 0 <= y < OG_HEIGHT:
+                dx = int((r * r - (y - cy) ** 2) ** 0.5)
+                rect(cx - dx, y, cx + dx, y + 1, rgb)
+
+    def text(x, y, s, scale, rgb):
+        for ch in _og_fold(s):
+            for gy, row in enumerate(_OG_GLYPHS[ch]):
+                for gx, cell in enumerate(row):
+                    if cell == "#":
+                        rect(x + gx * scale, y + gy * scale,
+                             x + (gx + 1) * scale, y + (gy + 1) * scale, rgb)
+            x += 6 * scale
+        return x
+
+    # Deterministic per-slug moon drift (stable across rebuilds).
+    drift = hashlib.sha256(str(a.get("slug", "")).encode()).digest()[0] % 90
+    disc(1130 - drift // 2, 64, 150, deep)                    # lane moon
+    rect(0, 0, OG_WIDTH, 10, bright)                     # top rule
+    # Seal square + lane letter, top-left.
+    rect(72, 64, 196, 188, _OG_RED)
+    rect(84, 76, 184, 82, _OG_CREAM); rect(84, 170, 184, 176, _OG_CREAM)
+    rect(84, 76, 90, 176, _OG_CREAM); rect(178, 76, 184, 176, _OG_CREAM)
+    text(112, 92, LANE_LETTER[lane], 9, _OG_CREAM)
+    text(228, 78, "ALDEN AI BRIEFS", 6, _OG_BONE)
+    try:
+        d = datetime.date.fromisoformat(str(a["date"]))
+        date_s = d.strftime("%d %b %Y").upper()
+    except (KeyError, ValueError):
+        date_s = ""
+    text(228, 132, f"{LANE_SHORT[lane].upper()} - {date_s}".strip(" -"), 5, bright)
+    # Title block.
+    lines, scale = _og_wrap_title(a.get("title", ""))
+    y = 232
+    for line in lines:
+        text(72, y, line, scale, _OG_BONE)
+        y += 8 * scale + 6
+    # Verdict line + footer rule.
+    def n(k):
+        try:
+            return int(a.get(k) or 0)
+        except (TypeError, ValueError):
+            return 0
+    verdicts = f"{n('try')} TRY - {n('watch')} WATCH - {n('skip')} SKIP"
+    rect(72, 522, 1128, 528, bright)
+    text(72, 548, verdicts, 6, bright)
+    raw = b"".join(b"\x00" + bytes(px[y * OG_WIDTH * 3:(y + 1) * OG_WIDTH * 3])
+                   for y in range(OG_HEIGHT))
+
+    def chunk(kind, data):
+        return (struct.pack(">I", len(data)) + kind + data
+                + struct.pack(">I", binascii.crc32(kind + data) & 0xFFFFFFFF))
+
+    ihdr = struct.pack(">IIBBBBB", OG_WIDTH, OG_HEIGHT, 8, 2, 0, 0, 0)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr)
+            + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+
 
 # ------------------------------------------------------- body cleaning
 
@@ -3256,7 +3520,7 @@ if(overlay){
         btn.textContent=on?(s==="queued"?"Queued":"Tried"):
           (btn.dataset.tqSet==="queued"?"Queue":"Mark tried");
       });
-      var row=bar.closest(".try-row");
+      var row=bar.closest("tr[data-row],.try-row");
       if(row){
         if(s)row.dataset.tqState=s;else delete row.dataset.tqState;
       }
@@ -3372,6 +3636,141 @@ if(overlay){
   }
   refresh();
 })();
+
+/* ===== tries database filters (item 8): search / verdict / lane /
+   evidence / effort / cadence / queue / sort over [data-row] rows.
+   Queue state is the item-6 store, read directly; no-JS shows every
+   row. Filter state round-trips through the URL (?lane= deep links
+   from lane pages keep working). */
+(function(){
+  var form=document.querySelector("[data-db-filters]");
+  if(!form)return;
+  var rows=[].slice.call(document.querySelectorAll("[data-row]"));
+  var tbody=document.querySelector("[data-db-rows]");
+  var count=document.querySelector("[data-db-count]");
+  var empty=document.querySelector("[data-db-empty]");
+  var STORE="alden-try-queue-v1";
+  function stateOf(k){
+    try{
+      var m=JSON.parse(localStorage.getItem(STORE)||"{}")||{};
+      var s=m[k];return (s==="queued"||s==="tried")?s:"";
+    }catch(e){return ""}
+  }
+  var EFF={"5 min":0,"15 min":1,"1 hour":2,"half-day":3,
+           "commitment":4,"unknown":5};
+  function run(){
+    var f=new FormData(form);
+    var q=(f.get("q")||"").toString().toLowerCase().trim();
+    var shown=0;
+    rows.forEach(function(r){
+      var ok=true;
+      ["verdict","lane","evidence","effort","cadence"].forEach(function(k){
+        var v=f.get(k);if(v&&r.dataset[k]!==v)ok=false;
+      });
+      var qu=f.get("queue");
+      if(qu){var st=stateOf(r.dataset.tqKey);
+        if(qu==="none"?st!=="":st!==qu)ok=false;}
+      if(q&&(r.dataset.search||"").indexOf(q)<0)ok=false;
+      r.hidden=!ok;if(ok)shown++;
+    });
+    var sort=f.get("sort");
+    var sorted=rows.slice().sort(function(a,b){
+      if(sort==="name")return a.dataset.name<b.dataset.name?-1:
+        (a.dataset.name>b.dataset.name?1:0);
+      if(sort==="effort"){
+        var d=(EFF[a.dataset.effort]||5)-(EFF[b.dataset.effort]||5);
+        if(d)return d;
+      }
+      return a.dataset.date<b.dataset.date?1:
+        (a.dataset.date>b.dataset.date?-1:0);
+    });
+    if(tbody)sorted.forEach(function(r){tbody.appendChild(r)});
+    if(count)count.textContent=shown+" of "+rows.length+" picks";
+    if(empty)empty.hidden=shown>0;
+    var p=new URLSearchParams();
+    ["q","verdict","lane","evidence","effort","cadence","queue","sort"]
+      .forEach(function(k){
+        var v=f.get(k);
+        if(v&&!(k==="verdict"&&v==="try")&&!(k==="sort"&&v==="date"))
+          p.set(k,v);
+      });
+    history.replaceState(null,"",
+      location.pathname+(p.toString()?"?"+p:""));
+  }
+  var params=new URLSearchParams(location.search);
+  ["q","verdict","lane","evidence","effort","cadence","queue","sort"]
+    .forEach(function(k){
+      var v=params.get(k);
+      if(v!==null&&form.elements[k])form.elements[k].value=v;
+    });
+  form.hidden=false;
+  form.addEventListener("input",run);
+  form.addEventListener("submit",function(e){e.preventDefault()});
+  document.addEventListener("click",function(e){
+    if(e.target.closest&&e.target.closest("[data-tq-set]"))
+      setTimeout(run,0);
+  });
+  run();
+})();
+/* ===== analytics events (item 7): 5-event counter, cookieless, no
+   storage, no PII, DNT+GPC respected, search sends no query text.
+   No-op until window.__ALDEN_EVT__ is configured (endpoint + KV are
+   account writes, not yet approved -- see blog README). */
+(function () {
+  "use strict";
+  var EP = window.__ALDEN_EVT__ || "";
+  if (!EP) return;
+  if (navigator.doNotTrack === "1" || window.doNotTrack === "1" ||
+      navigator.globalPrivacyControl) return;
+  var sent = {};
+  function send(e, s) {
+    var k = e + "|" + (s || "");
+    if (sent[k]) return;               /* once per event+subject / page */
+    sent[k] = 1;
+    var body = JSON.stringify({ e: e, p: location.pathname, s: s || "" });
+    try {
+      if (navigator.sendBeacon &&
+          navigator.sendBeacon(EP, new Blob([body], { type: "text/plain" })))
+        return;
+    } catch (err) { /* fall through */ }
+    fetch(EP, { method: "POST", body: body, keepalive: true,
+                headers: { "Content-Type": "text/plain" } }).catch(function () {});
+  }
+  function slugOf(el) {
+    var bar = el.closest && el.closest("[data-tq-key]");
+    return bar ? bar.dataset.tqKey.split("::")[0] : "";
+  }
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t.closest) return;
+    var set = t.closest("[data-tq-set]");
+    if (set) {                          /* queue_add only on queueing */
+      if (set.dataset.tqSet === "queued" &&
+          set.getAttribute("aria-pressed") !== "true")
+        send("queue_add", slugOf(set));
+      else if (set.dataset.tqSet === "tried")
+        send("try_click", slugOf(set)); /* "Mark tried" = acted on a try */
+      return;
+    }
+    if (t.closest("[data-tq-copy]")) { send("copy_prompt", slugOf(t)); return; }
+    var a = t.closest("a[href]");
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    if (/(^|\/)(rss\.xml|feeds\/[a-z-]+\.xml)$/.test(href.split("?")[0])) {
+      send("rss_click", href.split("/").pop().replace(".xml", ""));
+    } else if (/\/tries(\?|$)/.test(href) || a.closest("[data-row]")) {
+      send("try_click", "");
+    }
+  }, true);
+  /* search: overlay open + /search form submit; never the query text */
+  var searchSent = false;
+  function onSearch() { if (!searchSent) { searchSent = true; send("search", ""); } }
+  document.querySelectorAll("[data-search-open]").forEach(function (b) {
+    b.addEventListener("click", onSearch);
+  });
+  var form = document.querySelector("[data-search-form]");
+  if (form) form.addEventListener("submit", onSearch);
+})();
 })();"""
 
 
@@ -3402,10 +3801,25 @@ def verdict_count(a, key):
 _SITE_STATS = {"briefs": 0, "latest": ""}
 
 
+def analytics_config():
+    """Item 7 event endpoint, env-gated: BLOG_EVT_ENDPOINT unset (the
+    shipped default) emits nothing and the APP_JS snippet no-ops.
+    Set it to /api/e only once the Pages Function + KV binding exist
+    (account writes; see blog README)."""
+    ep = os.environ.get("BLOG_EVT_ENDPOINT", "").strip()
+    if not ep or not re.fullmatch(r"(?:/[A-Za-z0-9/._-]*|"
+                                  r"https://[A-Za-z0-9/._:-]+)", ep):
+        return ""
+    return (f"<script>window.__ALDEN_EVT__="
+            f"{json.dumps(ep)};</script>")
+
+
+
 def page(title, body, accent="#CE7A52", feed="rss.xml", canonical=None,
          description="", og_type="website", author="", published="",
          site_h1=False, extra_meta="", accent_dark="#CE7A52", current="",
-         current_exact=True, modified="", section="", tags=(), app_js=True):
+         current_exact=True, modified="", section="", tags=(), app_js=True,
+         og_image=None, og_alt=None, full_title=None):
     def cur(key, exact=True):
         if current != key:
             return ""
@@ -3414,6 +3828,7 @@ def page(title, body, accent="#CE7A52", feed="rss.xml", canonical=None,
            f'<a href="{BASE}/tries"{cur("tries")}>Tries</a>'
            f'<a href="{BASE}/watch"{cur("watch")}>Watch</a>'
            f'<a href="{BASE}/best"{cur("best")}>Best</a>'
+           f'<a href="{BASE}/compare"{cur("compare")}>Compare</a>'
            f'<a href="{BASE}/topics"{cur("topics")}>Topics</a>'
            f'<a href="{BASE}/digests"{cur("digests")}>Digests</a>'
            f'<a href="{BASE}/archive"{cur("archive")}>Archive</a>'
@@ -3421,36 +3836,53 @@ def page(title, body, accent="#CE7A52", feed="rss.xml", canonical=None,
     if canonical is None:
         canonical = f"{BASE}/"
     desc = description or TAGLINE
+    shown_title = full_title or f"{title} · {SITE}"
     meta = [
         f'<meta name="description" content="{html.escape(desc, quote=True)}">',
     ]
+    # Search Console / Bing verification (item 7): rendered only when
+    # the env var is set, so no placeholder ever ships. Values are
+    # public once rendered. Property creation is an account action.
+    for env_name, meta_name in (
+            ("GOOGLE_SITE_VERIFICATION", "google-site-verification"),
+            ("BING_SITE_VERIFICATION", "msvalidate.01")):
+        v = os.environ.get(env_name, "").strip()
+        if v:
+            meta.append(f'<meta name="{meta_name}" '
+                        f'content="{html.escape(v, quote=True)}">')
     if canonical:
         meta.append(f'<link rel="canonical" '
                     f'href="{html.escape(canonical, quote=True)}">')
     meta += [
-        f'<meta property="og:title" content="{html.escape(title + " · " + SITE, quote=True)}">',
+        f'<meta property="og:title" content="{html.escape(shown_title, quote=True)}">',
         f'<meta property="og:description" content="{html.escape(desc, quote=True)}">',
         f'<meta property="og:type" content="{og_type}">',
         f'<meta property="og:locale" content="{OG_LOCALE}">',
     ]
     if canonical:
+        img = og_image or f"{BASE}/og.png"
+        alt = og_alt or SITE
         meta.append(f'<meta property="og:url" '
                     f'content="{html.escape(canonical, quote=True)}">')
         meta += [
-            f'<meta property="og:image" content="{BASE}/og.png">',
+            f'<meta property="og:image" '
+            f'content="{html.escape(img, quote=True)}">',
             f'<meta property="og:image:width" content="{OG_WIDTH}">',
             f'<meta property="og:image:height" content="{OG_HEIGHT}">',
             '<meta property="og:image:type" content="image/png">',
-            f'<meta property="og:image:alt" content="{SITE}">',
-            f'<meta name="twitter:image" content="{BASE}/og.png">',
-            f'<meta name="twitter:image:alt" content="{SITE}">',
+            f'<meta property="og:image:alt" '
+            f'content="{html.escape(alt, quote=True)}">',
+            f'<meta name="twitter:image" '
+            f'content="{html.escape(img, quote=True)}">',
+            f'<meta name="twitter:image:alt" '
+            f'content="{html.escape(alt, quote=True)}">',
         ]
     meta += [
         f'<meta property="og:site_name" content="{SITE}">',
         '<meta name="twitter:card" content="'
         + ("summary_large_image" if canonical else "summary") + '">',
         f'<meta name="twitter:title" '
-        f'content="{html.escape(title + " · " + SITE, quote=True)}">',
+        f'content="{html.escape(shown_title, quote=True)}">',
         f'<meta name="twitter:description" '
         f'content="{html.escape(desc, quote=True)}">',
     ]
@@ -3481,7 +3913,7 @@ def page(title, body, accent="#CE7A52", feed="rss.xml", canonical=None,
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0A0908">
 <script>document.documentElement.classList.add('js')</script>
-<title>{html.escape(title)} · {SITE}</title>
+<title>{html.escape(shown_title)}</title>
 {chr(10).join(meta)}
 {FAVICON}
 <link rel="apple-touch-icon" href="{BASE}/apple-touch-icon.png">
@@ -3504,7 +3936,9 @@ def page(title, body, accent="#CE7A52", feed="rss.xml", canonical=None,
 <nav aria-label="Lanes"><h2 class="foot-h">Lanes</h2>{lane_links}</nav>
 <nav aria-label="Site"><h2 class="foot-h">Site</h2>
 <a href="{BASE}/tries">Tries</a><a href="{BASE}/watch">Watch</a>
-<a href="{BASE}/best">Best scored</a><a href="{BASE}/topics">Topics</a>
+<a href="{BASE}/best">Best scored</a><a href="{BASE}/compare">Compare</a>
+<a href="{BASE}/cheatsheets">Cheatsheets</a><a href="{BASE}/data">Data</a>
+<a href="{BASE}/topics">Topics</a>
 <a href="{BASE}/digests">Digests</a><a href="{BASE}/archive">Archive</a>
 <a href="{BASE}/search">Search</a><a href="{BASE}/rss.xml">RSS</a></nav>
 </div><div class="foot-base"><span>Alden AI Briefs</span>
@@ -3514,6 +3948,7 @@ def page(title, body, accent="#CE7A52", feed="rss.xml", canonical=None,
 <input id="overlay-q" type="search" autocomplete="off" placeholder="Search titles, topics and picks">
 <p class="hint" data-overlay-hint>Type to search titles, topics and picks.</p>
 <ul data-overlay-results></ul></div></div>
+{analytics_config()}
 {('<script src="' + app_js_href()[0] + '" defer></script>') if app_js else ''}
 </body></html>"""
 
@@ -3567,18 +4002,49 @@ def _passthrough_meta(a):
         for k in PASSTHROUGH if _scalar(a.get(k) or ""))
 
 
-def _article_json_ld(a, section, tags, upd):
-    """schema.org Article JSON-LD for an article page (round42).
+def _json_ld_script(data):
+    payload = (json.dumps(data, ensure_ascii=False, sort_keys=True)
+               .replace("<", "\\u003c").replace(">", "\\u003e")
+               .replace("&", "\\u0026"))
+    return f'<script type="application/ld+json">{payload}</script>'
 
-    og/twitter/article:* metas shipped, but no structured data, so
-    search/aggregator parsers had to scrape the visible page and
-    could pick the site title or a card heading over the article.
-    Every field mirrors an existing canonical/og/article:* value
-    (url = canonical = RSS GUID, datePublished = pubDate slot,
-    image = og:image); nothing new is asserted. <>& are unicode-
-    escaped so a title/description containing </script> cannot
-    break out of the script element; verify() json.loads it back.
-    """
+
+def _org_ld():
+    return {"@type": "Organization", "name": SITE, "url": f"{BASE}/",
+            "logo": {"@type": "ImageObject", "url": f"{BASE}/logo.png"}}
+
+
+def _website_json_ld():
+    """WebSite + Organization entity for the home page (item 7)."""
+    return _json_ld_script({
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "WebSite", "name": SITE, "url": f"{BASE}/",
+             "description": TAGLINE, "inLanguage": "en",
+             "publisher": _org_ld()},
+            _org_ld(),
+        ]})
+
+
+def _breadcrumb_json_ld(items):
+    """items: [(name, url-or-None)] root-first; last item is the page."""
+    return _json_ld_script({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": name,
+             **({"item": url} if url else {})}
+            for i, (name, url) in enumerate(items)]})
+
+
+def _article_json_ld(a, section, tags, upd):
+    """schema.org Article JSON-LD for an article page (round42,
+    item 7). Every field mirrors an existing canonical/og/article:*
+    value (url = canonical, image = per-article og:image,
+    dateModified mirrors datePublished when no correction exists);
+    keywords are display labels, not slugs. <>& are unicode-escaped
+    so a title containing </script> cannot break out; verify()
+    json.loads it back."""
     url = article_url(a)
     data = {
         "@context": "https://schema.org",
@@ -3587,23 +4053,19 @@ def _article_json_ld(a, section, tags, upd):
         "description": item_description(a),
         "url": url,
         "mainEntityOfPage": {"@type": "WebPage", "@id": url},
-        "image": f"{BASE}/og.png",
+        "image": f"{BASE}/og/{a['slug']}.png",
         "datePublished": pub_datetime(a).isoformat(),
+        "dateModified": (upd or pub_datetime(a)).isoformat(),
         "inLanguage": "en",
         "articleSection": section,
         "isPartOf": {"@type": "WebSite", "name": SITE,
                      "url": f"{BASE}/"},
+        "author": {"@type": "Organization", "name": "Alden AI"},
+        "publisher": _org_ld(),
     }
-    if upd:
-        data["dateModified"] = upd.isoformat()
-    data["author"] = {"@type": "Organization", "name": SITE}
     if tags:
-        data["keywords"] = ", ".join(tags)
-    payload = (json.dumps(data, ensure_ascii=False, sort_keys=True)
-               .replace("<", "\\u003c").replace(">", "\\u003e")
-               .replace("&", "\\u0026"))
-    return f'<script type="application/ld+json">{payload}</script>'
-
+        data["keywords"] = ", ".join(tag_label(t) for t in tags)
+    return _json_ld_script(data)
 
 # ---- Cover wall (pass 5): seeded 600x800 volume covers, A1 engine ----
 # Lane palettes: sky-top, sky-bottom, accent, bright, silhouette.
@@ -3623,7 +4085,9 @@ PINNED_MOTIFS = {
     "quiet-day-two-harnesses-to-watch": "gate",
 }
 _VOL = {}           # slug -> volume number, set by build_into
-_MOTIFS = {}        # slug -> composition, adjacency-coloured (loop4)
+_MOTIFS = {}        # slug -> composition (semantic + floor, item 10)
+_COVER_VARIANTS = {}  # slug -> seed variant chosen by the floor
+_COVER_REPORT = {}  # slug -> {comp, variant, score, passed, pinned}
 _UID = [0]          # per-instance SVG id counter (no duplicate ids)
 
 
@@ -3637,82 +4101,771 @@ def _comp_for(a, comp=None):
             or COMPS[_seed(a["slug"]) % len(COMPS)])
 
 
-def assign_motifs(articles, today_display):
-    """Loop4: no same motif within +-4 in any static grid.
+def _variant_for(a, variant=None):
+    if variant is not None:
+        return variant
+    return _COVER_VARIANTS.get(a["slug"], 0)
 
-    Graph-colour the 8 compositions over every rendered sequence
-    (archive order, today row, lane shelves, topic pages, digests,
-    wall, ledger, related/same-day rails): an edge joins articles
-    within 4 places in any sequence. DSATUR backtracking with
-    seeded preference order and editorial pins pre-coloured; a
-    visit budget falls back to greedy min-conflict so a future
-    denser corpus can never hang or fail the build. Tries-page
-    thumbs re-pick per row with the same +-4 rule (see
-    _try_row_comps); only those cover variants are emitted."""
-    seqs = [articles, today_display,
-            [a for a in articles if cadence(a) != "Daily"],
-            [a for a in articles if cadence(a) == "Daily"][:12]]
-    for lane in LANES:
-        seqs.append([a for a in articles if a["lane"] == lane])
-    tags = {}
-    for a in articles:
-        for t in _tags(a):
-            tags.setdefault(tag_slug(t), []).append(a)
-    seqs += list(tags.values())
-    for a in articles:  # related rail + same-day minis sequences
-        tagset = {tag_slug(t) for t in _tags(a)}
-        related = [x for x in articles if x is not a and
-                   tagset & {tag_slug(t) for t in _tags(x)}]
-        related.sort(key=lambda x: -len(
-            tagset & {tag_slug(t) for t in _tags(x)}))
-        seqs.append((related + [x for x in articles
-                                if x["lane"] == a["lane"] and x is not a
-                                and x not in related])[:4])
-        seqs.append([x for x in articles
-                     if str(x["date"]) == str(a["date"])
-                     and x is not a][:3])
-    adj = {a["slug"]: set() for a in articles}
-    for seq in seqs:
-        for i, a in enumerate(seq):
-            for j in range(max(0, i - 4), min(len(seq), i + 5)):
-                if i != j:
-                    adj[a["slug"]].add(seq[j]["slug"])
-    pref = {}
-    for a in articles:
-        start = _seed(a["slug"]) % len(COMPS)
-        pref[a["slug"]] = [COMPS[(start + k) % len(COMPS)]
-                           for k in range(len(COMPS))]
-    color = {k: v for k, v in PINNED_MOTIFS.items() if k in adj}
-    budget = [30000]
-    slugs = [a["slug"] for a in articles]
 
-    def solve():
-        if len(color) == len(slugs):
-            return True
-        if budget[0] <= 0:
-            return False
-        budget[0] -= 1
-        cand = max((n for n in slugs if n not in color),
-                   key=lambda n: (len({color[m] for m in adj[n]
-                                       if m in color}), len(adj[n])))
-        used = {color[m] for m in adj[cand] if m in color}
-        for c in pref[cand]:
-            if c in used:
+def _cover_pin(a):
+    """Frozen cover assignment from the sidecar, or None. Pins are
+    written once (item 10 adoption) and preserved by
+    make_sidecars.py, so old covers never churn on future builds."""
+    pin = (a.get("sidecar") or {}).get("cover") or {}
+    comp, variant = pin.get("comp"), pin.get("variant")
+    if comp in COMPS and isinstance(variant, int) \
+            and 0 <= variant <= 7 \
+            and pin.get("palette", "canonical") == "canonical":
+        return comp, variant
+    return None
+
+
+# ---- Semantic motifs + cover quality floor (item 10) ----
+# Motif = meaning (gate threshold, enso loop, slash cut, wave flow,
+# rain shower, cliff drop, stairs ascent, moon watched night),
+# ranked from title/slug/tags/lane/verdict shape -- never body
+# prose. Candidates are scored 0-100 and rejected below the floor
+# or on hard defects; see assign_covers. Ported from the item-10
+# trial (semantic_motifs.py / cover_floor.py) with the slash and
+# scrim defect fixes applied in the engine above.
+_COVER_FLOOR = 70.0
+_CF_BONE, _CF_ASH, _CF_SCRIM, _CF_SEAL = "#EDE6DA", "#C9BFAE", \
+    "#060504", "#9E2A1B"
+_CF_VERT_STRIP = (548, 170, 586, 430)   # vertical masthead zone
+_CF_SEAL_ZONE = (486, 48, 558, 120)     # lane seal + breathing room
+
+_MOTIF_MEANING = {
+    "gate": "threshold: permission / approval / vetting / install boundary",
+    "enso": "loop closed: memory / search / context / self-review",
+    "slash": "the cut: subtract / skip / remove / refuse",
+    "wave": "flow: cache / token stream / sweep / meter",
+    "rain": "many small updates: watch list / digest shower",
+    "cliff": "the drop: changed defaults / price-effort precipice / risk",
+    "stairs": "ascent by steps: sequence / escalation / guide / structure",
+    "moon": "watched night: watch-only / quiet / deadline / waiting",
+}
+
+# Keyword rules over title+slug tokens. (pattern, motif, weight, why)
+# Weights are deliberately coarse: 5 = the article is *about* this,
+# 3 = strong secondary reading, 1-2 = flavour. A rule fires at most
+# once per article so a repeated word cannot shout.
+KEYWORD_RULES = [
+    # gate -- threshold
+    (r"\b(permission|permissions|approval|approvals|approve)\b", "gate", 5,
+     "permission/approval is a threshold decision"),
+    (r"\b(gate|vetting|vetted|asks? first|ask again)\b", "gate", 5,
+     "a gate that asks before crossing"),
+    (r"\b(install|installer|installing)\b", "gate", 4,
+     "installing crosses a trust threshold"),
+    (r"\b(sandbox|stranger|security|safety)\b", "gate", 3,
+     "containment / untrusted code at the boundary"),
+    (r"\bshape\b", "gate", 2,
+     "a defined entrance shape for a server"),
+    # enso -- loop / memory / search
+    (r"\b(memory|search|recall|sessions?|wake)\b", "enso", 5,
+     "memory/search closes the loop on past work"),
+    (r"\b(context|compact)\b", "enso", 3,
+     "context held as one whole"),
+    (r"\b(own|itself|self)\b", "enso", 3,
+     "self-review: the loop inspecting itself"),
+    (r"\b(checker|checkers|caught|opens the page|gradient|evidence|grades)\b", "enso", 3,
+     "a checker completing the inspection loop"),
+    (r"\b(one|owner|surface)\b", "enso", 2,
+     "one owner / one surface: wholeness"),
+    # slash -- the cut
+    (r"\bsubtract\b", "slash", 5, "subtraction is the headline act"),
+    (r"\b(fewer|cut|remove|overhead|duds|missed)\b", "slash", 4,
+     "subtraction: something struck out"),
+    (r"\b(nothing|skip|passed on)\b", "slash", 3,
+     "refusal is a cut"),
+    (r"\b(bill|expensive)\b", "slash", 2,
+     "the bill invites the cut"),
+    # wave -- flow
+    (r"\b(cache|discount|reads)\b", "wave", 5,
+     "cache reads are flow (editorial pin agrees)"),
+    (r"\b(token|tokens|meter|sweep|stream|counted|total)\b", "wave", 4,
+     "tokens/meter: a stream being measured"),
+    (r"\b(bill|price|dial)\b", "wave", 2,
+     "cost as a flowing quantity"),
+    # rain -- many small
+    (r"\b(catalog|weekly|digest|watch list)\b", "rain", 3,
+     "a shower of small items"),
+    (r"\b(quiet|nothing to install)\b", "rain", 3,
+     "quiet day, light rain of minor updates"),
+    # cliff -- the drop
+    (r"\b(changed|default|under you|deadline|decade)\b", "cliff", 4,
+     "ground moved / falling behind: the drop"),
+    (r"\b(effort|almost nothing)\b", "cliff", 4,
+     "maximum effort, near-zero return: the precipice"),
+    (r"\b(expensive|price|duds)\b", "cliff", 3,
+     "effort or price at a precipice"),
+    (r"\b(risk|stranger|safety)\b", "cliff", 2,
+     "risk edge"),
+    # stairs -- steps / structure
+    (r"\b(escalate|manual|shape|harness|repo|files)\b", "stairs", 3,
+     "structure/guide you climb step by step"),
+    (r"\b(before|after|first|order|surface|decade)\b", "stairs", 2,
+     "sequence: this step before that one"),
+    (r"\b(stacked|reviews)\b", "stairs", 2,
+     "stacked steps of review"),
+    # moon -- watched night
+    (r"\b(quiet|watch|deadline|nothing)\b", "moon", 3,
+     "watching and waiting"),
+    (r"\b(catalog|duds)\b", "moon", 2,
+     "a catalogue surveyed by moonlight"),
+]
+
+# Tag corroboration. Small weights: tags are lane-coarse (see module
+# docstring), so they may break ties, never decide.
+TAG_RULES = {
+    "security": [("gate", 1)],
+    "mcp": [("gate", 1)],
+    "mcp-tools": [("enso", 2)],          # tools that search/remember
+    "token-cost": [("wave", 2)],
+    "context": [("enso", 2), ("wave", 1)],
+    "evals": [("enso", 1), ("cliff", 1)],
+    "design-systems": [("stairs", 2)],
+    "ui-craft": [("enso", 1)],
+    "orchestration": [("stairs", 1), ("gate", 1)],
+    "models": [("cliff", 1), ("moon", 1)],
+    "papers": [("rain", 1)],
+    "plugins": [("gate", 1)],
+}
+
+# Lane prior: what the lane is *usually* about. Weight 1: a tiebreak.
+LANE_PRIOR = {
+    "claude-code-agents": [("gate", 1), ("cliff", 1)],
+    "skills-plugins-mcp": [("gate", 1)],
+    "design-ui-agents": [("enso", 1)],
+    "workflow-optimization": [("wave", 1), ("slash", 1)],
+}
+
+
+def _motif_verdict_count(a, key):
+    v = a.get(key)
+    if isinstance(v, dict):            # sidecar shape
+        v = v.get(key, 0)
+    try:
+        return int(v or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _motif_scores(a):
+    """Return ({motif: score}, {motif: [reasons]}) for an article dict.
+
+    Accepts frontmatter shape (try/watch/skip ints, tags list) or
+    sidecar shape (verdicts dict). Pure function of the metadata.
+    """
+    title = str(a.get("title") or "")
+    slug = str(a.get("slug") or "").replace("-", " ")
+    text = f"{title} {slug}".lower()
+    scores = {c: 0.0 for c in COMPS}
+    reasons = {c: [] for c in COMPS}
+
+    def add(motif, w, why):
+        scores[motif] += w
+        reasons[motif].append(f"+{w:g} {why}")
+
+    for pattern, motif, w, why in KEYWORD_RULES:
+        if "install" in pattern and "nothing to install" in text:
+            continue            # negated install is a refusal, not a gate
+        if re.search(pattern, text):
+            add(motif, w, why)
+    for tag in a.get("tags") or []:
+        for motif, w in TAG_RULES.get(str(tag), []):
+            add(motif, w, f"tag {tag}")
+    for motif, w in LANE_PRIOR.get(str(a.get("lane") or ""), []):
+        add(motif, w, "lane prior")
+
+    # Verdict shape: what the brief *did* today is part of its meaning.
+    verdicts = a.get("verdicts") if isinstance(a.get("verdicts"), dict) else a
+    n_try = _motif_verdict_count(verdicts, "try")
+    n_watch = _motif_verdict_count(verdicts, "watch")
+    n_skip = _motif_verdict_count(verdicts, "skip")
+    scale = str(a.get("scale") or "")
+    if n_try == 0 and n_watch > 0:
+        add("moon", 3, "watch-only verdict shape: nothing to install")
+        add("rain", 2, "watch-only: minor updates only")
+    if n_skip >= 10:
+        add("slash", 2, f"{n_skip} skips: a day of cuts")
+    if scale == "weekly" or "weekly" in slug:
+        add("rain", 1, "weekly digest: many items")
+        add("stairs", 1, "weekly: a week climbed")
+    if n_watch >= 8:
+        add("rain", 1, f"{n_watch} watches: a long watch list")
+    return scores, reasons
+
+
+def _motif_preference(a, pins=None):
+    """Ranked [(motif, score, reasons)] best-first, all 8 motifs.
+
+    Ties break by COMPS order (stable, deterministic). An editorial
+    pin (build.py PINNED_MOTIFS) is moved to the front with its score
+    kept visible, so a pin that contradicts the grammar is obvious in
+    reports rather than silently obeyed.
+    """
+    scores, reasons = _motif_scores(a)
+    ranked = sorted(COMPS, key=lambda c: (-scores[c], COMPS.index(c)))
+    pin = (pins or {}).get(str(a.get("slug") or ""))
+    if pin in COMPS:
+        ranked.remove(pin)
+        ranked.insert(0, pin)
+        reasons[pin] = reasons[pin] + ["editorial pin (build.py)"]
+    return [(c, scores[c], reasons[c]) for c in ranked]
+
+
+def _semantic_rank(a, comp, pins=None):
+    """0 = the motif the grammar wants most; 7 = anti-meaning."""
+    return [c for c, _, _ in _motif_preference(a, pins)].index(comp)
+
+
+# ---------------------------------------------------------------- colour
+def _cf_rgb(h):
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def _cf_hex(rgb):
+    return "#%02X%02X%02X" % tuple(max(0, min(255, round(c))) for c in rgb)
+
+
+def _cf_mix(h1, h2, t):
+    return _cf_hex(tuple(a + (b - a) * t for a, b in zip(_cf_rgb(h1), _cf_rgb(h2))))
+
+
+def _cf_luminance(h):
+    c = [x / 255 for x in _cf_rgb(h)]
+    c = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+         for x in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def _cf_contrast(fg, bg):
+    l1, l2 = sorted((_cf_luminance(fg), _cf_luminance(bg)), reverse=True)
+    return (l1 + 0.05) / (l2 + 0.05)
+
+
+def _cf_composite(fg, alpha, bg):
+    return _cf_mix(bg, fg, alpha)
+
+
+def _cf_hue_deg(h):
+    r, g, b = (x / 255 for x in _cf_rgb(h))
+    return colorsys.rgb_to_hsv(r, g, b)[0] * 360
+
+
+def _cf_saturation(h):
+    r, g, b = _cf_rgb(h)
+    return (max(r, g, b) - min(r, g, b)) / 255
+
+
+# ---------------------------------------------------------------- SVG parse
+def _cf_tag(el):
+    return el.tag.rsplit("}", 1)[-1]
+
+
+_CF_NUM = re.compile(r"-?\d*\.?\d+(?:e[-+]?\d+)?")
+
+
+def _cf_flatten_path(d):
+    """Flatten the path dialect build.py emits (M L Q a Z h v l) to
+    a point list. Arcs become 12-segment polylines; quadratics 8."""
+    tokens = re.findall(r"[MLQaZhvl]|" + _CF_NUM.pattern, d.replace(",", " "))
+    pts, i, cur, cmd = [], 0, (0.0, 0.0), None
+    nums = lambda k: [float(tokens[i + j]) for j in range(k)]  # noqa: E731
+    while i < len(tokens):
+        if re.fullmatch(r"[MLQaZhvl]", tokens[i]):
+            cmd = tokens[i]
+            i += 1
+            if cmd == "Z":
+                if pts:
+                    pts.append(pts[0])
                 continue
-            color[cand] = c
-            if solve():
-                return True
-            del color[cand]
+        if cmd in ("M", "L"):
+            x, y = nums(2); i += 2
+            cur = (x, y); pts.append(cur)
+            cmd = "L"
+        elif cmd == "l":
+            dx, dy = nums(2); i += 2
+            cur = (cur[0] + dx, cur[1] + dy); pts.append(cur)
+        elif cmd == "h":
+            cur = (cur[0] + float(tokens[i]), cur[1]); i += 1
+            pts.append(cur)
+        elif cmd == "v":
+            cur = (cur[0], cur[1] + float(tokens[i])); i += 1
+            pts.append(cur)
+        elif cmd == "Q":
+            cx, cy, x, y = nums(4); i += 4
+            x0, y0 = cur
+            for k in range(1, 9):
+                t = k / 8
+                pts.append(((1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx
+                            + t * t * x,
+                            (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy
+                            + t * t * y))
+            cur = (x, y)
+        elif cmd == "a":
+            rx, ry, _rot, _laf, _sf, dx, dy = nums(7); i += 7
+            x0, y0 = cur
+            # build.py arcs are semicircles (wave scallops): sweep a
+            # half-ellipse from cur to cur+(dx,dy) bulging upward.
+            for k in range(1, 13):
+                t = k / 12
+                pts.append((x0 + dx * t,
+                            y0 + dy * t - math.sin(math.pi * t) * ry))
+            cur = (x0 + dx, y0 + dy)
+        else:                                   # unknown: skip token
+            i += 1
+    return pts
+
+
+def _cf_parse_svg(svg):
+    """Return (shapes, texts). Shape: dict with kind, geometry, fill,
+    stroke, opacity, stroke_width, dash_fraction, bbox."""
+    root = ET.fromstring(svg)
+    shapes, texts = [], []
+
+    def walk(el, in_defs=False, inherited_fill=""):
+        tag = _cf_tag(el)
+        in_defs = in_defs or tag == "defs"
+        if not in_defs:
+            a = el.attrib
+            if tag == "text":
+                tspans = [t for t in el if _cf_tag(t) == "tspan"]
+                texts.append({
+                    "x": float(a.get("x", 0)), "y": float(a.get("y", 0)),
+                    "size": float(a.get("font-size", 0)),
+                    "fill": a.get("fill", ""), "opacity": float(a.get("opacity", 1)),
+                    "text": "".join(el.itertext()),
+                    "tspans": ["".join(t.itertext()) for t in tspans],
+                    "transform": a.get("transform", ""),
+                })
+            elif tag in ("rect", "circle", "ellipse", "line", "path"):
+                s = {"kind": tag,
+                     "fill": a.get("fill", inherited_fill),
+                     "stroke": a.get("stroke", ""),
+                     "opacity": float(a.get("opacity", 1)),
+                     "sw": float(a.get("stroke-width", 0) or 0),
+                     "filter": a.get("filter", "")}
+                dash = a.get("stroke-dasharray", "")
+                if dash:
+                    parts = [float(x) for x in dash.split()]
+                    s["dash"] = parts[0] / sum(parts) if sum(parts) else 1
+                else:
+                    s["dash"] = 1.0
+                if tag == "rect":
+                    s["box"] = (float(a["x"]) if "x" in a else 0,
+                                float(a["y"]) if "y" in a else 0,
+                                float(a["width"]), float(a["height"]))
+                    x, y, w, h = s["box"]
+                    s["pts"] = [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
+                elif tag in ("circle", "ellipse"):
+                    s["c"] = (float(a["cx"]), float(a["cy"]))
+                    s["r"] = (float(a.get("r") or a.get("rx")),
+                              float(a.get("r") or a.get("ry")))
+                    cx, cy = s["c"]; rx, ry = s["r"]
+                    s["pts"] = [(cx - rx, cy - ry), (cx + rx, cy + ry)]
+                elif tag == "line":
+                    s["pts"] = [(float(a["x1"]), float(a["y1"])),
+                                (float(a["x2"]), float(a["y2"]))]
+                else:
+                    s["pts"] = _cf_flatten_path(a.get("d", ""))
+                    s["closed"] = a.get("d", "").rstrip().endswith("Z")
+                if s["pts"]:
+                    xs = [p[0] for p in s["pts"]]
+                    ys = [p[1] for p in s["pts"]]
+                    pad = s["sw"] / 2
+                    s["bbox"] = (min(xs) - pad, min(ys) - pad,
+                                 max(xs) + pad, max(ys) + pad)
+                    shapes.append(s)
+        for child in el:
+            walk(child, in_defs, el.attrib.get("fill", inherited_fill))
+
+    walk(root)
+    return shapes, texts
+
+
+def _cf_is_lettering(s):
+    """Scrim, seal, rules: lettering furniture, not art ink."""
+    if s["fill"] in (_CF_SCRIM, _CF_SEAL) or s["stroke"] == "#F3E7CE":
+        return True                     # seal + its inner border
+    if s["kind"] == "rect" and s["fill"] == _CF_BONE:
         return False
+    if s["kind"] == "rect" and s["box"][3] <= 7 and s["box"][1] > 400:
+        return True                     # accent rule / footer rule
+    return False
 
-    if not solve():  # greedy min-conflict fallback, never fail
-        color = {k: v for k, v in PINNED_MOTIFS.items() if k in adj}
-        for n in slugs:
-            if n in color:
+
+def _cf_is_background(s):
+    return (s["kind"] == "rect" and s["box"][2] >= 600
+            and s["box"][3] >= 800)
+
+
+def _cf_shape_area(s):
+    """Analytic ink area (pre-union). Stroke-only shapes count their
+    stroke band; fills count area discounted by opacity."""
+    if s["kind"] == "rect":
+        area = s["box"][2] * s["box"][3]
+    elif s["kind"] in ("circle", "ellipse"):
+        area = math.pi * s["r"][0] * s["r"][1]
+    elif s["kind"] == "line":
+        (x1, y1), (x2, y2) = s["pts"]
+        return math.hypot(x2 - x1, y2 - y1) * max(s["sw"], 1) * s["opacity"]
+    else:                               # path
+        pts = s["pts"]
+        length = sum(math.hypot(b[0] - a[0], b[1] - a[1])
+                     for a, b in zip(pts, pts[1:]))
+        if s.get("closed") and s["fill"] not in ("", "none"):
+            area = abs(sum(a[0] * b[1] - b[0] * a[1]
+                           for a, b in zip(pts, pts[1:] + pts[:1]))) / 2
+        else:
+            return length * max(s["sw"], 1) * s["dash"] * s["opacity"]
+    if s["fill"] in ("", "none"):
+        # stroke band around the shape
+        if s["kind"] in ("circle", "ellipse"):
+            per = 2 * math.pi * sum(s["r"]) / 2
+        elif s["kind"] == "rect":
+            per = 2 * (s["box"][2] + s["box"][3])
+        else:
+            per = 0
+        return per * s["sw"] * s["dash"] * s["opacity"]
+    return area * (0.35 + 0.65 * s["opacity"])
+
+
+def _cf_point_in_shape(s, x, y):
+    if not (s["bbox"][0] <= x <= s["bbox"][2]
+            and s["bbox"][1] <= y <= s["bbox"][3]):
+        return False
+    if s["kind"] == "rect":
+        bx, by, w, h = s["box"]
+        return bx <= x <= bx + w and by <= y <= by + h
+    if s["kind"] in ("circle", "ellipse"):
+        cx, cy = s["c"]; rx, ry = s["r"]
+        d = ((x - cx) / max(rx, 1)) ** 2 + ((y - cy) / max(ry, 1)) ** 2
+        if s["fill"] in ("", "none"):   # ring band
+            return abs(math.sqrt(d) - 1) * min(rx, ry) <= s["sw"] / 2
+        return d <= 1
+    if s["kind"] == "line":
+        (x1, y1), (x2, y2) = s["pts"]
+        dx, dy = x2 - x1, y2 - y1
+        t = max(0, min(1, ((x - x1) * dx + (y - y1) * dy)
+                       / max(dx * dx + dy * dy, 1)))
+        return math.hypot(x - (x1 + t * dx), y - (y1 + t * dy)) <= s["sw"] / 2
+    pts = s["pts"]                      # path
+    if s.get("closed") and s["fill"] not in ("", "none"):
+        inside = False                  # ray casting
+        for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1]):
+            if (y1 > y) != (y2 > y) and \
+                    x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+                inside = not inside
+        return inside
+    return any(math.hypot(x - px, y - py) <= s["sw"] / 2 + 3
+               for px, py in pts[::2])
+
+
+def _cf_light_shapes(shapes):
+    """Shapes bright enough to fight bone lettering (fill or stroke
+    _cf_luminance >= .15 at opacity >= .45)."""
+    out = []
+    for s in shapes:
+        if _cf_is_background(s) or _cf_is_lettering(s) or s["opacity"] < 0.45:
+            continue
+        for key in ("fill", "stroke"):
+            c = s[key]
+            if re.fullmatch(r"#[0-9A-Fa-f]{6}", c or "") \
+                    and _cf_luminance(c) >= 0.15:
+                out.append((s, c))
+                break
+    return out
+
+
+def _cf_zone_overlap(light, zone, step=6):
+    """Fraction of zone sample points covered by a light shape, and
+    the brightest covering colour."""
+    x0, y0, x1, y1 = zone
+    cand = [(s, c) for s, c in light
+            if s["bbox"][0] < x1 and s["bbox"][2] > x0
+            and s["bbox"][1] < y1 and s["bbox"][3] > y0]
+    if not cand:
+        return 0.0, None
+    hit, total, brightest = 0, 0, None
+    y = y0 + step / 2
+    while y < y1:
+        x = x0 + step / 2
+        while x < x1:
+            total += 1
+            for s, c in cand:
+                if _cf_point_in_shape(s, x, y):
+                    hit += 1
+                    if brightest is None or _cf_luminance(c) > _cf_luminance(brightest):
+                        brightest = c
+                    break
+            x += step
+        y += step
+    return hit / max(total, 1), brightest
+
+
+# ---------------------------------------------------------------- scoring
+_CF_SEM_POINTS = [26, 21, 16, 11, 7, 4, 2, 0]
+
+
+def _cover_score_svg(svg, article, comp, neighbour_motifs, pins=None,
+              palette_name="canonical"):
+    """Score one candidate cover SVG (item 10 floor). neighbour_motifs: [(distance, motif)]
+    for articles within +-4 places in the archive sequence.
+    Returns dict with total, parts, rejects (hard-floor failures),
+    and the measured facts behind them."""
+    shapes, texts = _cf_parse_svg(svg)
+    lane_pal = None
+    rejects, facts = [], {}
+
+    # --- semantic fit (26)
+    pref = _motif_preference(article, pins)
+    rank = [c for c, _, _ in pref].index(comp)
+    confidence = min(1.0, pref[0][1] / 6) if not (pins or {}).get(
+        article.get("slug")) else 1.0
+    sem_pts = 10 + (_CF_SEM_POINTS[rank] - 10) * confidence
+    facts["semantic_rank"] = rank
+    facts["semantic_top"] = pref[0][0]
+    if rank >= 6:
+        rejects.append(f"semantic: {comp} is rank {rank} "
+                       f"(grammar wants {pref[0][0]})")
+
+    # --- adjacency distinctness (14)
+    adj_pts, worst = 14.0, None
+    for dist, motif in neighbour_motifs:
+        if motif == comp and dist <= 4:
+            adj_pts -= (5 - dist) * 2.2
+            worst = min(worst or 99, dist)
+    adj_pts = max(0.0, adj_pts)
+    facts["adjacency_conflict_dist"] = worst
+    if worst == 1:
+        # Distance 1 is the hard floor; distances 2-4 are priced by
+        # the soft assignment solver, not rejected here, or the
+        # solver's deliberate trades would fail their own floor.
+        rejects.append("adjacency: same motif immediately adjacent")
+
+    # --- lettering facts from the SVG itself
+    title_text = max(texts, key=lambda t: t["size"]) if texts else {}
+    fs = title_text.get("size", 0)
+    lines = len(title_text.get("tspans") or [title_text.get("text", "")])
+    max_line = max((len(t) for t in title_text.get("tspans") or [""]),
+                   default=0)
+    lane_date = next((t for t in texts if "—" in t["text"]), None)
+    scrim = next((s for s in shapes if s["fill"] == _CF_SCRIM), None)
+    scrim_top = scrim["box"][1] if scrim else 800
+    facts.update(title_fs=fs, title_lines=lines,
+                 scrim_fraction=round((800 - scrim_top) / 800, 3))
+
+    # --- collision: light art under masthead / seal / lane-date (16)
+    light = _cf_light_shapes(shapes)
+    vert_frac, vert_bright = _cf_zone_overlap(light, _CF_VERT_STRIP)
+    seal_frac, _ = _cf_zone_overlap(light, _CF_SEAL_ZONE)
+    band = (44, scrim_top, 340, scrim_top + 54)  # lane-date glyphs
+    band_frac, band_bright = _cf_zone_overlap(light, band, step=10)
+    facts.update(vert_overlap=round(vert_frac, 3),
+                 seal_overlap=round(seal_frac, 3),
+                 lane_date_overlap=round(band_frac, 3))
+    coll_pts = 16 * max(0.0, 1 - 2.6 * vert_frac - 0.8 * seal_frac)
+    if vert_frac > 0.22:
+        rejects.append(f"collision: light art under vertical masthead "
+                       f"({vert_frac:.0%} of strip)")
+
+    # --- _cf_contrast (16): title / lane-date / footer / seal / vertical
+    under = band_bright or "#2B1A0E"
+    scrim_bg = _cf_composite(_CF_SCRIM, 0.85, under)  # scrim fix, item 10
+    bri = lane_date["fill"] if lane_date else _CF_BONE
+    c_title = _cf_contrast(_CF_BONE, scrim_bg)
+    c_lane = _cf_contrast(bri, scrim_bg)
+    c_foot = _cf_contrast(_CF_ASH, scrim_bg)
+    c_seal = _cf_contrast(_CF_BONE, _CF_SEAL)
+    vert_bg = vert_bright or "#160B0C"
+    c_vert = _cf_contrast(_cf_composite(_CF_BONE, 0.75, vert_bg), vert_bg)
+    facts.update(contrast_title=round(c_title, 2),
+                 contrast_lane_date=round(c_lane, 2),
+                 contrast_footer=round(c_foot, 2),
+                 contrast_seal=round(c_seal, 2),
+                 contrast_vertical=round(c_vert, 2))
+    def _c(ratio, target):
+        return max(0.0, min(1.0, (ratio - 1) / (target - 1)))
+    con_pts = 16 * (0.30 * _c(c_title, 7) + 0.30 * _c(c_lane, 4.5)
+                    + 0.15 * _c(c_foot, 4.5) + 0.10 * _c(c_seal, 4.5)
+                    + 0.15 * (1 - vert_frac * (1 - _c(c_vert, 4.5))))
+    if c_title < 7:
+        rejects.append(f"_cf_contrast: title {c_title:.2f} < 7")
+    if c_lane < 4.5 and band_frac > 0.03:
+        rejects.append(f"_cf_contrast: lane-date {c_lane:.2f} < 4.5 WCAG "
+                       f"(bright art behind {band_frac:.0%} of band)")
+    if vert_frac > 0.15 and c_vert < 2.0:
+        rejects.append(f"_cf_contrast: vertical masthead {c_vert:.2f} "
+                       f"over light art")
+
+    # --- legibility (12)
+    est_width = max_line * 0.42 * fs
+    leg_pts = 12.0
+    if lines > 4:
+        leg_pts -= 4 * (lines - 4)
+    if lines == 1:
+        leg_pts -= 2
+    leg_pts -= max(0, (54 - fs)) * 0.22
+    if est_width > 500:
+        leg_pts -= 3
+    leg_pts = max(0.0, leg_pts)
+    facts["title_est_width"] = round(est_width)
+    if lines > 4 or fs < 34:
+        rejects.append(f"legibility: {lines} lines at {fs:g}px")
+
+    # --- negative space / ma (10)
+    art = [s for s in shapes if not _cf_is_background(s)
+           and not _cf_is_lettering(s) and not s["filter"]]
+    ink, seen_boxes = 0.0, []
+    for s in art:
+        area = _cf_shape_area(s)
+        bx = s["bbox"]
+        if any(b[0] <= bx[0] and b[1] <= bx[1] and b[2] >= bx[2]
+               and b[3] >= bx[3] for b in seen_boxes):
+            area *= 0.25                # nested inside earlier ink
+        ink += area
+        seen_boxes.append(bx)
+    coverage = 1 - math.exp(-ink / 480000)
+    n_shapes = sum(1 for s in shapes if not _cf_is_background(s))
+    facts.update(coverage=round(coverage, 3), shapes=n_shapes,
+                 svg_bytes=len(svg.encode()))
+    if 0.13 <= coverage <= 0.42:
+        ma_pts = 10.0
+    elif coverage < 0.13:
+        ma_pts = 10 * max(0.0, 1 - (0.13 - coverage) / 0.13)
+    else:
+        ma_pts = 10 * max(0.0, 1 - (coverage - 0.42) / 0.30)
+    if n_shapes > 110:
+        ma_pts -= min(3, (n_shapes - 110) / 30)
+    if facts["scrim_fraction"] > 0.44:
+        ma_pts -= 2
+    ma_pts = max(0.0, ma_pts)
+    if coverage > 0.68 or coverage < 0.06:
+        rejects.append(f"ma: ink coverage {coverage:.0%}")
+
+    # --- palette compliance (6): saturated colours must stay in the
+    # rust family (hue -10..50deg); neutrals exempt.
+    colours = set()
+    for s in shapes:
+        for key in ("fill", "stroke"):
+            if re.fullmatch(r"#[0-9A-Fa-f]{6}", s[key] or ""):
+                colours.add(s[key].upper())
+    bad = [c for c in colours
+           if _cf_saturation(c) > 0.16 and not (_cf_hue_deg(c) <= 50
+                                            or _cf_hue_deg(c) >= 350)]
+    facts["palette_colours"] = sorted(colours)
+    pal_pts = 6.0 if palette_name == "canonical" else 4.5
+    if bad:
+        pal_pts = 0.0
+        rejects.append(f"palette: non-rust hues {bad}")
+
+    parts = {"semantic": round(sem_pts, 2), "adjacency": round(adj_pts, 2),
+             "collision": round(coll_pts, 2), "_cf_contrast": round(con_pts, 2),
+             "legibility": round(leg_pts, 2), "ma": round(ma_pts, 2),
+             "palette": pal_pts}
+    total = round(sum(parts.values()), 2)
+    if total < _COVER_FLOOR:
+        rejects.append(f"floor: {total} < {_COVER_FLOOR:g}")
+    return {"total": total, "parts": parts, "rejects": rejects,
+            "facts": facts, "passed": not rejects}
+
+def assign_covers(articles, today_display=None):
+    """Semantic motif + quality-floor assignment (item 10).
+
+    Frozen sidecar pins win verbatim, so published covers never
+    churn. Unpinned (new) articles are assigned oldest-first --
+    adding a newer brief can therefore never recolour an older
+    unpinned one -- by enumerating 8 comps x 4 seed variants,
+    scoring each against the floor (semantic fit, adjacency,
+    masthead collision, contrast, legibility, negative space,
+    palette; floor 70, hard rejects for anti-meaning rank >=6,
+    distance-1 repeats, masthead collision and lane-date contrast
+    under 4.5), and picking the best passing candidate under soft
+    adjacency penalties (archive distance 1 priced above any
+    semantic gain, so immediate repeats still never pay; distances
+    2-4 are priced, not banned -- hard colouring left no freedom
+    for meaning). Editorial PINNED_MOTIFS force the comp, variant
+    still floor-chosen. If nothing passes, the best reject ships
+    and is flagged in the report (never fail the build on a cover).
+    """
+    _VOL.update({a["slug"]: len(articles) - i
+                 for i, a in enumerate(articles)})
+    motifs, variants, report = {}, {}, {}
+    for a in articles:
+        pin = _cover_pin(a)
+        if pin:
+            motifs[a["slug"]], variants[a["slug"]] = pin
+            saved = (a.get("sidecar") or {}).get("cover") or {}
+            report[a["slug"]] = {
+                "comp": pin[0], "variant": pin[1],
+                "score": saved.get("floor_score"),
+                "passed": bool(saved.get("floor_passed", True)),
+                "pinned": True}
+    index = {a["slug"]: i for i, a in enumerate(articles)}
+    lane_pos = {}
+    for lane in LANES:
+        seq = [a for a in articles if a["lane"] == lane]
+        for i, a in enumerate(seq):
+            lane_pos[a["slug"]] = (seq, i)
+
+    def neighbours(a):
+        i = index[a["slug"]]
+        return [(abs(i - j), motifs[articles[j]["slug"]])
+                for j in range(max(0, i - 4), min(len(articles), i + 5))
+                if j != i and articles[j]["slug"] in motifs]
+
+    def soft_penalty(a, comp):
+        pen = 0
+        for dist, motif in neighbours(a):
+            if motif == comp:
+                pen += {1: 30, 2: 12, 3: 6, 4: 3}[dist]
+        seq, i = lane_pos[a["slug"]]
+        for j in range(max(0, i - 3), min(len(seq), i + 4)):
+            if j != i and motifs.get(seq[j]["slug"]) == comp:
+                pen += {1: 12, 2: 6, 3: 3}[abs(i - j)]
+        return pen
+
+    for a in reversed(articles):  # oldest unpinned first: stability
+        slug = a["slug"]
+        if slug in motifs:
+            continue
+        pref = _motif_preference(a, PINNED_MOTIFS)
+        rank = {c: i for i, (c, _sc, _why) in enumerate(pref)}
+        forced = PINNED_MOTIFS.get(slug)
+        cands = []
+        for comp in COMPS:
+            if forced and comp != forced:
                 continue
-            color[n] = min(pref[n], key=lambda c: sum(
-                1 for m in adj[n] if color.get(m) == c))
-    return color
+            for variant in range(4):
+                svg = cover_svg(a, comp=comp, variant=variant,
+                                standalone=True)
+                scored = _cover_score_svg(
+                    svg, a, comp, neighbours(a), pins=PINNED_MOTIFS)
+                cands.append({
+                    "comp": comp, "variant": variant,
+                    "score": scored["total"], "passed": scored["passed"],
+                    "rejects": scored["rejects"],
+                    "objective": scored["total"]
+                    - soft_penalty(a, comp)})
+        pool = [c for c in cands if c["passed"]] or cands
+        best = max(pool, key=lambda c: (
+            c["objective"], c["score"], -rank[c["comp"]],
+            -c["variant"], -COMPS.index(c["comp"])))
+        motifs[slug] = best["comp"]
+        variants[slug] = best["variant"]
+        report[slug] = {"comp": best["comp"],
+                        "variant": best["variant"],
+                        "score": best["score"],
+                        "passed": best["passed"], "pinned": False,
+                        "rejects": best["rejects"]}
+    return motifs, variants, report
+
+
+def assign_motifs(articles, today_display=None):
+    """Compatibility wrapper: slug -> composition only."""
+    return assign_covers(articles, today_display)[0]
 
 
 def _ridge(rng, y, amp, w=600, h=800):
@@ -3764,8 +4917,10 @@ def _birds(rng, fill, hero=False, zone=None):
     return "".join(out)
 
 
-def _cover_art(a, comp, uid, hero=False):
+def _cover_art(a, comp, uid, hero=False, variant=0):
     seed = _seed(a["slug"]) ^ _seed(comp)
+    if variant:  # variant 0 keeps the original geometry bytes
+        seed ^= _seed(str(variant))
     rng = random.Random(seed)
     top, bot, acc, bri, sil = _COVER_PAL[a["lane"]]
     g = f"g{uid}"
@@ -3833,8 +4988,13 @@ def _cover_art(a, comp, uid, hero=False):
         sx, sy, sr, srot = (rng.uniform(262, 338), rng.uniform(292, 362),
                             rng.uniform(178, 228), rng.uniform(-58, -18))
         s.append(f'<circle cx="{sx:.0f}" cy="{sy:.0f}" r="{sr:.0f}" fill="none" stroke="{acc}" stroke-width="26" stroke-dasharray="1180 180" stroke-linecap="round" opacity=".8" transform="rotate({srot:.0f} {sx:.0f} {sy:.0f})"/>')
-        s.append(f'<path d="M-40,620 L640,120 L640,205 L-40,730 Z" fill="{_BONE}"/>'
-                 f'<path d="M-40,730 L640,205 L640,238 L-40,772 Z" fill="{acc}"/>')
+        # Item 10 defect fix: the bone band used to cross the
+        # vertical masthead (x 548-586) and the lane-date band in
+        # every variant (0/144 floor passes). Clip it to x<=530 and
+        # end it above the title scrim; the dark accent echo may run
+        # under the scrim, the bone may not.
+        s.append(f'<path d="M-40,470 L530,120 L530,195 L-40,545 Z" fill="{_BONE}"/>'
+                 f'<path d="M-40,545 L530,195 L530,228 L-40,578 Z" fill="{acc}"/>')
         for _ in range(14):
             x, y = rng.uniform(40, 560), rng.uniform(120, 680)
             ln = rng.uniform(24, 90)
@@ -3926,13 +5086,14 @@ def _round_cover_numbers(svg):
 
 def cover_svg(a, art_only=False, comp=None, vb="0 0 600 800",
               cls="cover-art", hero=False, standalone=False,
-              seal_units=34):
+              seal_units=34, variant=None):
     """Inline volume cover. Lettering carries lane/date/title/volume;
     verdict counts live once, as pills beside the cover (A1 defect
     fix: no triple statement). Decorative inside links: aria-hidden."""
     _UID[0] += 1
     comp = _comp_for(a, comp)
-    inner = _cover_art(a, comp, _UID[0], hero=hero)
+    inner = _cover_art(a, comp, _UID[0], hero=hero,
+                       variant=_variant_for(a, variant))
     extra = ""
     if not art_only:
         bri = _COVER_PAL[a["lane"]][3]
@@ -3957,7 +5118,7 @@ def cover_svg(a, art_only=False, comp=None, vb="0 0 600 800",
                      f'{d.day} {d.strftime("%b %Y").upper()}')
         vol = _VOL.get(a["slug"], 1)
         extra = (
-            f'<rect x="0" y="{ty-64}" width="600" height="{800-ty+64}" fill="#060504" opacity=".72"/>'
+            f'<rect x="0" y="{ty-64}" width="600" height="{800-ty+64}" fill="#060504" opacity=".85"/>'
             f'<rect x="44" y="{ty-64}" width="64" height="7" fill="{bri}"/>'
             f'<text x="44" y="{ty-26}" font-family="Oswald,\'Arial Narrow\',sans-serif" font-size="21" letter-spacing="4" fill="{bri}">{html.escape(lane_date)}</text>'
             f'<text x="44" y="{ty+fs-8}" font-family="Oswald,\'Arial Narrow\',sans-serif" font-weight="600" font-size="{fs}" letter-spacing=".5" fill="{_BONE}">{tspans}</text>'
@@ -4279,7 +5440,7 @@ footer nav a:hover{color:var(--bone);border-color:rgba(206,122,82,.6)}
 <header class="nav">
 <a class="brand" href="__BASE__/" aria-label="Alden AI Briefs — home">__SEAL__<span><b>ALDEN</b><small>AI BRIEFS</small></span></a>
 <nav aria-label="Site">
-<a href="__BASE__/">Latest</a><a href="__BASE__/tries">Tries</a><a href="__BASE__/watch">Watch</a><a href="__BASE__/best">Best</a><a href="__BASE__/topics">Topics</a><a href="__BASE__/digests">Digests</a><a href="__BASE__/archive">Archive</a><a href="__BASE__/search">Search</a><a href="__BASE__/rss.xml" aria-current="page">RSS</a>
+<a href="__BASE__/">Latest</a><a href="__BASE__/tries">Tries</a><a href="__BASE__/watch">Watch</a><a href="__BASE__/best">Best</a><a href="__BASE__/compare">Compare</a><a href="__BASE__/topics">Topics</a><a href="__BASE__/digests">Digests</a><a href="__BASE__/archive">Archive</a><a href="__BASE__/search">Search</a><a href="__BASE__/rss.xml" aria-current="page">RSS</a>
 </nav></header>
 <section class="hero"><div class="wrap">
 <div class="ghost" aria-hidden="true">RSS</div>
@@ -4312,7 +5473,7 @@ __SEAL58__
 <p class="big">Try. Watch.<br/><span>Skip.</span></p>
 <p>Daily curated briefs on Claude Code, skills and MCP, design for agents, and workflow optimization. Verdicts first, evidence attached, nothing padded.</p>
 <nav aria-label="Footer">
-<a href="__BASE__/">Latest</a><a href="__BASE__/tries">Tries</a><a href="__BASE__/watch">Watch</a><a href="__BASE__/best">Best</a><a href="__BASE__/topics">Topics</a><a href="__BASE__/digests">Digests</a><a href="__BASE__/archive">Archive</a><a href="__BASE__/search">Search</a><a href="__BASE__/rss.xml">RSS</a>
+<a href="__BASE__/">Latest</a><a href="__BASE__/tries">Tries</a><a href="__BASE__/watch">Watch</a><a href="__BASE__/best">Best</a><a href="__BASE__/compare">Compare</a><a href="__BASE__/topics">Topics</a><a href="__BASE__/digests">Digests</a><a href="__BASE__/archive">Archive</a><a href="__BASE__/search">Search</a><a href="__BASE__/rss.xml">RSS</a>
 </nav></div></footer>
 </body></html>
 </xsl:template>
@@ -4688,6 +5849,12 @@ def _headers():
   Cache-Control: public, max-age=300, stale-while-revalidate=3600
 /covers/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/og/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/data/*.json
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+/data/*.csv
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -4849,6 +6016,250 @@ def tq_filter_chips():
             'no account.</span></div>')
 
 
+
+# ===== evergreen ledger surfaces (item 8) =====
+# /tries (extended database), /compare, /cheatsheets and /data all
+# render from the canonical sidecars, never from prose parsing.
+# Pre-ledger fixtures without sidecars fall back to verdict lines so
+# synthetic builds keep working; production articles always carry a
+# sidecar (gated_articles enforces it once aliases.json exists).
+
+def _evidence_class(raw):
+    """Documented mapping over the raw evidence string (order
+    matters: metadata before repo). The raw string always ships
+    beside the class; the class is a label, never a score."""
+    e = str(raw).lower()
+    if "sandbox" in e:
+        return "sandbox-tested"
+    if "metadata" in e:
+        return "metadata-only"
+    if "measured study" in e or e == "measured" or "self-measured" in e:
+        return "measured-study"
+    if "vendor" in e and "measured" in e:
+        return "vendor-measured"
+    if "primary" in e:
+        return "primary-source"
+    if "vendor" in e:
+        return "vendor"
+    if "repo" in e:
+        return "repo-inspected"
+    if "aggregator" in e or "social" in e:
+        return "secondary-unverified"
+    return "other"
+
+
+def _effort_band(raw):
+    e = str(raw).lower()
+    for band in ("5 min", "15 min", "1 hour", "half-day", "commitment"):
+        if e.startswith(band):
+            return band
+    return "unknown"
+
+
+_EVIDENCE_ROWS = [
+    ("sandbox-tested",
+     "Executed in a sandbox; tool output or end outcome checked.",
+     "Strongest basis a try can carry here. Still bounded by the "
+     "fixture: planted faults show rules fire, not a false-alarm rate."),
+    ("measured-study",
+     "A measured study (sometimes a preprint) or a self-measured audit.",
+     "Numbers travel with their setup. A proxy metric alone cannot "
+     "carry a try; the outcome metric governs."),
+    ("vendor-measured",
+     "Measurement run or logged by the vendor.",
+     "Real numbers, interested measurer. Independent replication is "
+     "the usual promotion trigger."),
+    ("primary-source",
+     "Primary changelog, docs or release notes, read directly.",
+     "Establishes what shipped, not whether it works. Untested, and "
+     "labelled so."),
+    ("repo-inspected",
+     "Repository read: code, README, releases. Nothing executed.",
+     "Vetting, not measurement. Caps at watch for installables unless "
+     "the docs/code inspection itself carries the claim."),
+    ("vendor",
+     "Vendor page, docs or claim, unverified beyond reading.",
+     "A claim, not a result. Watch until something independent lands."),
+    ("metadata-only",
+     "Listing/registration metadata or repo description only.",
+     "Checks what a pick claims and what it could tamper with; "
+     "measures nothing it does. Hard cap: watch, until tested."),
+    ("secondary-unverified",
+     "Aggregator or social claim, unverified.",
+     "Discovery signal only. Never a verdict basis on its own."),
+    ("other",
+     "Evidence string outside the documented mapping.",
+     "The raw string governs; the class is a filing label only."),
+]
+_EFFORT_ROWS = [("5 min", "One command."), ("15 min", "Install + first run."),
+                ("1 hour", "Integrate + verify."),
+                ("half-day", "Migrate a workflow."),
+                ("commitment", "Changes how the team works daily."),
+                ("unknown", "Not established; docs not yet checked.")]
+
+
+def ledger_picks(articles):
+    """Every try+watch pick as a flat row dict, newest first.
+
+    pick_id is <article_id>--<verdict>-<rank:02d>: deterministic from
+    the immutable article ID, stable once published (freeze rule in
+    the dataset schema). entity_key is a provisional name-derived
+    grouping key, not an identity. Weekly digest rows are
+    appearances, counted and labelled by cadence, never hidden."""
+    picks = []
+    for a in articles:
+        sidecar = a.get("sidecar") or {}
+        article_id = sidecar.get("id") or a.get("canonical_id") or a["slug"]
+        cadence_key = sidecar.get("cadence") or \
+            cadence(a).split()[0].lower()
+        if sidecar:
+            groups = (("try", sidecar.get("tries", [])),
+                      ("watch", sidecar.get("watches", [])))
+        else:
+            groups = []
+            for kind in ("try", "watch"):
+                groups.append((kind, [
+                    {"rank": i + 1, "name": n, "effort": e,
+                     "evidence": v, "trigger": None}
+                    for i, (n, e, v) in enumerate(verdict_items(a, kind))]))
+        for verdict, items in groups:
+            for t in items:
+                picks.append({
+                    "pick_id": f"{article_id}--{verdict}-{t['rank']:02d}",
+                    "entity_key": tag_slug(t["name"]) or "pick",
+                    "name": t["name"], "verdict": verdict,
+                    "rank": t["rank"], "date": str(a["date"]),
+                    "lane": a["lane"], "cadence": cadence_key,
+                    "effort": t["effort"],
+                    "effort_band": _effort_band(t["effort"]),
+                    "evidence": t["evidence"],
+                    "evidence_class": _evidence_class(t["evidence"]),
+                    "trigger": t.get("trigger") or None,
+                    "article_id": article_id,
+                    "article_slug": a["slug"],
+                    "article_title": str(a["title"]).strip(),
+                    "article_url": article_url(a),
+                    "tags": _tags(a),
+                    "_article": a,
+                })
+    picks.sort(key=lambda pk: (pk["rank"], pk["verdict"] != "try",
+                               LANE_ORDER[pk["lane"]]))
+    picks.sort(key=lambda pk: pk["date"], reverse=True)  # stable
+    return picks
+
+
+def _ledger_stats(articles, picks):
+    from collections import Counter
+    tries = [pk for pk in picks if pk["verdict"] == "try"]
+    watches = [pk for pk in picks if pk["verdict"] == "watch"]
+    by_name = {}
+    for pk in picks:
+        by_name.setdefault(pk["name"].lower(), []).append(pk)
+    return {
+        "articles": len(articles), "tries": len(tries),
+        "watches": len(watches), "picks": len(picks),
+        "date_min": min((str(a["date"]) for a in articles), default=""),
+        "date_max": max((str(a["date"]) for a in articles), default=""),
+        "unique_try_names": len({pk["name"].lower() for pk in tries}),
+        "unique_watch_names": len({pk["name"].lower() for pk in watches}),
+        "unique_names": len(by_name),
+        "repeat_names": sum(1 for v in by_name.values() if len(v) > 1),
+        "verdict_flips": sorted(
+            k for k, v in by_name.items()
+            if len({x["verdict"] for x in v}) > 1),
+        "sandbox_rows": sum(1 for pk in picks
+                            if pk["evidence_class"] == "sandbox-tested"),
+        "sandbox_unique": len({pk["name"].lower() for pk in picks
+                               if pk["evidence_class"] == "sandbox-tested"}),
+        "watches_with_trigger": sum(1 for pk in watches if pk["trigger"]),
+        "tries_by_lane": dict(Counter(pk["lane"] for pk in tries)),
+        "watches_by_lane": dict(Counter(pk["lane"] for pk in watches)),
+        "evidence_class_try": dict(Counter(
+            pk["evidence_class"] for pk in tries)),
+        "evidence_class_watch": dict(Counter(
+            pk["evidence_class"] for pk in watches)),
+        "effort_try": dict(Counter(pk["effort_band"] for pk in tries)),
+    }
+
+
+_DATASET_FIELDS = ["pick_id", "entity_key", "name", "verdict", "rank",
+                   "date", "lane", "cadence", "effort", "effort_band",
+                   "evidence", "evidence_class", "trigger", "article_id",
+                   "article_slug", "article_title", "article_url", "tags"]
+
+
+def _dataset_files(articles, picks, stats):
+    """{filename: text} for dist/data/* downloads. Deterministic:
+    as_of is the newest article date, never a build timestamp."""
+    meta = {"schema": 1, "dataset": "alden-ai-briefs-ledger",
+            "generated_from": "blog/content/ab-*.json canonical sidecars",
+            "as_of": stats["date_max"], "counts": stats,
+            "license": "CC BY 4.0 for the compilation; facts and links "
+                       "themselves are not owned. See /data/license.",
+            "schema_doc": f"{BASE}/data/schema"}
+    public = [{k: pk[k] for k in _DATASET_FIELDS} for pk in picks]
+    article_rows = []
+    for a in sorted(articles, key=lambda x: (
+            (x.get("sidecar") or {}).get("id") or x["slug"])):
+        sc = a.get("sidecar") or {}
+        article_rows.append({
+            "id": sc.get("id") or a.get("canonical_id") or a["slug"],
+            "slug": a["slug"], "title": str(a["title"]).strip(),
+            "date": str(a["date"]), "lane": a["lane"],
+            "cadence": sc.get("cadence")
+            or cadence(a).split()[0].lower(),
+            "tags": _tags(a),
+            "verdicts": sc.get("verdicts") or {
+                k: verdict_count(a, k) for k in ("try", "watch", "skip")},
+            "skips_count": sc.get("skips_count",
+                                  verdict_count(a, "skip")),
+            "score": sc.get("score")})
+    files = {"ledger.json": json.dumps(
+        {**meta, "articles": article_rows, "picks": public},
+        indent=1, ensure_ascii=False) + "\n"}
+    for verdict, fname in (("try", "tries"), ("watch", "watches")):
+        rows = [pk for pk in public if pk["verdict"] == verdict]
+        files[f"{fname}.json"] = json.dumps(
+            {**meta, "picks": rows}, indent=1, ensure_ascii=False) + "\n"
+        buf = io.StringIO()
+        writer = csv.DictWriter(buf, fieldnames=_DATASET_FIELDS,
+                                lineterminator="\n")
+        writer.writeheader()
+        for pk in rows:
+            writer.writerow({**pk, "tags": ";".join(pk["tags"]),
+                             "trigger": pk["trigger"] or ""})
+        files[f"{fname}.csv"] = buf.getvalue()
+    return files
+
+
+# Hand-written comparison cells, each traceable to the cited brief.
+# No winner is declared: fixtures differ, so no same-task comparison
+# exists to report. Appearance rows render from the sidecars.
+_CHECKERS = [
+    ("Impeccable",
+     "Deterministic detector, 63 rules (31 slop, 32 quality) in the "
+     "pinned engine; clean page 0 findings/exit 0, sloppy page "
+     "10/exit 2, this blog's pages 38, fixed to 0. Dark-mode "
+     "contrast unchecked.",
+     "False-alarm rate; whether pages got better; rendered-page "
+     "accuracy."),
+    ("Ordinary Interfaces",
+     "Contrast script failed #777 on white (4.48:1), exited 1, "
+     "--fix returned #767676 (4.54:1); scan found 9 token families "
+     "on built pages, nothing on the source folder; space check "
+     "failed 0.67x.",
+     "Measured page outcome; behaviour beyond planted pairs and "
+     "one scan."),
+    ("Design Skill checker",
+     "23 Dec: untested, README evidence. 24 Dec: no-network sandbox "
+     "on three files — planted gradient/buzzword page failed exit 1, "
+     "clean page passed, blog index passed with one warning; missed "
+     "prefixed gradient text and later buzzwords per line.",
+     "Rendered-page checks (contrast, overflow, focus) untested; no "
+     "blind comparison against other skills."),
+]
+
+
 def build_into(out, articles, source_hashes=None):
     (out / "articles").mkdir(parents=True)
     (out / "lanes").mkdir()
@@ -4856,6 +6267,10 @@ def build_into(out, articles, source_hashes=None):
     (out / "assets").mkdir()
     (out / "topics").mkdir()
     (out / "covers").mkdir()
+    (out / "og").mkdir()
+    (out / "compare").mkdir()
+    (out / "cheatsheets").mkdir()
+    (out / "data").mkdir()
     # Volume numbers: newest highest, oldest № 01 (prototype rule).
     _VOL.clear()
     _VOL.update({a["slug"]: len(articles) - i
@@ -4865,11 +6280,21 @@ def build_into(out, articles, source_hashes=None):
     today_display = sorted(today_arts,
                            key=lambda a: DISPLAY_ORDER.index(a["lane"]))
     _MOTIFS.clear()
-    _MOTIFS.update(assign_motifs(articles, today_display))
-    # Tries rows/comps are needed early: they decide which standalone
-    # cover variants are referenced (and therefore emitted) below.
-    try_rows = _try_rows(articles)
-    row_comps = _try_row_comps(try_rows)
+    _COVER_VARIANTS.clear()
+    _COVER_REPORT.clear()
+    _motifs, _variants, _report = assign_covers(articles, today_display)
+    _MOTIFS.update(_motifs)
+    _COVER_VARIANTS.update(_variants)
+    _COVER_REPORT.update(_report)
+    for _slug, _r in sorted(_report.items()):
+        if not _r["passed"]:
+            print(f"WARNING: cover for {_slug} below the quality "
+                  f"floor ({_r['comp']} variant {_r['variant']}, "
+                  f"score {_r['score']}): "
+                  f"{'; '.join(_r.get('rejects') or [])}")
+    # Ledger picks for the evergreen surfaces (item 8).
+    ledger_rows = ledger_picks(articles)
+    pick_stats = _ledger_stats(articles, ledger_rows)
     _SITE_STATS.update(
         briefs=len(articles),
         latest=_fmt_date(latest) if latest else "")
@@ -4882,27 +6307,14 @@ def build_into(out, articles, source_hashes=None):
         (out / "assets" / filename).write_bytes(raw)
     (out / "_headers").write_text(_headers(), encoding="utf-8")
     (out / "favicon.ico").write_bytes(favicon_ico())
-    # Standalone covers: only the referenced ones. The full cover is
-    # the RSS thumbnail + search-index cover; art variants are the
-    # tries-page thumbs (one per distinct row composition). Emitting
-    # every composition for every article shipped hundreds of
-    # unreferenced files that nothing linked to. Skipped slots still
-    # advance _UID so inline cover ids (url(#gN)) stay stable and
-    # rebuild diffs show only intended changes.
-    cover_variants = {(a["slug"], comp)
-                      for (a, *_), comp in zip(try_rows, row_comps)}
+    # Standalone covers: the full cover per article (RSS thumbnail,
+    # search-index cover, tries-database thumb) plus the per-article
+    # OG card (item 7). No art-variant files: the tries database
+    # thumbs the assigned cover itself.
     for a in articles:
         (out / "covers" / f"{a['slug']}.svg").write_text(
             cover_svg(a, standalone=True), encoding="utf-8")
-        _UID[0] += 1  # the unreferenced {slug}-art.svg slot
-        for comp in COMPS:
-            if (a["slug"], comp) in cover_variants:
-                (out / "covers" / f"{a['slug']}-{comp}-art.svg").write_text(
-                    cover_svg(a, art_only=True, comp=comp,
-                              standalone=True),
-                    encoding="utf-8")
-            else:
-                _UID[0] += 1
+        (out / "og" / f"{a['slug']}.png").write_bytes(article_og_png(a))
 
     # ---- Article pages: 88svh poster hero + prose/picks sidebar ----
     for idx, a in enumerate(articles):
@@ -5044,9 +6456,16 @@ def build_into(out, articles, source_hashes=None):
             published=pub_datetime(a).isoformat(),
             modified=upd.isoformat() if upd else "",
             section=name, tags=tags,
+            og_image=f"{BASE}/og/{a['slug']}.png",
+            og_alt=(f"{str(a['title']).strip()} — "
+                    f"{LANE_SHORT[a['lane']]}, {_fmt_date(a['date'])}"),
             extra_meta="\n".join(x for x in (
                 _passthrough_meta(a),
-                _article_json_ld(a, name, tags, upd)) if x),
+                _article_json_ld(a, name, tags, upd),
+                _breadcrumb_json_ld([
+                    ("Latest", f"{BASE}/"),
+                    (LANE_SHORT[a["lane"]], f"{BASE}/lanes/{a['lane']}"),
+                    (str(a["title"]).strip(), None)])) if x),
             current=a["lane"], current_exact=False, app_js=True),
             encoding="utf-8")
 
@@ -5292,7 +6711,9 @@ def build_into(out, articles, source_hashes=None):
                       '</p></div></div>')
     (out / "index.html").write_text(page(
         "Latest", index_body, canonical=f"{BASE}/", current="latest",
-        site_h1=False, app_js=True), encoding="utf-8")
+        site_h1=False, app_js=True, full_title=SITE,
+        description=TAGLINE, extra_meta=_website_json_ld()),
+        encoding="utf-8")
 
     def page_head(title, dek, seal="", art=None, comp=None,
                   stats=(), crumbs=""):
@@ -5332,76 +6753,141 @@ def build_into(out, articles, source_hashes=None):
         description=f"Every brief from {SITE}, newest first."),
         encoding="utf-8")
 
-    # ---- Tries: chapter rows, item level ----
-    # try_rows/row_comps computed before cover emission (above).
+    # ---- Tries: the ledger database (item 8) ----
+    # Extended in place: every try+watch pick from the sidecars,
+    # searchable/filterable/sortable with JS, every row listed
+    # without it. Default verdict filter is try (the page's original
+    # meaning and the /tries?lane= deep links keep working); queue
+    # state is the item-6 store via action_bar.
     week_ago = ""
     if latest:
         week_ago = (datetime.date.fromisoformat(latest)
                     - datetime.timedelta(days=6)).isoformat()
-    today_tries = sum(1 for a, *_ in try_rows
-                      if str(a["date"]) == latest)
-    week_tries = sum(1 for a, *_ in try_rows
-                     if str(a["date"]) >= week_ago)
-    sections, seen_dates = [], []
-    for a, name_, effort, evidence in try_rows:
-        if str(a["date"]) not in seen_dates:
-            seen_dates.append(str(a["date"]))
-    for date in seen_dates:
-        rows = []
-        for ri, (a, name_, effort, evidence) in enumerate(try_rows):
-            if str(a["date"]) != date:
-                continue
-            rows.append(
-                f'<li class="try-row lane-{a["lane"]}" data-card '
-                f'data-lane="{a["lane"]}" '
-                f'data-cadence="{cadence(a).split()[0].lower()}" '
-                f'data-verdict="try" '
-                f'data-tq-key="{html.escape(_try_key(a, name_), quote=True)}">'
-                f'<span class="artbox crop-{ri % 4}"><img class="cover-art" src="{cover_url(a, comp=row_comps[ri])}" alt="" loading="lazy" width="600" height="800"></span>'
-                f'<div><div class="meta">'
-                f'<span class="lane-name">{LANE_SHORT[a["lane"]]}</span>'
-                + (f'<span class="cadence">{cadence(a)}</span>'
-                   if cadence(a) != "Daily" else "")
-                + f'</div><h3><a href="{article_url(a)}">'
-                  f'{html.escape(name_)}</a></h3>'
-                  f'<p class="from">Effort: {html.escape(effort)} · '
-                  f'Evidence: {html.escape(evidence)} · from '
-                  f'<a href="{article_url(a)}">'
-                  f'{html.escape(str(a["title"]))}</a></p>'
-                  + action_bar(a, name_, effort, evidence)
-                  + f'</div>'
-                  f'<span class="try-stamp">Try</span></li>')
-        sections.append(
-            f'<section class="day"><div class="day-head">'
-            f'<h2>{_rel_date(date)}</h2>'
-            f'<span class="count">{_fmt_date(date)} · {len(rows)} '
-            f'{"try" if len(rows) == 1 else "tries"}</span></div>'
-            f'<ul class="try-list">{"".join(rows)}</ul></section>')
+    today_tries = sum(1 for pk in ledger_rows if pk["verdict"] == "try"
+                      and pk["date"] == latest)
+    week_tries = sum(1 for pk in ledger_rows if pk["verdict"] == "try"
+                     and pk["date"] >= week_ago)
+    _e = lambda v: html.escape(str(v), quote=True)  # noqa: E731
+    db_rows = []
+    for pk in ledger_rows:
+        a = pk["_article"]
+        search_text = " ".join([
+            pk["name"], pk["lane"], LANE_SHORT[pk["lane"]],
+            pk["evidence"], pk["evidence_class"], pk["article_title"],
+            " ".join(pk["tags"])]).lower()
+        trigger_html = ""
+        if pk["trigger"]:
+            trigger_html = (f'<small>Promote: '
+                            f'{html.escape(pk["trigger"])}</small>')
+        elif pk["verdict"] == "watch":
+            trigger_html = "<small>No promotion trigger stated.</small>"
+        db_rows.append(
+            f'<tr data-row data-verdict="{pk["verdict"]}" '
+            f'data-lane="{pk["lane"]}" '
+            f'data-evidence="{pk["evidence_class"]}" '
+            f'data-effort="{_e(pk["effort_band"])}" '
+            f'data-cadence="{pk["cadence"]}" data-date="{pk["date"]}" '
+            f'data-name="{_e(pk["name"].lower())}" '
+            f'data-search="{_e(search_text)}" '
+            f'data-tq-key="{_e(_try_key(a, pk["name"]))}">'
+            f'<td class="pick"><span class="db-thumb">'
+            f'<img src="{cover_url(a)}" alt="" loading="lazy" '
+            f'width="600" height="800"></span>'
+            f'<a href="{article_url(a)}">{html.escape(pk["name"])}</a>'
+            f'<small>{html.escape(pk["article_title"])}</small>'
+            + action_bar(a, pk["name"], pk["effort"], pk["evidence"],
+                         pk["verdict"])
+            + f'</td><td><span class="stamp {pk["verdict"]}">'
+              f'{pk["verdict"]}</span></td>'
+              f'<td>{LANE_SHORT[pk["lane"]]}'
+              f'<small>{pk["date"]} · {pk["cadence"]}</small></td>'
+              f'<td class="hide-m">{html.escape(pk["effort"])}</td>'
+              f'<td>{html.escape(pk["evidence"])}'
+              f'<small class="ev-class">{pk["evidence_class"]}</small>{trigger_html}</td>'
+              f'<td class="hide-m mono">{html.escape(pk["pick_id"])}'
+              f'</td></tr>')
+
+    def _opts(values, label):
+        return (f'<option value="">{label}</option>' + "".join(
+            f'<option value="{_e(v)}">{html.escape(t)}</option>'
+            for v, t in values))
+
     tries_body = (
         '<div class="wrap">'
         + page_head("Tries",
-                    "Every pick worth trying, across all four lanes, "
-                    "newest first. Each links to the brief with the "
-                    "evidence and the countercase.", "試",
+                    "Every try and watch verdict on record, with the "
+                    "evidence each one actually carried. Weekly "
+                    "digests re-list picks; appearances are shown, "
+                    "not deduplicated away.", "試",
                     art=articles[0] if articles else None, comp="stairs",
-                    stats=[(len(try_rows), "tries"), (4, "lanes"),
+                    stats=[(pick_stats["tries"], "tries"),
+                           (pick_stats["watches"], "watches"),
                            (len(articles), "briefs")])
         + f'<div class="stat-row"><div><b>{today_tries}</b>'
           f'<span>tries in the latest briefs</span></div>'
           f'<div><b>{week_tries}</b><span>tries in the last 7 days</span>'
-          f'</div><div><b>{len(try_rows)}</b><span>tries all time</span>'
-          f'</div></div>'
-          '<section class="blk" style="padding-top:26px">'
-          '<div data-filter-root>'
-        + filter_bar(articles, verdict=False, unit='tries',
-                     total=len(try_rows))
-        + tq_filter_chips()
-        + ("".join(sections) or '<p class="empty">No tries yet.</p>')
-        + "</div></section></div>")
+          f'</div><div><b>{pick_stats["sandbox_rows"]}</b>'
+          f'<span>sandbox-tested rows</span></div></div>'
+        + '<div class="ledger-note"><b>How to read this.</b> Evidence '
+          'is the raw string from the brief; the class under it is a '
+          'documented mapping, never a score. A sandbox test bounds '
+          'a verdict to its fixture. Queue and Tried are saved on '
+          'this device only, under the same key the article pages '
+          f'use. Full dataset: <a href="{BASE}/data">/data</a> · '
+          f'evidence grades: <a href="{BASE}/cheatsheets/'
+          'evidence-grades">cheatsheet</a>.</div>'
+        + '<noscript><p class="ledger-note">Filters and queue need '
+          'JavaScript. Every pick is listed below, newest first; '
+          f'the <a href="{BASE}/watch">watch index</a> groups the '
+          'watches by lane with their promotion triggers.</p>'
+          '</noscript>'
+        + '<form class="db-filters" data-db-filters hidden>'
+          '<label>Search<input type="search" name="q" '
+          'placeholder="checker, mcp, cache"></label>'
+          '<label>Verdict<select name="verdict">'
+          '<option value="try" selected>Try</option>'
+          '<option value="watch">Watch</option>'
+          '<option value="">Try + watch</option></select></label>'
+        + f'<label>Lane<select name="lane">'
+          + _opts([(k, LANE_SHORT[k]) for k in LANES], "All lanes")
+          + '</select></label>'
+          '<label>Evidence<select name="evidence">'
+        + _opts([(c, c) for c, _m, _l in _EVIDENCE_ROWS],
+                "Any evidence")
+        + '</select></label>'
+          '<label>Effort<select name="effort">'
+        + _opts([(x, x) for x, _a in _EFFORT_ROWS], "Any effort")
+        + '</select></label>'
+          '<label>Cadence<select name="cadence">'
+        + _opts([("daily", "Daily"), ("weekly", "Weekly digest"),
+                 ("monthly", "Monthly digest")], "Daily + digests")
+        + '</select></label>'
+          '<label>Your queue<select name="queue">'
+        + _opts([("queued", "Queued"), ("tried", "Tried"),
+                 ("none", "Not queued")], "All")
+        + '</select></label>'
+          '<label>Sort<select name="sort">'
+          '<option value="date">Newest first</option>'
+          '<option value="name">Name A–Z</option>'
+          '<option value="effort">Effort, shortest first</option>'
+          '</select></label></form>'
+        + f'<p class="db-count" data-db-count role="status">'
+          f'{len(ledger_rows)} picks on record.</p>'
+          '<table class="db-table tries-table"><caption>Try and watch picks, '
+          'newest first</caption><thead><tr><th scope="col">Pick</th>'
+          '<th scope="col">Verdict</th><th scope="col">Lane</th>'
+          '<th scope="col" class="hide-m">Effort</th>'
+          '<th scope="col">Evidence</th>'
+          '<th scope="col" class="hide-m">Pick ID</th></tr></thead>'
+          f'<tbody data-db-rows>{"".join(db_rows)}</tbody></table>'
+          '<p class="empty" data-db-empty hidden>'
+          'No picks match those filters.</p>'
+          "</div>")
     (out / "tries.html").write_text(page(
         "Tries", tries_body, canonical=f"{BASE}/tries",
         current="tries", app_js=True,
-        description=f"Every try verdict from {SITE}, across all lanes."),
+        description=f"Every try and watch verdict from {SITE}, "
+                    f"searchable, with evidence and effort."),
         encoding="utf-8")
 
     # ---- Watch index + Best scored: rendered from sidecars ----
@@ -5471,6 +6957,11 @@ def build_into(out, articles, source_hashes=None):
                     stats=[(len(watch_rows), "watches"),
                            (with_trigger, "with a trigger"),
                            (len(articles), "briefs")])
+        + f'<nav class="browse" aria-label="Ledger">'
+          f'<a href="{BASE}/tries?verdict=watch">Watches in the '
+          f'tries database</a>'
+          f'<a href="{BASE}/cheatsheets/evidence-grades">Evidence '
+          f'grades</a><a href="{BASE}/data">Dataset</a></nav>'
         + '<section class="blk" style="padding-top:26px">'
           '<div data-filter-root>'
         + filter_bar(articles, verdict=False, unit='watches',
@@ -5568,6 +7059,10 @@ def build_into(out, articles, source_hashes=None):
            if rank_rows else
            '<p class="empty">No scored briefs on record yet.</p>')
         + '</section>'
+        + f'<nav class="browse" aria-label="Ledger">'
+          f'<a href="{BASE}/compare">Compare</a>'
+          f'<a href="{BASE}/cheatsheets">Cheatsheets</a>'
+          f'<a href="{BASE}/data">Dataset</a></nav>'
         + (f'<section class="blk"><div class="day-head">'
            f'<h2>Unranked</h2><span class="count">'
            f'{len(unscored_rows)} briefs without a clean score'
@@ -5580,6 +7075,478 @@ def build_into(out, articles, source_hashes=None):
         current="best", app_js=True,
         description=f"Briefs from {SITE} ranked by final blind "
                     f"score, contaminated scores excluded."),
+        encoding="utf-8")
+
+    # ---- Compare + cheatsheets + data (item 8 evergreen) ----
+    def _crumbs(items):
+        parts = []
+        for name, url in items:
+            if url:
+                parts.append(f'<a href="{url}">{html.escape(name)}</a>')
+            else:
+                parts.append(f'<span>{html.escape(name)}</span>')
+        return ('<nav class="crumbs" aria-label="Breadcrumb">'
+                + '<span aria-hidden="true">·</span>'.join(parts)
+                + "</nav>")
+
+    compare_index_body = (
+        '<div class="wrap">'
+        + page_head("Compare",
+                    "Ledger comparisons, not leaderboards. A category "
+                    "page exists only where the briefs checked more "
+                    "than one tool on executed evidence; where "
+                    "fixtures differ, the page compares what was "
+                    "checked and what was not, and declares no winner "
+                    "the data cannot support.", "比",
+                    art=articles[0] if articles else None, comp="gate",
+                    stats=[(1, "comparison"), (len(_CHECKERS), "checkers"),
+                           (pick_stats["sandbox_rows"],
+                            "sandbox-tested rows")])
+        + '<div class="ever-grid"><section class="ever-card">'
+          f'<p class="n">{len(_CHECKERS)}</p>'
+          '<h2>Design checkers</h2>'
+          '<p>Three checkers earned a try on executed evidence. The '
+          'fixtures differed, so there are zero same-task '
+          'head-to-heads on record — side-by-side evidence is the '
+          'honest comparison.</p>'
+          f'<a class="more" href="{BASE}/compare/design-checkers">'
+          'Design checkers compared</a></section>'
+          '<section class="ever-card">'
+          f'<p class="n">{pick_stats["picks"]}</p>'
+          '<h2>The ledger behind it</h2>'
+          '<p>Every comparison row traces to a sidecar pick. The '
+          'full ledger is searchable and downloadable.</p>'
+          f'<a class="more" href="{BASE}/tries">Tries database</a> '
+          f'<a class="more" href="{BASE}/data">Dataset</a></section>'
+          "</div>"
+        + '<div class="ledger-note"><b>Publishability rule.</b> A '
+          'comparison page needs at least two picks in one verifiable '
+          'category, each row traceable to a brief, and no winner '
+          'without one task, one fixture and one metric run against '
+          'each tool. Categories that fail that test stay in the '
+          'tries database until the evidence lands.</div></div>')
+    (out / "compare.html").write_text(page(
+        "Compare", compare_index_body, canonical=f"{BASE}/compare",
+        current="compare", app_js=True,
+        description=f"Ledger comparisons from {SITE}: what was "
+                    f"checked, what was not, no fabricated winner."),
+        encoding="utf-8")
+
+    checker_cards = []
+    for _name, _checked, _not_est in _CHECKERS:
+        _apps = sorted((pk for pk in ledger_rows if pk["name"] == _name),
+                       key=lambda pk: pk["date"])
+        _rows = "".join(
+            f'<tr><td>{pk["date"]}</td><td>{pk["cadence"]}</td>'
+            f'<td><span class="stamp {pk["verdict"]}">'
+            f'{pk["verdict"]}</span></td>'
+            f'<td>{html.escape(pk["effort"])}</td>'
+            f'<td>{html.escape(pk["evidence"])}</td>'
+            f'<td><a href="{pk["article_url"]}">'
+            f'{html.escape(pk["article_title"])}</a></td></tr>'
+            for pk in _apps)
+        checker_cards.append(
+            f'<section class="ever-card"><h2>{html.escape(_name)}</h2>'
+            f'<p><b>What was checked.</b> {html.escape(_checked)}</p>'
+            f'<p style="margin-top:10px"><b>Not established.</b> '
+            f'{html.escape(_not_est)}</p>'
+            f'<div class="db-scroll"><table class="db-table">'
+            f'<caption>{html.escape(_name)} appearances in the '
+            f'ledger</caption><thead><tr><th scope="col">Date</th>'
+            '<th scope="col">Cadence</th><th scope="col">Verdict</th>'
+            '<th scope="col">Effort</th><th scope="col">Evidence</th>'
+            '<th scope="col">Brief</th></tr></thead>'
+            f'<tbody>{_rows}</tbody></table></div></section>')
+    checkers_body = (
+        '<div class="wrap">'
+        + page_head("Design checkers, compared",
+                    "Three checkers earned a try on executed evidence. "
+                    "The fixtures differed, so this page compares "
+                    "what was checked and what was not — it does not "
+                    "declare a winner the data cannot support.", "比",
+                    art=articles[0] if articles else None, comp="enso",
+                    stats=[(len(_CHECKERS), "checkers"),
+                           (pick_stats["sandbox_rows"],
+                            "sandbox-tested rows"),
+                           (0, "head-to-heads")],
+                    crumbs=_crumbs([("Compare", f"{BASE}/compare"),
+                                    ("Design checkers", None)]))
+        + '<div class="ledger-note"><b>Why no ranking.</b> A ranking '
+          'needs one task, one fixture and one metric run against '
+          f'each tool. The ledger holds {pick_stats["sandbox_rows"]} '
+          'sandbox-tested rows, each on its own fixture. Until a '
+          'shared fixture exists, side-by-side evidence is the '
+          'honest comparison. The 18 December brief states the '
+          'working split plainly: one reviewer per repo — Impeccable '
+          'catches slop patterns, Ordinary Interfaces argues '
+          'numbers.</div>'
+        + f'<div class="ever-grid" style="grid-template-columns:1fr">'
+          f'{"".join(checker_cards)}</div>'
+        + '<div class="ledger-note"><b>What would change this page.</b> '
+          'One planted-fault page, run through all three checkers '
+          'with exit codes and findings recorded, would support a '
+          'real comparison table. That test has not been run, so no '
+          'result is shown.</div></div>')
+    (out / "compare" / "design-checkers.html").write_text(page(
+        "Design checkers compared", checkers_body,
+        canonical=f"{BASE}/compare/design-checkers",
+        current="compare", app_js=True,
+        extra_meta=_breadcrumb_json_ld(
+            [("Latest", f"{BASE}/"), ("Compare", f"{BASE}/compare"),
+             ("Design checkers", None)]),
+        description="Three design checkers compared on executed "
+                    "evidence: what was checked, what was not, no "
+                    "fabricated winner."),
+        encoding="utf-8")
+
+    # Cheatsheets: index, evidence grades, per-lane try sheets.
+    lane_try_counts = pick_stats["tries_by_lane"]
+    cheat_cards = [
+        '<section class="ever-card">'
+        f'<p class="n">{pick_stats["tries"]}</p>'
+        '<h2>Evidence grades</h2><p>What each evidence label on a '
+        'verdict actually establishes, and where it stops.</p>'
+        f'<a class="more" href="{BASE}/cheatsheets/evidence-grades">'
+        'Evidence grades cheatsheet</a></section>']
+    for lane in LANES:
+        cheat_cards.append(
+            '<section class="ever-card">'
+            f'<p class="n">{lane_try_counts.get(lane, 0)}</p>'
+            f'<h2>{LANE_SHORT[lane]} tries</h2>'
+            f'<p>{html.escape(LANES[lane][1])}. '
+            f'{pick_stats["watches_by_lane"].get(lane, 0)} watches '
+            'held with promotion triggers.</p>'
+            f'<a class="more" href="{BASE}/cheatsheets/{lane}">'
+            f'{LANE_SHORT[lane]} cheatsheet</a></section>')
+    (out / "cheatsheets.html").write_text(page(
+        "Cheatsheets",
+        '<div class="wrap">'
+        + page_head("Cheatsheets",
+                    "Generated from the ledger: evidence grades, "
+                    "effort anchors, and the distinct tries per lane "
+                    "with appearances counted, not hidden.", "表",
+                    art=articles[0] if articles else None, comp="stairs",
+                    stats=[(pick_stats["tries"], "tries"),
+                           (pick_stats["watches"], "watches"),
+                           (5, "sheets")])
+        + f'<div class="ever-grid">{"".join(cheat_cards)}</div></div>',
+        canonical=f"{BASE}/cheatsheets", current="cheatsheets",
+        app_js=True,
+        description=f"Evidence-grade and per-lane try cheatsheets "
+                    f"from {SITE}, generated from the ledger."),
+        encoding="utf-8")
+
+    evidence_cards = "".join(
+        '<section class="ever-card">'
+        f'<p class="n">{pick_stats["evidence_class_try"].get(cls, 0)}'
+        f'<span style="font-size:16px;color:var(--dim)"> tries · '
+        f'{pick_stats["evidence_class_watch"].get(cls, 0)} watches'
+        f'</span></p><h2>{cls}</h2><p>{html.escape(means)}</p>'
+        f'<p style="margin-top:8px">{html.escape(limit)}</p></section>'
+        for cls, means, limit in _EVIDENCE_ROWS)
+    effort_rows = "".join(
+        f'<tr><td>{html.escape(x)}</td><td>{html.escape(a_)}</td></tr>'
+        for x, a_ in _EFFORT_ROWS)
+    evidence_body = (
+        '<div class="wrap">'
+        + page_head("Evidence grades",
+                    "What each evidence label on a verdict actually "
+                    "establishes, and where it stops. Counts are "
+                    f'generated from the ledger, as of '
+                    f'{pick_stats["date_max"]}.', "表",
+                    art=articles[0] if articles else None, comp="enso",
+                    stats=[(pick_stats["tries"], "tries"),
+                           (pick_stats["watches"], "watches"),
+                           (f'{pick_stats["watches_with_trigger"]}/'
+                            f'{pick_stats["watches"]}',
+                            "watches with a trigger")],
+                    crumbs=_crumbs(
+                        [("Cheatsheets", f"{BASE}/cheatsheets"),
+                         ("Evidence grades", None)]))
+        + f'<div class="ever-grid">{evidence_cards}</div>'
+        + '<section class="ever-card"><h2>Effort anchors</h2>'
+          '<table class="db-table"><caption>Effort anchors</caption>'
+          '<thead><tr><th scope="col">Effort</th>'
+          '<th scope="col">Anchor</th></tr></thead>'
+          f'<tbody>{effort_rows}</tbody></table>'
+          '<p style="margin-top:12px">Effort is an estimate unless '
+          'the evidence says tested. Gating costs — usage, token '
+          'cost, a paid tier — ride beside the anchor, never inside '
+          'it.</p></section>'
+        + '<div class="ledger-note"><b>Verdicts.</b> Try: worth '
+          'installing or running now, on the evidence named. Watch: '
+          f'held, with a named promotion trigger '
+          f'({pick_stats["watches_with_trigger"]} of '
+          f'{pick_stats["watches"]} watches carry one). Skip: named '
+          'in the brief with a reason; skips are counted, not '
+          'itemised, so no skip rows exist in the dataset.</div>'
+        + '<div class="ledger-note"><b>Two rules that decide '
+          'verdicts.</b> Metadata is vetting, not evidence: a listing '
+          'or repo description caps an installable at watch until it '
+          'is executed. A proxy metric is diagnostics, not the '
+          'outcome: it cannot alone carry a try, and where proxy '
+          'and outcome disagree, the outcome governs.</div></div>')
+    (out / "cheatsheets" / "evidence-grades.html").write_text(page(
+        "Evidence grades cheatsheet", evidence_body,
+        canonical=f"{BASE}/cheatsheets/evidence-grades",
+        current="cheatsheets", app_js=True,
+        extra_meta=_breadcrumb_json_ld(
+            [("Latest", f"{BASE}/"),
+             ("Cheatsheets", f"{BASE}/cheatsheets"),
+             ("Evidence grades", None)]),
+        description="What each evidence grade on a verdict "
+                    "establishes, with generated ledger counts."),
+        encoding="utf-8")
+
+    for lane in LANES:
+        lane_tries = [pk for pk in ledger_rows if pk["lane"] == lane
+                      and pk["verdict"] == "try"]
+        by_entity = {}
+        for pk in sorted(lane_tries, key=lambda x: x["date"]):
+            by_entity.setdefault(pk["entity_key"], []).append(pk)
+        distinct = sorted(
+            ((apps[-1], len(apps)) for apps in by_entity.values()),
+            key=lambda x: x[0]["date"], reverse=True)
+        rows = "".join(
+            f'<tr><td class="pick"><a href="{pk["article_url"]}">'
+            f'{html.escape(pk["name"])}</a>'
+            f'<small>{html.escape(pk["article_title"])}</small></td>'
+            f'<td>{pk["date"]}</td>'
+            f'<td class="hide-m">{html.escape(pk["effort"])}</td>'
+            f'<td>{html.escape(pk["evidence"])}'
+            f'<small>{pk["evidence_class"]}</small></td>'
+            f'<td>{n}</td></tr>'
+            for pk, n in distinct)
+        lane_body = (
+            '<div class="wrap">'
+            + page_head(
+                f"{LANE_SHORT[lane]} tries",
+                f"{LANES[lane][1]} — generated from the canonical "
+                f"sidecars, as of {pick_stats['date_max']}. "
+                f"{len(lane_tries)} try appearances, {len(distinct)} "
+                "distinct picks (weekly digests re-list picks; "
+                "appearances counted, not hidden). Evidence is the "
+                "raw sidecar string; effort is an estimate unless "
+                "the evidence says tested.", "表",
+                art=next((a for a in articles if a["lane"] == lane),
+                         articles[0] if articles else None),
+                comp="stairs",
+                stats=[(len(lane_tries), "try appearances"),
+                       (len(distinct), "distinct picks"),
+                       (pick_stats["watches_by_lane"].get(lane, 0),
+                        "watches")],
+                crumbs=_crumbs(
+                    [("Cheatsheets", f"{BASE}/cheatsheets"),
+                     (f"{LANE_SHORT[lane]} tries", None)]))
+            + '<table class="db-table cheat-table"><caption>'
+              f'{LANE_SHORT[lane]} distinct tries, latest appearance '
+              'first</caption><thead><tr><th scope="col">Pick</th>'
+              '<th scope="col">Latest</th>'
+              '<th scope="col" class="hide-m">Effort</th>'
+              '<th scope="col">Evidence</th>'
+              '<th scope="col">Count</th></tr></thead>'
+              f'<tbody>{rows}</tbody></table>'
+            + f'<nav class="browse" aria-label="Ledger">'
+              f'<a href="{BASE}/tries?lane={lane}">'
+              f'{LANE_SHORT[lane]} in the tries database</a>'
+              f'<a href="{BASE}/watch">Watch index</a>'
+              f'<a href="{BASE}/data">Dataset</a></nav></div>')
+        (out / "cheatsheets" / f"{lane}.html").write_text(page(
+            f"{LANE_SHORT[lane]} try cheatsheet", lane_body,
+            canonical=f"{BASE}/cheatsheets/{lane}",
+            current="cheatsheets", app_js=True,
+            extra_meta=_breadcrumb_json_ld(
+                [("Latest", f"{BASE}/"),
+                 ("Cheatsheets", f"{BASE}/cheatsheets"),
+                 (f"{LANE_SHORT[lane]} tries", None)]),
+            description=f"Distinct {LANE_SHORT[lane]} tries from "
+                        f"{SITE}, with effort and evidence."),
+            encoding="utf-8")
+
+    # Data landing + downloads + schema/license pages.
+    dataset_files = _dataset_files(articles, ledger_rows, pick_stats)
+    for _fname, _text in dataset_files.items():
+        (out / "data" / _fname).write_text(_text, encoding="utf-8")
+    downloads = [
+        ("ledger.json",
+         f'Everything: {pick_stats["picks"]} picks + '
+         f'{len(articles)} articles, counts and licence metadata'),
+        ("tries.json", f'{pick_stats["tries"]} try verdicts'),
+        ("tries.csv", f'{pick_stats["tries"]} try verdicts, flattened'),
+        ("watches.json",
+         f'{pick_stats["watches"]} watch verdicts with promotion '
+         'triggers'),
+        ("watches.csv",
+         f'{pick_stats["watches"]} watch verdicts, flattened'),
+    ]
+    dl_html = "".join(
+        f'<a href="{BASE}/data/{fname}" download>'
+        f'<span class="f">/data/{fname}</span>'
+        f'<span class="d">{html.escape(desc)}</span></a>'
+        for fname, desc in downloads)
+    data_body = (
+        '<div class="wrap">'
+        + page_head("Data",
+                    "The verdict ledger as a dataset: every try and "
+                    "watch pick with effort, evidence and promotion "
+                    "trigger, generated at build time from the "
+                    "canonical sidecars. Facts and links only — no "
+                    "article prose is republished.", "録",
+                    art=articles[0] if articles else None, comp="moon",
+                    stats=[(pick_stats["picks"], "picks"),
+                           (pick_stats["tries"], "tries"),
+                           (pick_stats["watches"], "watches")])
+        + f'<p class="db-count">Schema v1 · as of '
+          f'{pick_stats["date_max"]} · {pick_stats["date_min"]} to '
+          f'{pick_stats["date_max"]} · '
+          f'{pick_stats["unique_names"]} distinct pick names · '
+          f'{pick_stats["watches_with_trigger"]} of '
+          f'{pick_stats["watches"]} watches carry a promotion '
+          'trigger.</p>'
+        + f'<div class="dl-list">{dl_html}</div>'
+        + '<div class="ever-grid">'
+          '<section class="ever-card"><h2>Schema</h2>'
+          '<p>Pick fields, the evidence-class mapping, and the '
+          'stability rules: article IDs and GUIDs never change, '
+          'pick IDs are frozen once published, entity keys are '
+          'provisional grouping hints.</p>'
+          f'<a class="more" href="{BASE}/data/schema">Dataset '
+          'schema</a></section>'
+          '<section class="ever-card"><h2>Licence</h2>'
+          '<p>CC BY 4.0 for the compilation, with attribution to '
+          'Alden AI Briefs. Facts and links themselves are not '
+          'owned. No warranty: a try describes the evidence on the '
+          'brief date, not current versions.</p>'
+          f'<a class="more" href="{BASE}/data/license">Licence '
+          'note</a></section></div>'
+        + f'<nav class="browse" aria-label="Ledger">'
+          f'<a href="{BASE}/tries">Tries database</a>'
+          f'<a href="{BASE}/compare">Compare</a>'
+          f'<a href="{BASE}/cheatsheets">Cheatsheets</a></nav></div>')
+    (out / "data.html").write_text(page(
+        "Data", data_body, canonical=f"{BASE}/data", current="data",
+        app_js=True,
+        description=f"Downloadable verdict ledger from {SITE}: "
+                    f"JSON and CSV tries, watches and articles."),
+        encoding="utf-8")
+
+    field_rows = "".join(
+        f'<tr><td class="mono">{html.escape(f)}</td>'
+        f'<td>{html.escape(note)}</td></tr>'
+        for f, note in [
+            ("pick_id", "<article_id>--<verdict>-<rank:02d>. Stable "
+                        "once published (freeze rule below)."),
+            ("entity_key", "Slugified pick name. Provisional grouping "
+                           "key, not an identity: renames split it. "
+                           "Do not mint URLs from it."),
+            ("name", "As printed in the brief."),
+            ("verdict", "try or watch. Skips are counted per article, "
+                        "never itemised, so no skip rows exist."),
+            ("rank / date / lane / cadence",
+             "Position in the brief, brief date, lane key, and "
+             "daily/weekly/monthly. Digest rows are appearances, "
+             "not re-tests."),
+            ("effort / effort_band",
+             "Raw effort string plus derived band (5 min, 15 min, "
+             "1 hour, half-day, commitment, unknown). Estimate "
+             "unless evidence says tested."),
+            ("evidence / evidence_class",
+             "Raw provenance string (always authoritative) plus the "
+             "documented class mapping below. A label, never a "
+             "score."),
+            ("trigger", "Promotion trigger for watches; null means "
+                        "none stated. Tries are always null. No "
+                        "revisit date is inferred from trigger text."),
+            ("article_id / article_slug / article_title / "
+             "article_url",
+             "Immutable canonical ID and the article GUID; unchanged "
+             "by this dataset."),
+            ("tags", "Article tags: array in JSON, semicolon-joined "
+                     "in CSV."),
+        ])
+    schema_body = (
+        '<div class="wrap">'
+        + page_head("Dataset schema",
+                    "Schema v1 for the ledger dataset, generated from "
+                    "the canonical sidecars. JSON shape: schema, "
+                    "dataset, generated_from, as_of, counts, license, "
+                    "schema_doc, picks (ledger adds articles). as_of "
+                    "is the newest article date, never a build "
+                    "timestamp, so rebuilds are deterministic.", "録",
+                    art=articles[0] if articles else None, comp="gate",
+                    stats=[(1, "schema version"),
+                           (pick_stats["picks"], "picks"),
+                           (len(articles), "articles")],
+                    crumbs=_crumbs([("Data", f"{BASE}/data"),
+                                    ("Schema", None)]))
+        + '<table class="db-table"><caption>Pick fields</caption>'
+          '<thead><tr><th scope="col">Field</th>'
+          '<th scope="col">Notes</th></tr></thead>'
+          f'<tbody>{field_rows}</tbody></table>'
+        + '<div class="ledger-note"><b>Evidence-class mapping</b> '
+          '(order matters, substring match on the lowercased raw '
+          'string, first hit wins): sandbox, metadata, measured '
+          'study, vendor+measured, primary, vendor, repo, '
+          'aggregator/social, else other. Metadata precedes repo so '
+          'a metadata (repo description) row classifies correctly. '
+          'The raw string is preserved and the class follows the '
+          'string, not the prose.</div>'
+        + '<div class="ledger-note"><b>Stability rules.</b> '
+          'article_id and article_url (the GUID) never change. '
+          'pick_id is deterministic from article ID, verdict and '
+          'rank, and stable once published: if a sidecar were ever '
+          'regenerated with different ranks, previously emitted '
+          'pick IDs must be frozen rather than recomputed. '
+          'entity_key may split or merge as names change; treat it '
+          'as a hint. Schema changes bump the schema version; '
+          'fields are only added within v1. Article rows carry the '
+          'score object verbatim, including contamination and hash '
+          'fields; consumers must honour score status.</div></div>')
+    (out / "data" / "schema.html").write_text(page(
+        "Dataset schema", schema_body, canonical=f"{BASE}/data/schema",
+        current="data", app_js=True,
+        extra_meta=_breadcrumb_json_ld(
+            [("Latest", f"{BASE}/"), ("Data", f"{BASE}/data"),
+             ("Schema", None)]),
+        description="Schema v1 for the Alden AI Briefs ledger "
+                    "dataset: fields, evidence mapping, stability.",
+        ), encoding="utf-8")
+
+    license_body = (
+        '<div class="wrap">'
+        + page_head("Licence",
+                    "The dataset is a compilation of facts — pick "
+                    "names, verdicts, dates, effort and evidence "
+                    "labels, promotion triggers — and links to the "
+                    "briefs that published them. Facts and URLs are "
+                    "not owned; no article prose, covers or other "
+                    "creative work is included.", "録",
+                    art=articles[0] if articles else None, comp="moon",
+                    crumbs=_crumbs([("Data", f"{BASE}/data"),
+                                    ("Licence", None)]))
+        + '<div class="ever-grid">'
+          '<section class="ever-card"><h2>Compilation</h2>'
+          '<p>CC BY 4.0 — reuse with attribution to Alden AI Briefs '
+          f'and a link to {BASE}/data.</p></section>'
+          '<section class="ever-card"><h2>Facts and links</h2>'
+          '<p>Free to use; attribution appreciated, not required for '
+          'individual facts.</p></section>'
+          '<section class="ever-card"><h2>No warranty</h2>'
+          '<p>Verdicts describe the evidence available on the brief '
+          'date. A try is not an endorsement of current versions; '
+          'check the linked brief and its date before acting. '
+          'Trademarks and product names belong to their owners; '
+          'naming a pick implies no affiliation.</p></section>'
+          '</div></div>')
+    (out / "data" / "license.html").write_text(page(
+        "Dataset licence", license_body,
+        canonical=f"{BASE}/data/license", current="data",
+        app_js=True,
+        extra_meta=_breadcrumb_json_ld(
+            [("Latest", f"{BASE}/"), ("Data", f"{BASE}/data"),
+             ("Licence", None)]),
+        description="Licence note for the Alden AI Briefs ledger "
+                    "dataset: CC BY 4.0 compilation, facts free."),
         encoding="utf-8")
 
     # ---- Topics index + per-tag pages ----
@@ -5700,6 +7667,7 @@ def build_into(out, articles, source_hashes=None):
     (out / "search.html").write_text(page(
         "Search", search_body, canonical=f"{BASE}/search",
         current="search", app_js=True,
+        extra_meta='<meta name="robots" content="noindex,follow">',
         description=f"Search every brief from {SITE}."),
         encoding="utf-8")
     index = []
@@ -5754,6 +7722,10 @@ def build_into(out, articles, source_hashes=None):
     (out / "sitemap.xml").write_text(sitemap_xml(articles),
                                      encoding="utf-8")
     (out / "robots.txt").write_text(robots_txt(), encoding="utf-8")
+    # IndexNow key file at the root (item 7): body is exactly the
+    # key, no newline. Publish first, verify live, only then ping.
+    (out / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY,
+                                             encoding="utf-8")
     (out / "og.png").write_bytes(og_png())
     (out / "rss.xml").write_text(rss(
         articles, SITE, f"{BASE}/", f"{BASE}/rss.xml", TAGLINE,
@@ -5793,14 +7765,20 @@ def verify(out, articles):
         problems.append(f"article files {sorted(got_articles)} != "
                         f"expected {sorted(expected_articles)} (orphan/missing)")
     for name in ("index.html", "archive.html", "tries.html",
-                 "watch.html", "best.html",
+                 "watch.html", "best.html", "compare.html",
+                 "compare/design-checkers.html", "cheatsheets.html",
+                 "cheatsheets/evidence-grades.html", "data.html",
+                 "data/ledger.json", "data/tries.json",
+                 "data/tries.csv", "data/watches.json",
+                 "data/watches.csv", "data/schema.html",
+                 "data/license.html",
                  "topics.html", "digests.html", "search.html",
                  "search-index.json", "404.html", ".nojekyll",
                  "rss.xml", "rss.xsl", "rss.css", "logo.png",
                  "apple-touch-icon.png", "icon-512.png",
                  "manifest.webmanifest",
                  "sitemap.xml",
-                 "robots.txt", "og.png",
+                 "robots.txt", "og.png", f"{INDEXNOW_KEY}.txt",
                  MANIFEST_NAME):
         if not (out / name).exists():
             problems.append(f"missing {name}")
@@ -5816,9 +7794,14 @@ def verify(out, articles):
             problems.append(f"sitemap.xml: XML parse failed: {e}")
             locs = []
         want_locs = ([f"{BASE}/", f"{BASE}/tries", f"{BASE}/watch",
-                      f"{BASE}/best", f"{BASE}/topics",
-                      f"{BASE}/digests", f"{BASE}/archive",
-                      f"{BASE}/search"]
+                      f"{BASE}/best", f"{BASE}/compare",
+                      f"{BASE}/compare/design-checkers",
+                      f"{BASE}/cheatsheets",
+                      f"{BASE}/cheatsheets/evidence-grades"]
+                     + [f"{BASE}/cheatsheets/{lane}" for lane in LANES]
+                     + [f"{BASE}/data", f"{BASE}/data/schema",
+                        f"{BASE}/data/license", f"{BASE}/topics",
+                        f"{BASE}/digests", f"{BASE}/archive"]
                      + [f"{BASE}/topics/{t}" for t in sorted(
                          {tag_slug(x) for a in articles
                           for x in _tags(a)})]
@@ -5827,6 +7810,18 @@ def verify(out, articles):
         if locs != want_locs:
             problems.append(f"sitemap.xml: locs {locs} != expected "
                             f"{want_locs}")
+        # Image extension: one per article, the per-article OG card.
+        try:
+            img_ns = "{http://www.google.com/schemas/sitemap-image/1.1}"
+            image_locs = [e.text or "" for e in ET.parse(
+                sitemap_path).getroot().findall(
+                    f"./{ns}url/{img_ns}image/{img_ns}loc")]
+        except ET.ParseError:
+            image_locs = []
+        want_images = [f"{BASE}/og/{a['slug']}.png" for a in articles]
+        if image_locs != want_images:
+            problems.append(f"sitemap.xml: image locs {image_locs} "
+                            f"!= expected {want_images}")
     robots_path = out / "robots.txt"
     if robots_path.exists() and \
             f"Sitemap: {BASE}/sitemap.xml" not in \
@@ -5839,6 +7834,38 @@ def verify(out, articles):
                 struct.unpack(">II", head[16:24]) != (OG_WIDTH, OG_HEIGHT):
             problems.append("og.png: not a "
                             f"{OG_WIDTH}x{OG_HEIGHT} PNG")
+    # Per-article OG cards (item 7): exactly one 1200x630 PNG per
+    # article, no orphans.
+    want_og = {f"{a['slug']}.png" for a in articles}
+    got_og = ({f.name for f in (out / "og").glob("*.png")}
+              if (out / "og").exists() else set())
+    if got_og != want_og:
+        problems.append(f"og/: {sorted(got_og)} != expected "
+                        f"{sorted(want_og)} (orphan/missing)")
+    for name in sorted(got_og & want_og):
+        head = (out / "og" / name).read_bytes()[:24]
+        if head[:8] != b"\x89PNG\r\n\x1a\n" or len(head) < 24 or \
+                struct.unpack(">II", head[16:24]) != (OG_WIDTH, OG_HEIGHT):
+            problems.append(f"og/{name}: not a "
+                            f"{OG_WIDTH}x{OG_HEIGHT} PNG")
+    key_path = out / f"{INDEXNOW_KEY}.txt"
+    if key_path.exists() and key_path.read_text(
+            encoding="utf-8") != INDEXNOW_KEY:
+        problems.append("IndexNow key file body != key (exact, "
+                        "no newline)")
+    for dirname, want in (
+            ("compare", {"design-checkers.html"}),
+            ("cheatsheets",
+             {"evidence-grades.html"}
+             | {f"{lane}.html" for lane in LANES}),
+            ("data", {"ledger.json", "tries.json", "tries.csv",
+                      "watches.json", "watches.csv", "schema.html",
+                      "license.html"})):
+        got = ({f.name for f in (out / dirname).glob("*") if f.is_file()}
+               if (out / dirname).exists() else set())
+        if got != want:
+            problems.append(f"{dirname}/: {sorted(got)} != expected "
+                            f"{sorted(want)} (orphan/missing)")
     # Manifest must describe THIS build, or dist_smoke freshness is
     # meaningless: valid JSON, current build.py hash, and every shipped
     # article's slug/source hash as gated.
@@ -5937,6 +7964,77 @@ def verify(out, articles):
             problems.append(
                 f"sidecar tries {sidecar_tries} != frontmatter "
                 f"try total")
+    # Evergreen ledger surfaces (item 8): tries database rows and
+    # dataset downloads must carry exactly the ledger picks.
+    _picks = ledger_picks(articles)
+    if tries_path.exists():
+        _rows = tries_path.read_text(encoding="utf-8").count("data-row")
+        if _rows != len(_picks):
+            problems.append(f"tries.html: {_rows} data-rows != "
+                            f"ledger picks {len(_picks)}")
+    for _fname, _verdict in (("ledger.json", None),
+                             ("tries.json", "try"),
+                             ("watches.json", "watch")):
+        _path = out / "data" / _fname
+        if not _path.exists():
+            continue
+        try:
+            _data = json.loads(_path.read_text(encoding="utf-8"))
+        except ValueError as e:
+            problems.append(f"data/{_fname}: invalid JSON: {e}")
+            continue
+        _want = [pk for pk in _picks
+                 if _verdict is None or pk["verdict"] == _verdict]
+        _got = _data.get("picks") or []
+        if len(_got) != len(_want):
+            problems.append(f"data/{_fname}: {len(_got)} picks != "
+                            f"{len(_want)}")
+        _ids = [pk.get("pick_id") for pk in _got]
+        if len(_ids) != len(set(_ids)):
+            problems.append(f"data/{_fname}: duplicate pick_ids")
+        if _data.get("counts", {}).get("picks") != len(_picks):
+            problems.append(f"data/{_fname}: counts.picks != "
+                            f"{len(_picks)}")
+    for _fname, _verdict in (("tries.csv", "try"),
+                             ("watches.csv", "watch")):
+        _path = out / "data" / _fname
+        if _path.exists():
+            _lines = _path.read_text(encoding="utf-8").splitlines()
+            _want_n = sum(1 for pk in _picks
+                          if pk["verdict"] == _verdict) + 1
+            if len(_lines) != _want_n:
+                problems.append(f"data/{_fname}: {len(_lines)} lines "
+                                f"!= {_want_n} (header + rows)")
+    # Cover assignment (item 10): frozen pins reproduce, no
+    # distance-1 motif repeat in archive order, pinned covers still
+    # clear the lane-date contrast floor they were frozen under.
+    if _MOTIFS:
+        for i in range(len(articles) - 1):
+            if _MOTIFS.get(articles[i]["slug"]) == \
+                    _MOTIFS.get(articles[i + 1]["slug"]):
+                problems.append(
+                    "covers: distance-1 motif repeat "
+                    f"{articles[i]['slug']} / "
+                    f"{articles[i + 1]['slug']}")
+        for a in articles:
+            pin = _cover_pin(a)
+            if not pin:
+                continue
+            if (_MOTIFS.get(a["slug"]), _COVER_VARIANTS.get(
+                    a["slug"])) != pin:
+                problems.append(f"{a['slug']}: cover pin {pin} not "
+                                f"reproduced by assignment")
+            saved = (a.get("sidecar") or {}).get("cover") or {}
+            if saved.get("floor_passed"):
+                scored = _cover_score_svg(
+                    cover_svg(a, standalone=True), a, pin[0], [],
+                    pins=PINNED_MOTIFS)
+                facts = scored["facts"]
+                if facts["contrast_lane_date"] < 4.5 and \
+                        facts["lane_date_overlap"] > 0.03:
+                    problems.append(
+                        f"{a['slug']}: pinned cover lane-date "
+                        f"contrast {facts['contrast_lane_date']} < 4.5")
     parsed_tries = sum(len(verdict_items(a, "try")) for a in articles)
     fm_tries = sum(verdict_count(a, "try") for a in articles)
     if parsed_tries != fm_tries:
@@ -6020,7 +8118,7 @@ def verify(out, articles):
             # misplacing one fails here, not in a reader.
             caps = re.findall(r"<caption>(.*?)</caption>", content,
                               re.S)
-            if caps and (content.count("<table><caption>") != len(caps)
+            if caps and (len(re.findall(r"<table[^>]*><caption>", content)) != len(caps)
                          or content.count("</caption><thead>")
                          != len(caps)
                          or any(not re.sub(r"<[^>]+>", "", c).strip()
@@ -6077,6 +8175,9 @@ def verify(out, articles):
             problems.append(f"{f.relative_to(out)}: raw table separator |---|")
         if "Reply like:" in text:
             problems.append(f"{f.relative_to(out)}: chat footer 'Reply like:'")
+        if "Nasif" in text:
+            problems.append(f"{f.relative_to(out)}: personal name in "
+                            f"dist (neutral voice)")
         if f.suffix == ".html":
             # Duplicate ids / skipped heading levels (round24):
             # invalid HTML and a broken outline must fail the
@@ -6091,7 +8192,7 @@ def verify(out, articles):
             # <thead>, non-empty. Code samples are escaped, so the
             # regexes only see real markup.
             caps = re.findall(r"<caption>(.*?)</caption>", text, re.S)
-            if caps and (text.count("<table><caption>") != len(caps)
+            if caps and (len(re.findall(r"<table[^>]*><caption>", text)) != len(caps)
                          or text.count("</caption><thead>")
                          != len(caps)
                          or any(not re.sub(r"<[^>]+>", "", c).strip()
@@ -6106,12 +8207,15 @@ def verify(out, articles):
                 problems.append(
                     f"{f.relative_to(out)}: twitter:image count != "
                     f"og:image count")
-            elif 'property="og:image"' in text and \
-                    f'name="twitter:image" content="{BASE}/og.png"' \
-                    not in text:
-                problems.append(
-                    f"{f.relative_to(out)}: twitter:image != "
-                    f"{BASE}/og.png")
+            elif 'property="og:image"' in text:
+                _og = re.findall(
+                    r'<meta property="og:image" content="([^"]*)"', text)
+                _tw = re.findall(
+                    r'<meta name="twitter:image" content="([^"]*)"', text)
+                if _og != _tw or len(_og) != 1:
+                    problems.append(
+                        f"{f.relative_to(out)}: twitter:image {_tw} "
+                        f"!= og:image {_og} exactly once")
             # og:locale + twitter:title/description (round43):
             # exactly one each per page (404 included, like
             # og:title/twitter:card), locale pinned, twitter
@@ -6161,6 +8265,21 @@ def verify(out, articles):
             if banned in index_text:
                 problems.append(f"index.html: dark-only redesign must "
                                 f"not ship {banned!r}")
+        if f"<title>{SITE}</title>" not in index_text:
+            problems.append("index.html: home title is not the site "
+                            "name (item 7 title fix)")
+        if '"@type": "WebSite"' not in index_text or \
+                '"@type": "Organization"' not in index_text:
+            problems.append("index.html: missing WebSite/Organization "
+                            "JSON-LD")
+        _search = out / "search.html"
+        if _search.exists() and 'content="noindex,follow"' not in \
+                _search.read_text(encoding="utf-8"):
+            problems.append("search.html: missing noindex,follow")
+        _ep = os.environ.get("BLOG_EVT_ENDPOINT", "").strip()
+        if not _ep and "window.__ALDEN_EVT__=" in index_text:
+            problems.append("index.html: analytics endpoint configured "
+                            "without BLOG_EVT_ENDPOINT")
         for needle in ("article.prose h2:target,article.prose h3:target",
                        ".footnotes li:target", "scroll-margin-top:5.5rem",
                        "article.prose caption{text-align:left",
@@ -6182,26 +8301,45 @@ def verify(out, articles):
         blocks = re.findall(
             r'<script type="application/ld\+json">(.*?)</script>',
             text, re.S)
-        if len(blocks) != 1:
+        if len(blocks) != 2:
             problems.append(f"{a['slug']}: {len(blocks)} JSON-LD "
-                            f"blocks, want 1")
+                            f"blocks, want 2 (Article + BreadcrumbList)")
         else:
             try:
-                ld = json.loads(blocks[0])
+                ld, crumbs_ld = (json.loads(blocks[0]),
+                                 json.loads(blocks[1]))
             except ValueError as e:
                 problems.append(f"{a['slug']}: JSON-LD parse failed: {e}")
-                ld = {}
+                ld, crumbs_ld = {}, {}
+            upd = updated_datetime(a)
             want_ld = {
                 "@type": "Article",
                 "headline": str(a["title"]).strip(),
                 "url": article_url(a),
-                "image": f"{BASE}/og.png",
+                "image": f"{BASE}/og/{a['slug']}.png",
                 "datePublished": pub_datetime(a).isoformat(),
+                "dateModified": (upd or pub_datetime(a)).isoformat(),
             }
             for key, want in want_ld.items():
                 if ld.get(key) != want:
                     problems.append(f"{a['slug']}: JSON-LD {key} "
                                     f"{ld.get(key)!r} != {want!r}")
+            if (ld.get("publisher") or {}).get("name") != SITE or \
+                    not (ld.get("publisher") or {}).get("logo"):
+                problems.append(f"{a['slug']}: JSON-LD publisher/logo "
+                                f"missing")
+            if _tags(a) and ld.get("keywords") != ", ".join(
+                    tag_label(t) for t in _tags(a)):
+                problems.append(f"{a['slug']}: JSON-LD keywords are "
+                                f"not display labels")
+            if crumbs_ld.get("@type") != "BreadcrumbList" or len(
+                    crumbs_ld.get("itemListElement") or []) != 3:
+                problems.append(f"{a['slug']}: breadcrumb JSON-LD "
+                                f"malformed")
+            if f'property="og:image" content="{BASE}/og/' \
+                    f'{a["slug"]}.png"' not in text:
+                problems.append(f"{a['slug']}: og:image is not the "
+                                f"per-article card")
         if re.search(r"(?m)^\|[\s:|-]+\|\s*$", a["body"]):
             if not re.search(r"<table[\s>]", text):
                 problems.append(f"{a['slug']}: source table did not render <table>")

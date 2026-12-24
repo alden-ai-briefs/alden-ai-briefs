@@ -107,5 +107,12 @@
     "contaminated_excluded": 0,
     "hash_match_current": false
   },
+  "cover": {
+    "comp": "slash",
+    "variant": 0,
+    "palette": "canonical",
+    "floor_score": 100.0,
+    "floor_passed": true
+  },
   "content_sha256": "160132d9f0a1706826c849fecb916d92af8ec17346379a117b53d94fcd454b8f"
 }
