@@ -1783,6 +1783,184 @@ article.prose .vcell{font-size:11px;letter-spacing:.08em}
 .fbar-btns button{font-size:12px}
 .score-stamp{width:80px;min-width:80px}
 }
+
+/* ===== pass15: Legendary Swarm — filter-state consistency,
+   ledger overlap, compact tries =====
+   One form per component in every state: panels are deterministic
+   grids (count text can never rewrap them), filtered grids keep
+   card geometry (flex-centred last rows, no 340px balloon), the
+   wall is uniform portrait volumes, ledger stacks on phones. */
+/* --- filter button bars: fixed tracks, count always beside search */
+.fbar-btns.fbar-n6,.fbar-btns.fbar-n3{display:grid;gap:8px;align-items:stretch}
+.fbar-btns button,.fbar-btns input[type=search],.fbar-btns .filter-count{flex:none;min-width:0;width:100%;min-height:44px}
+.fbar-n6,.fbar-n3{grid-template-columns:repeat(6,minmax(0,1fr))}
+.fbar-n6 button,.fbar-n3 button{grid-column:span 2}
+.fbar-n6 input[type=search],.fbar-n3 input[type=search]{grid-column:span 4}
+.fbar-n6 .filter-count,.fbar-n3 .filter-count{grid-column:span 2;justify-self:stretch}
+@media(min-width:1021px){
+.fbar-n6{grid-template-columns:repeat(6,minmax(0,1fr)) 300px 148px}
+.fbar-n6 button{grid-column:span 1}
+.fbar-n6 input[type=search],.fbar-n6 .filter-count{grid-column:span 1}
+.fbar-n3{grid-template-columns:repeat(3,minmax(0,220px)) minmax(0,420px) 148px;justify-content:space-between}
+.fbar-n3 button,.fbar-n3 input[type=search],.fbar-n3 .filter-count{grid-column:span 1}
+}
+@media(max-width:640px){
+.fbar-btns{gap:7px}
+.fbar-n6 input[type=search],.fbar-n3 input[type=search]{grid-column:span 3}
+.fbar-n6 .filter-count,.fbar-n3 .filter-count{grid-column:span 3;padding:8px 6px;font-size:12.5px}
+.fbar-btns button{font-size:13px;padding:9px 4px}
+}
+/* --- select bars: reserved count column, pill count everywhere */
+.fbar-select .filter-count{border:1px solid var(--line);border-radius:999px;background:none;min-height:44px}
+@media(min-width:641px){
+.fbar-select{grid-template-columns:repeat(3,minmax(0,1fr)) 19ch}
+.fbar-select.fbar-n2{grid-template-columns:repeat(2,minmax(0,1fr)) 19ch}
+}
+@media(max-width:860px) and (min-width:641px){
+.fbar-select{grid-template-columns:1fr 1fr}
+.fbar-select.fbar-n2 .filter-count{grid-column:span 2}
+}
+@media(max-width:640px){
+.fbar-select{grid-template-columns:1fr 1fr;padding-top:12px}
+.fbar-select .filter-count,.fbar-select.fbar-n2 .filter-count{position:static;grid-column:auto;min-height:44px;padding:8px 6px;font-size:12.5px}
+.fbar-select.fbar-n2 .filter-count{grid-column:span 2}
+.dd-menu{max-height:min(52vh,420px);overflow:auto}
+}
+/* --- filtered grids: same card size, centred last row */
+.wall-uniform,.shelf-grid,.grid.flat{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.wall-uniform .tile{flex:0 0 calc((100% - 48px)/4);grid-column:auto!important;aspect-ratio:3/4;min-height:0}
+.shelf-grid .card{flex:0 0 calc((100% - 32px)/3)}
+.grid.flat .card{flex:0 0 calc((100% - 48px)/4)}
+.grid>.card:last-child:nth-child(4n+1),.grid>.card:last-child:nth-child(odd){grid-column:auto}
+@media(max-width:1180px){
+.wall-uniform .tile{flex-basis:calc((100% - 32px)/3)}
+.shelf-grid .card{flex-basis:calc((100% - 16px)/2)}
+.grid.flat .card{flex-basis:calc((100% - 32px)/3)}
+}
+@media(max-width:760px){
+.wall-uniform,.shelf-grid,.grid.flat{gap:12px}
+.wall-uniform .tile,.shelf-grid .card,.grid.flat .card{flex-basis:calc((100% - 12px)/2)}
+}
+.card .dek{min-height:calc(2*1.55em)}
+/* empty states: real panel, search message spans the grid */
+[data-fbar-empty],[data-filter-empty],[data-db-empty],[data-search-results]>.empty{grid-column:1/-1;min-height:clamp(140px,24vh,240px);display:grid;place-content:center;text-align:center}
+[data-fbar-empty][hidden],[data-filter-empty][hidden],[data-db-empty][hidden]{display:none!important}
+.search-status{font-variant-numeric:tabular-nums;min-height:1.6em}
+/* --- ledger: stack below 900, pills fluid, never overlap */
+.ledger a{grid-template-columns:72px 150px minmax(0,1fr) auto}
+.ledger .lt{min-width:0;overflow-wrap:anywhere}
+@media(max-width:900px){
+.ledger a{grid-template-columns:minmax(0,1fr);gap:6px;padding:14px 4px}
+.ledger .lmeta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.ledger .lc{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:340px;justify-content:start}
+.ledger .lc .vpill{min-width:0}
+}
+/* --- overflow/clipping sweep */
+.db-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+article.prose .table-wrap{overflow-x:auto}
+article.prose a{overflow-wrap:anywhere}
+article.prose tbody th{overflow-wrap:anywhere}
+.ever-grid{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.pick-row{grid-template-columns:18px minmax(0,1fr) auto;gap:8px}
+.pick-row b,.pick-row small,.mini b,.mini span,.chapter h3 a,.watch-item b,.try-row h3 a,.try-row .from a{overflow-wrap:anywhere;min-width:0}
+.mini{grid-template-columns:54px minmax(0,1fr)}
+.try-row h3{grid-template-columns:44px minmax(0,1fr)}
+.tag-list{max-width:none}
+@media(max-width:640px){
+.pager .foot-chips{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:276px}
+.pager .foot-chips .vpill{min-width:0}
+.score-stamp{width:64px;min-width:64px;font-size:17px}
+.foot .big{white-space:normal;font-size:clamp(30px,9.5vw,44px)}
+.sec-head h2{white-space:normal}.sec-head .brush{min-width:0}
+.tag-list a,.foot-stats span{white-space:normal}
+article.prose .vcell{white-space:normal}
+}
+/* --- compact stat strip (util heroes, tries merged) */
+.util-hero{min-height:0}
+.util-in{grid-template-columns:minmax(0,1fr);gap:18px;padding:clamp(24px,3.5vw,40px)}
+.stat-rail{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:0;min-width:0;width:auto;border:1px solid var(--glass-brd);border-radius:14px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden}
+.stat-rail div{border:0;border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:10px 14px;gap:2px;justify-content:center;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.stat-rail div+div{border-left:1px solid var(--line)}
+.stat-rail b{font-size:24px;line-height:1;text-align:left}
+.stat-rail span{font-size:11px;margin-top:2px;min-height:0;white-space:nowrap;letter-spacing:.07em}
+.stat-rail div:nth-child(n+4) b{font-size:20px;color:var(--bone)}
+@media(max-width:760px){
+.stat-rail{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stat-rail div{padding:8px 10px}
+.stat-rail div:nth-child(n+4){border-top:1px solid var(--line)}
+.stat-rail div:nth-child(4){border-left:0}
+.stat-rail b{font-size:20px}.stat-rail span{font-size:10px;min-height:0}
+.util-in{gap:14px;padding:22px 18px}
+}
+/* lane hero compact on phones */
+@media(max-width:640px){
+.lane-hero .in{padding-top:132px;padding-bottom:32px}
+.lane-hero h1{font-size:clamp(48px,13vw,72px)}
+.lane-hero .meta-bar .chip,.lane-hero .meta-bar .vpill{min-height:38px;padding:7px 12px}
+.browse{display:flex;flex-wrap:wrap}
+.browse a{flex:1 1 auto}
+.browse a:last-child:nth-child(odd){grid-column:auto}
+.hero-stats .chip{min-height:38px}
+}
+/* --- tries DB: custom dropdowns, explicit grids, compact count */
+.db-filters .dd{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:5px;min-width:0}
+.db-filters .dd-label{font:600 11px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.db-filters .dd-btn{border-radius:12px;height:48px;min-height:48px;padding:0 12px;font-size:14px}
+.db-filters .dd-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.db-filters .dd-menu{max-height:min(52vh,420px);overflow:auto;min-width:min(220px,80vw)}
+.db-filters select.dd-native{width:1px;height:1px;min-height:0;padding:0}
+.db-filters .db-count{align-self:end;height:48px;min-height:48px;white-space:nowrap;border:1px solid var(--line);border-radius:12px;justify-content:center;display:flex;align-items:center;margin:0;font-weight:600;color:var(--ash)}
+.db-filters input[type=search]{min-height:48px;border-radius:12px;font-size:16px}
+@media(min-width:1150px){
+.db-filters{grid-template-columns:repeat(12,minmax(0,1fr))}
+.db-filters>:nth-child(1){grid-column:span 4}
+.db-filters>:nth-child(2),.db-filters>:nth-child(3),.db-filters>:nth-child(4),.db-filters>:nth-child(5){grid-column:span 2}
+.db-filters>:nth-child(6),.db-filters>:nth-child(7),.db-filters>:nth-child(8),.db-filters .db-count{grid-column:span 3}
+}
+@media(min-width:900px) and (max-width:1149px){
+.db-filters{grid-template-columns:repeat(4,minmax(0,1fr))}
+.db-filters>:nth-child(1){grid-column:span 2}
+.db-filters>:nth-child(8),.db-filters .db-count{grid-column:span 2}
+}
+@media(min-width:641px) and (max-width:899px){
+.db-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+.db-filters>:nth-child(1){grid-column:span 2}
+.db-filters .db-count{grid-column:span 3}
+}
+@media(max-width:640px){
+.db-filters{grid-template-columns:1fr 1fr;padding:12px;gap:9px}
+.db-filters>:nth-child(1){grid-column:span 2}
+.db-filters .dd-btn{font-size:13.5px;padding:0 10px}
+}
+/* --- compact action toolbar: one row, icon over label */
+.tq-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px;align-items:stretch}
+.side .tq-bar,.db-table .tq-bar{grid-template-columns:repeat(5,minmax(0,1fr))}
+.tq-btn{flex-direction:column;gap:2px;min-height:46px;min-width:0;width:100%;padding:5px 2px;border-radius:14px;font-size:11px;line-height:1.1}
+.tq-btn svg{width:16px;height:16px;flex:none}
+.tq-btn .tq-lab{white-space:nowrap}
+.tq-bar[data-tq-kind="watch"]{grid-template-columns:minmax(96px,160px)}
+.tq-status{grid-column:1/-1;min-height:0}
+.tq-status:empty{display:none}
+.tq-fallback{grid-column:1/-1;width:100%;min-height:96px}
+/* tries rows compact on phones */
+@media(max-width:640px){
+.tries-table tbody tr{padding:10px 2px;column-gap:10px;row-gap:2px}
+.tries-table td.pick .db-thumb{width:36px;margin:2px 10px 4px 0}
+.tries-table td.pick>a{min-height:0}
+.tries-table td.pick>small{display:none}
+.tries-table td:nth-child(2),.tries-table td:nth-child(3){padding:2px 0}
+.tries-table td:nth-child(3) small{display:inline;margin-left:6px}
+.tries-table td:nth-child(5){grid-column:1/-1;padding:2px 0;color:var(--ash)}
+.tries-table .stamp{min-width:56px;padding:3px 8px}
+.ledger-note{padding:12px 16px;margin-top:14px}
+}
+@media(max-width:640px){
+.tries-table tbody tr{padding:8px 2px}
+.tries-table td.pick .db-thumb{width:32px}
+.tries-table td{font-size:13.5px;line-height:1.35}
+.tq-bar{margin-top:6px}.tq-btn{min-height:44px}
+}
+@media print{.fbar,.db-filters{display:none!important}}
 """
 
 # ---------------------------------------------------------------- URLs
@@ -4020,20 +4198,14 @@ if("IntersectionObserver" in window){
 }else{rvs.forEach(function(el){el.classList.add("in")})}
 setTimeout(function(){rvs.forEach(function(el){var r=el.getBoundingClientRect();if(r.top<window.innerHeight*1.3)el.classList.add("in")})},1500);
 if(matchMedia("(min-width:1021px)").matches)document.querySelectorAll(".toc details").forEach(function(d){d.open=true});
-/* loop4: fit filtered grids so the last row is not stranded */
+/* pass15: filtered grids keep card geometry in every state.
+   Flex-centred rows (CSS) balance last rows; JS only clears any
+   legacy inline tracks and marks the wall filtered. */
 function fitGrid(box,shown,total){
-  if(!box||!shown)return;
-  var w=window.innerWidth,base;
-  if(box.classList.contains("shelf-grid"))base=w>1180?3:2;
-  else if(box.classList.contains("wall"))base=w>1180?4:(w>760?3:2);
-  else base=w>1180?4:(w>760?3:2);
-  if(box.classList.contains("wall")&&shown===total){
-    box.classList.remove("is-filtered");box.style.gridTemplateColumns="";return}
-  if(box.classList.contains("wall"))box.classList.add("is-filtered");
-  var cols=Math.min(base,shown);
-  box.style.gridTemplateColumns=shown<base?
-    "repeat("+cols+",minmax(0,340px))":"repeat("+base+",1fr)";
-  box.style.justifyContent=shown<base?"start":"";
+  if(!box)return;
+  box.style.gridTemplateColumns="";box.style.justifyContent="";
+  if(box.classList.contains("wall"))
+    box.classList.toggle("is-filtered",shown>0&&shown<total);
 }
 var refitters=[];
 /* A2 filter/search bars (button variant: wall + lane shelf) */
@@ -4229,6 +4401,8 @@ document.querySelectorAll("[data-dd]").forEach(function(dd){
   document.addEventListener("click",function(e){
     if(!dd.contains(e.target))close();});
   sel.addEventListener("change",sync);
+  if(sel.form)sel.form.addEventListener("reset",function(){
+    setTimeout(sync,0)});
   sync();
 });
 document.querySelectorAll(".tag-list").forEach(function(box){
@@ -4481,8 +4655,9 @@ if(overlay){
       bar.querySelectorAll("[data-tq-set]").forEach(function(btn){
         var on=btn.dataset.tqSet===s;
         btn.setAttribute("aria-pressed",on?"true":"false");
-        btn.textContent=on?(s==="queued"?"Queued":"Tried"):
-          (btn.dataset.tqSet==="queued"?"Queue":"Mark Tried");
+        var lab=btn.querySelector(".tq-lab");
+        if(lab)lab.textContent=on?(s==="queued"?"Queued":"Tried"):
+          (btn.dataset.tqSet==="queued"?"Queue":"Tried");
       });
       var row=bar.closest("tr[data-row],.try-row");
       if(row){
@@ -4517,7 +4692,7 @@ if(overlay){
       empty.textContent=queueFilter==="queued"?
         "Nothing queued here yet. Tap Queue on a try and it "+
         "will wait for you on this device.":
-        "Nothing marked tried here yet. Tap Mark tried on a "+
+        "Nothing marked tried here yet. Tap Tried on a "+
         "try once you have run it.";
     }else if(empty){
       empty.textContent="No briefs match those filters.";
@@ -4525,24 +4700,34 @@ if(overlay){
   }
   bars.forEach(function(bar){
     var d=bar.dataset;
+    var IC={
+      queue:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+      tried:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>',
+      prompt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
+      cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+      report:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>'};
     bar.innerHTML=
       '<button type="button" class="tq-btn" data-tq-set="queued" '+
         'aria-pressed="false" aria-label="Queue '+
-        esc(d.tqName)+' to try later">Queue</button>'+
+        esc(d.tqName)+' to try later">'+IC.queue+
+        '<span class="tq-lab">Queue</span></button>'+
       '<button type="button" class="tq-btn tq-tried" '+
         'data-tq-set="tried" aria-pressed="false" '+
-        'aria-label="Mark '+esc(d.tqName)+' as tried">'+
-        'Mark Tried</button>'+
+        'aria-label="Tried: mark '+esc(d.tqName)+' as tried">'+
+        IC.tried+'<span class="tq-lab">Tried</span></button>'+
       '<button type="button" class="tq-btn" data-tq-copy '+
-        'aria-label="Copy install and audit prompt for '+
-        esc(d.tqName)+'">Copy Prompt</button>'+
+        'aria-label="Prompt: copy install and audit prompt for '+
+        esc(d.tqName)+'">'+IC.prompt+
+        '<span class="tq-lab">Prompt</span></button>'+
       '<a class="tq-btn" data-tq-ics download="try-'+
         esc(d.tqKey.split("::")[1]||"pick")+'.ics" href="#" '+
-        'aria-label="Download calendar block to try '+
-        esc(d.tqName)+' tomorrow at 9am">Calendar</a>'+
+        'aria-label="Calendar: download block to try '+
+        esc(d.tqName)+' tomorrow at 9am">'+IC.cal+
+        '<span class="tq-lab">Calendar</span></a>'+
       '<a class="tq-btn" target="_blank" rel="noopener" href="'+
         esc(issueFor(d))+'" aria-label="Report a try of '+
-        esc(d.tqName)+' as a GitHub issue">Report</a>'+
+        esc(d.tqName)+' as a GitHub issue">'+IC.report+
+        '<span class="tq-lab">Report</span></a>'+
       '<span class="tq-status" role="status" aria-live="polite">'+
       '</span>';
     bar.hidden=false;
@@ -4563,9 +4748,10 @@ if(overlay){
     copyBtn.addEventListener("click",function(){
       var text=promptFor(d);
       function done(){
-        copyBtn.textContent="Copied";
+        var lab=copyBtn.querySelector(".tq-lab");
+        if(lab)lab.textContent="Copied";
         status.textContent="Install/audit prompt copied.";
-        setTimeout(function(){copyBtn.textContent="Copy Prompt"},
+        setTimeout(function(){if(lab)lab.textContent="Prompt"},
           2200);
       }
       function fallback(){
@@ -4651,6 +4837,8 @@ if(overlay){
     if(tbody)sorted.forEach(function(r){tbody.appendChild(r)});
     if(count)count.textContent=shown+" of "+rows.length+" picks";
     if(empty)empty.hidden=shown>0;
+    var tbl=form.parentElement.querySelector(".tries-table");
+    if(tbl)tbl.hidden=shown===0;
     var p=new URLSearchParams();
     ["q","verdict","lane","evidence","effort","cadence","queue","sort"]
       .forEach(function(k){
@@ -4664,11 +4852,17 @@ if(overlay){
   var params=new URLSearchParams(location.search);
   ["q","verdict","lane","evidence","effort","cadence","queue","sort"]
     .forEach(function(k){
-      var v=params.get(k);
-      if(v!==null&&form.elements[k])form.elements[k].value=v;
+      var v=params.get(k),el=form.elements[k];
+      if(v===null||!el)return;
+      if(el.tagName==="SELECT"&&![].some.call(el.options,
+          function(o){return o.value===v}))return;
+      el.value=v;
+      el.dispatchEvent(new Event("change",{bubbles:true}));
     });
   form.hidden=false;
   form.addEventListener("input",run);
+  form.addEventListener("change",run);
+  form.addEventListener("reset",function(){setTimeout(run,0)});
   form.addEventListener("submit",function(e){e.preventDefault()});
   document.addEventListener("click",function(e){
     if(e.target.closest&&e.target.closest("[data-tq-set]"))
@@ -6303,7 +6497,7 @@ def fbar(target, buttons, search=True, count_total=None,
     search_html = ('<input type="search" data-q placeholder="Search titles" '
                    'aria-label="Search titles">' if search else "")
     count_html = (f'<span class="filter-count" data-fbar-count '
-                  f'data-fbar-unit="{count_unit}">'
+                  f'role="status" data-fbar-unit="{count_unit}">'
                   f'{count_total} of {count_total} {count_unit}</span>'
                   if count_total is not None else "")
     return (f'<div class="fbar fbar-btns fbar-n{len(buttons)} glass" '
@@ -6935,55 +7129,75 @@ def favicon_ico():
             + struct.pack("<BBBBHHII", size, size, 0, 0, 1, 32,
                           len(png), 6 + 16) + png)
 
+def dropdown(key, label, options, name=None, data_filter=None,
+             selected=None):
+    """Custom glass dropdown driving a hidden native select.
+    options: [(value, text)]; selected defaults to first option."""
+    if selected is None:
+        selected = options[0][0]
+    def _id(v):
+        return re.sub(r"[^a-z0-9]+", "-", str(v).lower()).strip("-") or "all"
+    items = "".join(
+        f'<li role="option" id="dd-{key}-{_id(v)}" '
+        f'data-value="{html.escape(str(v), quote=True)}" '
+        f'aria-selected="{"true" if v == selected else "false"}">'
+        f'{html.escape(text)}</li>' for v, text in options)
+    opts_html = "".join(
+        f'<option value="{html.escape(str(v), quote=True)}"'
+        f'{" selected" if v == selected else ""}>'
+        f'{html.escape(text)}</option>' for v, text in options)
+    sel_text = next((t for v, t in options if v == selected),
+                    options[0][1])
+    attrs = ""
+    if name:
+        attrs += f' name="{html.escape(name, quote=True)}"'
+    if data_filter:
+        attrs += f' data-filter="{html.escape(data_filter, quote=True)}"'
+    return (f'<div class="dd" data-dd>'
+            f'<span class="dd-label" id="dd-{key}-label">{label}</span>'
+            f'<button type="button" class="dd-btn" '
+            f'aria-haspopup="listbox" aria-expanded="false" '
+            f'aria-labelledby="dd-{key}-label dd-{key}-value">'
+            f'<span class="dd-value" id="dd-{key}-value">'
+            f'{html.escape(sel_text)}</span>'
+            f'<svg class="dd-chev" width="12" height="8" '
+            f'viewBox="0 0 12 8" aria-hidden="true"><path '
+            f'd="M1 1l5 5 5-5" fill="none" stroke="currentColor" '
+            f'stroke-width="2" stroke-linecap="round"/></svg></button>'
+            f'<ul class="dd-menu" role="listbox" hidden '
+            f'aria-labelledby="dd-{key}-label">{items}</ul>'
+            f'<select{attrs} class="dd-native" '
+            f'aria-hidden="true" tabindex="-1">{opts_html}</select>'
+            f'</div>')
+
+
 def filter_bar(articles, lane=True, cadence_f=True, verdict=True,
                unit="briefs", total=None):
     """Select-variant glass filter bar (archive/topics/digests/tries);
     query-param state (?lane=&cadence=&verdict=) is unchanged."""
-    def dropdown(key, label, options):
-        items = "".join(
-            f'<li role="option" id="dd-{key}-{v or "all"}" '
-            f'data-value="{v}" aria-selected="{"true" if not v else "false"}">'
-            f'{html.escape(text)}</li>' for v, text in options)
-        opts_html = "".join(
-            f'<option value="{v}">{html.escape(text)}</option>'
-            for v, text in options)
-        return (f'<div class="dd" data-dd>'
-                f'<span class="dd-label" id="dd-{key}-label">{label}</span>'
-                f'<button type="button" class="dd-btn" '
-                f'aria-haspopup="listbox" aria-expanded="false" '
-                f'aria-labelledby="dd-{key}-label dd-{key}-value">'
-                f'<span class="dd-value" id="dd-{key}-value">'
-                f'{html.escape(options[0][1])}</span>'
-                f'<svg class="dd-chev" width="12" height="8" '
-                f'viewBox="0 0 12 8" aria-hidden="true"><path '
-                f'd="M1 1l5 5 5-5" fill="none" stroke="currentColor" '
-                f'stroke-width="2" stroke-linecap="round"/></svg></button>'
-                f'<ul class="dd-menu" role="listbox" hidden '
-                f'aria-labelledby="dd-{key}-label">{items}</ul>'
-                f'<select data-filter="{key}" class="dd-native" '
-                f'aria-hidden="true" tabindex="-1">{opts_html}</select>'
-                f'</div>')
     opts = []
     if lane:
         opts.append(dropdown("lane", "Lane",
                              [("", "All Lanes")] +
-                             [(k, LANE_SHORT[k]) for k in LANES]))
+                             [(k, LANE_SHORT[k]) for k in LANES],
+                             data_filter="lane"))
     if cadence_f:
         opts.append(dropdown("cadence", "Cadence", [
             ("", "Daily + Digests"), ("daily", "Daily Only"),
             ("weekly", "Weekly Digests"),
-            ("monthly", "Monthly Digests")]))
+            ("monthly", "Monthly Digests")], data_filter="cadence"))
     if verdict:
         opts.append(dropdown("verdict", "Verdict", [
             ("", "Any Verdict"), ("try", "Has a Try"),
-            ("watch", "Watch-Only")]))
+            ("watch", "Watch-Only")], data_filter="verdict"))
     n = total if total is not None else len(articles)
     return (f'<div class="fbar fbar-select fbar-n{len(opts)} glass">'
             + "".join(opts)
             + f'<span class="filter-count" data-filter-count '
-              f'data-unit="{unit}">{n} of {n} {unit}</span></div>'
+              f'role="status" data-unit="{unit}">'
+              f'{n} of {n} {unit}</span></div>'
             '<p class="empty" data-filter-empty hidden>'
-            'No briefs match those filters.</p>')
+            f'No {unit} match those filters.</p>')
 
 _VERDICT_RE = re.compile(
     r"^\*\*Verdict: (try(?: first| second| third)?|watch),?\s*"
@@ -7598,7 +7812,7 @@ def build_into(out, articles, source_hashes=None):
                            [("all", "All Briefs"), ("try", "With a Try"),
                             ("watch", "With a Watch")],
                            count_total=len(shelf),
-                           count_unit="on shelf")
+                           count_unit="briefs")
                     + '<div class="shelf-grid">'
                     + "".join(card(x, 3).replace(
                         'class="card rv', 'class="card shelf-card rv', 1)
@@ -7718,7 +7932,7 @@ def build_into(out, articles, source_hashes=None):
                 f'<div class="tries-grid"><div>{chapters or "<p class=empty>Quiet day — no tries.</p>"}{more_tries}{chapter_foot}</div>'
                 f'{watch_panel}</div></div></section>')
         wall_arts = earlier[:10]
-        rhythm = ["s6", "s3", "s3", "s3", "s3", "s6", "s3", "s3", "s3", "s3"]
+        rhythm = ["s3"] * 10  # pass15: uniform volumes, every filter state same form
         wall_sec = ""
         if wall_arts:
             wall_sec = (
@@ -7732,7 +7946,7 @@ def build_into(out, articles, source_hashes=None):
                        + [(k, LANE_SHORT[k]) for k in DISPLAY_ORDER]
                        + [("try", "With a Try")],
                        count_total=len(wall_arts))
-                + '<div class="wall">'
+                + '<div class="wall wall-uniform">'
                 + "".join(tile(a, rhythm[i])
                           for i, a in enumerate(wall_arts))
                 + "</div></section>")
@@ -7793,7 +8007,8 @@ def build_into(out, articles, source_hashes=None):
                               vb="0 140 600 440") if art else "")
         rail = ""
         if stats:
-            rail = ('<div class="stat-rail">' + "".join(
+            rail = (f'<div class="stat-rail" style="--n:{len(stats)}">'
+                    + "".join(
                 f'<div><b>{n}</b><span>{_stat_label(label)}</span></div>'
                 for n, label in stats) + "</div>")
         return (f'<div class="util-hero">{art_html}'
@@ -7891,12 +8106,10 @@ def build_into(out, articles, source_hashes=None):
                     art=articles[0] if articles else None, comp="stairs",
                     stats=[(pick_stats["tries"], "tries"),
                            (pick_stats["watches"], "watches"),
-                           (len(articles), "briefs")])
-        + f'<div class="stat-row"><div><b>{today_tries}</b>'
-          f'<span>Latest Tries</span></div>'
-          f'<div><b>{week_tries}</b><span>Last 7 Days</span>'
-          f'</div><div><b>{pick_stats["sandbox_rows"]}</b>'
-          f'<span>Sandbox</span></div></div>'
+                           (len(articles), "briefs"),
+                           (today_tries, "latest"),
+                           (week_tries, "7 days"),
+                           (pick_stats["sandbox_rows"], "sandbox")])
         + '<details class="ledger-note"><summary><b>How to read this.</b></summary> Evidence '
           'is the raw string from the brief; the class under it is a '
           'documented mapping, never a score. A sandbox test bounds '
@@ -7913,37 +8126,35 @@ def build_into(out, articles, source_hashes=None):
         + '<form class="db-filters" data-db-filters hidden>'
           '<label>Search<input type="search" name="q" '
           'placeholder="Search picks"></label>'
-          '<label>Verdict<select name="verdict">'
-          '<option value="try" selected>Try</option>'
-          '<option value="watch">Watch</option>'
-          '<option value="">Try + watch</option></select></label>'
-        + f'<label>Lane<select name="lane">'
-          + _opts([(k, LANE_SHORT[k]) for k in LANES], "All Lanes")
-          + '</select></label>'
-          '<label>Evidence<select name="evidence">'
-        + _opts([(c, c) for c, _m, _l in _EVIDENCE_ROWS],
-                "Any evidence")
-        + '</select></label>'
-          '<label>Effort<select name="effort">'
-        + _opts([(x, x) for x, _a in _EFFORT_ROWS], "Any effort")
-        + '</select></label>'
-          '<label>Cadence<select name="cadence">'
-        + _opts([("daily", "Daily"), ("weekly", "Weekly digest"),
-                 ("monthly", "Monthly Digest")], "Daily + Digests")
-        + '</select></label>'
-          '<label>Your queue<select name="queue">'
-        + _opts([("queued", "Queued"), ("tried", "Tried"),
-                 ("none", "Not queued")], "All")
-        + '</select></label>'
-          '<label>Sort<select name="sort">'
-          '<option value="date">Newest first</option>'
-          '<option value="name">Name A–Z</option>'
-          '<option value="effort">Effort, shortest first</option>'
-          '</select></label>'
+        + dropdown("verdict", "Verdict",
+                   [("try", "Try"), ("watch", "Watch"),
+                    ("", "Try + watch")],
+                   name="verdict", selected="try")
+        + dropdown("lane", "Lane",
+                   [("", "All Lanes")] +
+                   [(k, LANE_SHORT[k]) for k in LANES], name="lane")
+        + dropdown("evidence", "Evidence",
+                   [("", "Any evidence")] +
+                   [(c, c) for c, _m, _l in _EVIDENCE_ROWS],
+                   name="evidence")
+        + dropdown("effort", "Effort",
+                   [("", "Any effort")] +
+                   [(x, x) for x, _a in _EFFORT_ROWS], name="effort")
+        + dropdown("cadence", "Cadence",
+                   [("", "Daily + Digests"), ("daily", "Daily"),
+                    ("weekly", "Weekly digest"),
+                    ("monthly", "Monthly Digest")], name="cadence")
+        + dropdown("queue", "Your queue",
+                   [("", "All"), ("queued", "Queued"),
+                    ("tried", "Tried"), ("none", "Not queued")],
+                   name="queue")
+        + dropdown("sort", "Sort",
+                   [("date", "Newest first"), ("name", "Name A–Z"),
+                    ("effort", "Effort, shortest first")],
+                   name="sort", selected="date")
         + f'<p class="db-count" data-db-count role="status">'
-          f'{len(ledger_rows)} picks on record.</p></form>'
-          '<table class="db-table tries-table"><caption>Try and watch picks, '
-          'newest first</caption><thead><tr><th scope="col">Pick</th>'
+          f'{len(ledger_rows)} of {len(ledger_rows)} picks</p></form>'
+          '<table class="db-table tries-table"><caption>Try and watch picks</caption><thead><tr><th scope="col">Pick</th>'
           '<th scope="col">Verdict</th><th scope="col">Lane</th>'
           '<th scope="col" class="hide-m">Effort</th>'
           '<th scope="col">Evidence</th>'
@@ -8785,9 +8996,12 @@ def build_into(out, articles, source_hashes=None):
                                 if cadence(a).startswith("Monthly")),
                             "monthly")])
         + '<section class="blk" style="padding-top:26px">'
+          '<div data-filter-root>'
+        + (filter_bar(digests, cadence_f=False, unit="digests")
+           if digests else "")
         + (_day_groups(digests, heading=2)
            or '<p class="empty">No digests yet.</p>')
-        + "</section></div>", 
+        + "</div></section></div>", 
         canonical=f"{BASE}/digests", current="digests", app_js=True,
         description=f"Weekly and monthly digests from {SITE}."),
         encoding="utf-8")
