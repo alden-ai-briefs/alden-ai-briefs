@@ -1775,6 +1775,14 @@ article.prose .vcell{font-size:11px;letter-spacing:.08em}
 @media(min-width:641px){
 .card .vpill{font-size:11.5px}
 }
+/* pass14b: auditor residuals (82 pages x 4 widths) */
+.score-stamp{width:88px;min-width:88px;padding:8px 10px}
+.ledger .lc{grid-template-columns:repeat(3,93px)}
+.pager .foot-chips{grid-template-columns:repeat(3,88px)}
+@media(max-width:400px){
+.fbar-btns button{font-size:12px}
+.score-stamp{width:80px;min-width:80px}
+}
 """
 
 # ---------------------------------------------------------------- URLs
