@@ -166,3 +166,15 @@ Articles are quality-scored blind on the single /100 rubric in
 65–74 is a publishable daily brief; lint is the mechanical gate, the blind
 band gates publish-vs-hold (../README.md "Which score gates"). System
 health: `python3 ../tools/system_check.py` (read-only).
+
+## Design system (2026-12-24 redesign)
+Read surface, identity in the frame (Impeccable), type/spacing discipline
+(Taste), micro-motion only (Emil): slim sticky masthead, today-first index,
+date-grouped card grids (1/2/3/4 columns by width), article TOC rail on
+desktop, serif prose at ~66ch, sans frame, lane colour as label text only,
+one elevation (border), no gradients/side-tabs/emoji icons. Performance:
+clean URLs (no .html redirect tax; RSS GUIDs keep legacy .html), hashed
+external CSS cached immutable via `_headers`, speculation-rules prerender
+for article links, view transitions, zero webfonts/external requests.
+Detector: Impeccable pinned offline = 0 findings; check-ui rendered
+412/1024/1440 light+dark = 0 failures.

@@ -126,6 +126,8 @@ LANES = {
     "workflow-optimization": ("⚡", "Workflow, Cost & Evidence", "#b45309", "#f59e0b"),
 }
 LANE_ORDER = {lane: i for i, lane in enumerate(LANES)}
+LANE_SHORT = {"claude-code-agents": "Agents", "skills-plugins-mcp": "Extensions",
+              "design-ui-agents": "Design", "workflow-optimization": "Workflow"}
 
 
 def _load_module(name, path):
@@ -140,58 +142,60 @@ def _load_module(name, path):
 frontmatter = _load_module("frontmatter", ROOT.parent / "tools" / "frontmatter.py")
 
 CSS = """
-/* light-dark() + color-scheme: OS default, [data-theme] from the
-   persisted toggle (page() head script) overrides either way. */
-:root{color-scheme:light dark;--bg:light-dark(#f9f8f4,#161411);
---surface:light-dark(#fffefa,#201d19);--text:light-dark(#171510,#f0eadd);
---muted:light-dark(#57534a,#b3ab9c);--border:light-dark(#e3ded2,#332e27);
---accent:light-dark(#1e40d8,#7d9bff);--try:light-dark(#147a3d,#4ade80);
---watch:light-dark(#9a4a08,#fbbf24);--skip:light-dark(#5f6773,#a8b0bc)}
+/* The Agent Brief — design system (2026-12-24 redesign).
+   Impeccable Read mode: identity in the frame, calm column.
+   Taste type/spacing discipline; Emil micro-motion only.
+   One elevation: border. No gradients, no side-tabs, no emoji icons. */
+:root{color-scheme:light dark;
+--bg:light-dark(#faf9f6,#141210);--surface:light-dark(#ffffff,#1d1a16);
+--surface2:light-dark(#f2efe8,#26221c);
+--text:light-dark(#1a1712,#f2ede3);--muted:light-dark(#524d43,#b8b0a0);
+--border:light-dark(#ddd6c8,#38322a);--border-strong:light-dark(#b9b09c,#554c3e);
+--accent:light-dark(#1e40d8,#8aa6ff);
+--try:light-dark(#147a3d,#4ade80);--watch:light-dark(#9a4a08,#fbbf24);
+--skip:light-dark(#5f6773,#a8b0bc);
+--ease-out:cubic-bezier(.23,1,.32,1);
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--serif:Charter,"Iowan Old Style",Palatino,Georgia,"Noto Serif",serif;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-/* Accent budget: cobalt is the one link/focus accent (7.1:1 light,
-   7.0:1 dark); lane hues survive only where .lane-* sets --accent
-   (card/section kickers). body scope beats the per-page :root accent
-   page() appends, incl. its retired-violet default. */
-body{--accent:light-dark(#1e40d8,#7d9bff);margin:0;background:var(--bg);
-color:var(--text);
-font:17px/1.65 Charter,'Iowan Old Style',Palatino,Georgia,serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+font:400 1.0625rem/1.6 var(--sans);font-synthesis:none}
 ::selection{background:var(--accent);color:light-dark(#fff,#0a1030)}
 .skip-link{position:absolute;left:-9999px;top:0;background:var(--bg);
-color:var(--accent);padding:.6rem 1rem;z-index:10;
-font:600 .875rem system-ui,sans-serif}
+color:var(--accent);padding:.6rem 1rem;z-index:30;font:600 .875rem var(--sans)}
 .skip-link:focus{left:0}
-/* Screen-reader-only text (task-list state, round14): the ☑/☐
-   glyph alone announces as "ballot box" or nothing. In feeds the
-   class has no stylesheet, so the word shows -- also fine there. */
-.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;
-border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
+overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 h1,h2,h3,p,li{overflow-wrap:break-word}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
-/* Skip-link target is the whole <main> container (round20): the
-   generic :focus-visible ring drew a page-sized outline around it
-   on keyboard activation. The skip link itself stays visibly
-   focused before activation; the container needs no ring. */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
 main:focus{outline:none}
-header.site{border-top:6px solid var(--text);
-border-bottom:1px solid var(--text);box-shadow:0 3px 0 -2px var(--text);
-padding:2.4rem 1rem 0;text-align:center}
-header.site h1,.site-title{margin:0;line-height:1.02;
-font-size:clamp(2.6rem,7vw,4rem);font-weight:700;letter-spacing:-.025em;
-text-wrap:balance}
-header.site h1 a,.site-title a{color:var(--text);text-decoration:none}
-.tagline{color:var(--muted);max-width:36rem;margin:.7rem auto 1.4rem;
-font:400 .95rem/1.5 system-ui,sans-serif;text-wrap:balance}
-nav.lanes{display:flex;gap:0 1.4rem;justify-content:center;flex-wrap:wrap;
-border-top:1px solid var(--border);padding:0 .5rem;
-font:600 .875rem/1.3 system-ui,sans-serif}
-nav.lanes a,nav.lanes button{color:var(--text);text-decoration:none;
-display:inline-flex;align-items:center;min-height:44px;padding:.35rem .1rem;
-text-underline-offset:5px;text-decoration-thickness:2px}
-nav.lanes button{background:none;border:0;cursor:pointer;font:inherit}
-nav.lanes a[aria-current]{text-decoration:underline;
-text-decoration-color:var(--accent)}
+@view-transition{navigation:auto}
+
+/* Masthead: slim, sticky, one row (wraps to two on phones) */
+header.site{position:sticky;top:0;z-index:20;background:var(--bg);
+border-bottom:1px solid var(--border-strong)}
+.masthead{max-width:88rem;margin:0 auto;padding:0 clamp(1rem,4vw,2.5rem);
+display:flex;align-items:center;gap:.5rem 2rem;flex-wrap:wrap}
+.site-title,header.site h1{margin:0;font-size:1.125rem;font-weight:750;
+letter-spacing:-.02em;line-height:1.2}
+.site-title a,header.site h1 a{color:var(--text);text-decoration:none;
+display:inline-flex;align-items:center;gap:.55rem;min-height:52px}
+.mark{display:inline-grid;place-items:center;width:28px;height:28px;flex:none;
+background:var(--accent);color:light-dark(#fff,#0a1030);border-radius:7px;
+font:700 1rem var(--serif)}
+nav.lanes{position:relative;display:flex;align-items:center;gap:0 .25rem;
+margin-left:auto;font:550 .875rem/1.3 var(--sans)}
+nav.lanes a,.theme-toggle{color:var(--muted);text-decoration:none;
+display:inline-flex;align-items:center;min-height:52px;padding:.35rem .55rem;
+border-radius:8px;transition:color 150ms ease,background-color 150ms ease}
+.theme-toggle{background:none;border:0;cursor:pointer;position:relative;
+font:550 .875rem var(--sans);color:var(--text)}
+nav.lanes a[aria-current]{color:var(--text);font-weight:700;
+box-shadow:inset 0 -2px 0 var(--accent);border-radius:8px 8px 0 0}
 .theme-toggle .to-light{display:none}
 :root[data-theme=dark] .theme-toggle .to-light{display:inline}
 :root[data-theme=dark] .theme-toggle .to-dark{display:none}
@@ -199,166 +203,210 @@ text-decoration-color:var(--accent)}
 :root:not([data-theme=light]) .theme-toggle .to-light{display:inline}
 :root:not([data-theme=light]) .theme-toggle .to-dark{display:none}}
 @media(hover:hover) and (pointer:fine){
-nav.lanes a:hover,nav.lanes button:hover{text-decoration:underline;
-text-decoration-color:var(--accent)}}
-main{max-width:44rem;margin:0 auto;padding:2.25rem 1rem 4.5rem}
-main>h1{font-size:clamp(1.9rem,5vw,2.5rem);line-height:1.12;
-letter-spacing:-.02em;margin:.2rem 0 1rem;text-wrap:balance}
-article p,article li{text-wrap:pretty}
-article h1{font-size:clamp(2rem,5.5vw,2.75rem);line-height:1.12;
-letter-spacing:-.02em;margin:.5rem 0 .7rem;text-wrap:balance}
-.dek{font-size:1.2rem;color:var(--muted);line-height:1.5;
-margin:0 0 1rem;text-wrap:pretty}
-.meta{font:600 .8125rem/1.45 system-ui,sans-serif;color:var(--muted);
-letter-spacing:.02em;font-variant-numeric:tabular-nums}
-.chip{display:inline-flex;align-items:center;gap:.4rem;margin-right:1rem;
-font:700 .8125rem/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.chip::before{content:"";width:8px;height:8px;flex:none}
+nav.lanes a:hover,.theme-toggle:hover{color:var(--text);
+background:var(--surface2)}}
+.theme-toggle:active{transform:scale(.97);transition-duration:100ms}
+
+main{max-width:88rem;margin:0 auto;
+padding:clamp(1.5rem,4vw,3rem) clamp(1rem,4vw,2.5rem) 4.5rem}
+main>h1{font-size:clamp(2rem,4.5vw,3rem);line-height:1.08;font-weight:750;
+letter-spacing:-.03em;margin:.2rem 0 .6rem;text-wrap:balance}
+.page-dek{color:var(--muted);font-size:1.125rem;line-height:1.55;
+max-width:44rem;margin:0 0 2rem;text-wrap:pretty}
+
+/* Index hero: today first */
+.hero{border-bottom:2px solid var(--text);padding-bottom:1.25rem;
+margin-bottom:1.75rem}
+.hero .kicker{font:600 .875rem var(--sans);color:var(--accent);
+margin:0 0 .5rem;font-variant-numeric:tabular-nums}
+.hero h1{font-size:clamp(2.4rem,6vw,4.25rem);line-height:1.02;font-weight:800;
+letter-spacing:-.035em;margin:0;text-wrap:balance}
+.hero .tagline{color:var(--muted);font-size:clamp(1rem,2vw,1.1875rem);
+line-height:1.55;max-width:46rem;margin:.85rem 0 0;text-wrap:pretty}
+.grid{display:grid;gap:1rem;grid-template-columns:1fr}
+@media(min-width:720px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1240px){.grid.today{grid-template-columns:repeat(4,1fr)}
+.grid{grid-template-columns:repeat(3,1fr)}}
+.day{margin-top:3rem}
+.day>h2{font-size:1.375rem;font-weight:750;letter-spacing:-.02em;
+margin:0 0 1rem;padding-bottom:.5rem;border-bottom:1px solid var(--border-strong);
+display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.day>h2 .count{font:550 .8125rem var(--sans);color:var(--muted);
+font-variant-numeric:tabular-nums}
+section.lane>h2{font-size:1.375rem;font-weight:750;letter-spacing:-.02em;
+margin:2.75rem 0 1rem}
+section.lane>h2 a{color:var(--text);text-decoration:none}
+
+/* Cards: ruled surface, whole-card target, lane colour as label */
+.card{position:relative;background:var(--surface);
+border:1px solid var(--border);border-radius:14px;
+padding:1.25rem 1.25rem 1.1rem;display:flex;flex-direction:column;gap:.45rem;
+transition:border-color 160ms ease,transform 160ms var(--ease-out)}
+.card.lead{padding:1.5rem}
+.meta{font:600 .8125rem/1.45 var(--sans);color:var(--muted);
+font-variant-numeric:tabular-nums;display:flex;gap:.6rem;flex-wrap:wrap;
+align-items:baseline}
+.lane-name{color:var(--accent);font-weight:700}
+.card h2,.card h3{margin:0;font-size:1.3125rem;line-height:1.28;
+font-weight:700;letter-spacing:-.015em;text-wrap:balance}
+.card.lead h2,.card.lead h3{font-size:1.5rem}
+.card h2 a,.card h3 a{color:var(--text);text-decoration:none}
+.card-link::after{content:"";position:absolute;inset:0;border-radius:14px}
+.card p{margin:0;color:var(--muted);font-size:.9375rem;line-height:1.55;
+text-wrap:pretty;display:-webkit-box;-webkit-line-clamp:3;
+-webkit-box-orient:vertical;overflow:hidden}
+.chips{margin-top:auto;padding-top:.35rem;display:flex;gap:1rem;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:.4rem;
+font:700 .8125rem/1.4 var(--sans);font-variant-numeric:tabular-nums}
+.chip::before{content:"";width:8px;height:8px;flex:none;border-radius:2px}
 .try{color:var(--try)}.try::before{background:currentColor}
 .watch{color:var(--watch)}
-.watch::before{border:2px solid currentColor;width:5px;height:5px}
-/* .skip is the verdict chip only; the skip link is .skip-link
-   (sharing .skip positioned the chip off-screen: round5). */
+.watch::before{border:2px solid currentColor;width:5px;height:5px;background:none}
 .skip{color:var(--skip)}.skip::before{background:currentColor;height:3px}
-article h2{font-size:1.45rem;line-height:1.25;letter-spacing:-.01em;
-margin:2.2rem 0 .6rem;text-wrap:balance}
-article h3{font-size:1.15rem;line-height:1.3;margin:1.7rem 0 .5rem}
-/* h2 permalink (round28): always rendered (not hover-only, so
-   keyboard/touch can reach it), muted until hover/focus. */
+@media(hover:hover) and (pointer:fine){
+.card:hover{border-color:var(--border-strong);transform:translateY(-2px)}}
+.card:active{transform:scale(.995);transition-duration:100ms}
+.card:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Article */
+.article-layout{display:grid;gap:2.5rem;grid-template-columns:1fr;
+max-width:72rem;margin:0 auto}
+@media(min-width:1100px){
+.article-layout{grid-template-columns:13.5rem minmax(0,44rem);
+justify-content:center;gap:3.5rem}}
+.toc{font:550 .875rem/1.5 var(--sans)}
+.toc summary{cursor:pointer;font-weight:700;min-height:44px;
+display:flex;align-items:center}
+.toc ol{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.15rem}
+.toc a{color:var(--muted);text-decoration:none;display:block;
+padding:.4rem .6rem;border-radius:8px;min-height:36px}
+@media(hover:hover) and (pointer:fine){
+.toc a:hover{color:var(--text);background:var(--surface2)}}
+@media(min-width:1100px){
+.toc{position:sticky;top:5.5rem;align-self:start;max-height:calc(100vh - 7rem);
+overflow:auto}
+.toc summary{pointer-events:none}}
+article.prose{font-family:var(--serif);font-size:1.125rem;line-height:1.68;
+min-width:0}
+article.prose h1{font-family:var(--sans);font-size:clamp(2rem,5vw,3.1rem);
+line-height:1.08;font-weight:800;letter-spacing:-.03em;
+margin:.6rem 0 .8rem;text-wrap:balance}
+.dek{font-family:var(--sans);font-size:1.25rem;color:var(--muted);
+line-height:1.5;margin:0 0 1.1rem;text-wrap:pretty}
+.verdicts{display:flex;gap:1.25rem;flex-wrap:wrap;padding:1rem 0;
+border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+margin-bottom:.5rem}
+article.prose p,article.prose li{text-wrap:pretty}
+article.prose h2{font-family:var(--sans);font-size:1.75rem;line-height:1.25;
+font-weight:750;letter-spacing:-.02em;margin:2.4rem 0 .6rem;text-wrap:balance}
+article.prose h3{font-family:var(--sans);font-size:1.25rem;line-height:1.3;
+font-weight:700;margin:1.8rem 0 .5rem}
 .permalink{color:var(--muted);text-decoration:none;margin-left:.35em;
-font-size:.8em;font-weight:400}
+font-size:.8em;font-weight:400;padding:.4rem .2rem}
 @media(hover:hover) and (pointer:fine){
 .permalink:hover{color:var(--accent);text-decoration:underline}}
-.permalink:focus-visible{color:var(--accent)}
-/* Permalink landing (round39): following a shared #section link
-   (round28/36) scrolled the heading flush to the viewport edge
-   with nothing marking it as the target -- near the article end
-   the browser cannot scroll it to the top at all, so the reader
-   could not tell which section was cited. Tint the targeted
-   h2/h3 (and footnote, same fragment mechanism) and leave a
-   scroll margin. Text/muted/accent on the tint stay >=5.3:1 in
-   both schemes (computed). No layout shift: background only. */
-article h2,article h3,.footnotes li{scroll-margin-top:1rem}
-article h2:target,article h3:target,.footnotes li:target{
+article.prose h2,article.prose h3,.footnotes li{scroll-margin-top:5.5rem}
+article.prose h2:target,article.prose h3:target,.footnotes li:target{
 background:light-dark(#e8ecfd,#232a4a);
 box-shadow:0 0 0 .35rem light-dark(#e8ecfd,#232a4a)}
-article a{color:var(--accent);text-underline-offset:3px;
+article.prose a{color:var(--accent);text-underline-offset:3px;
 text-decoration-thickness:1px;overflow-wrap:anywhere}
-article li{margin:.3rem 0}article hr{border:0;
-border-top:1px solid var(--border);margin:2.2rem auto;max-width:8rem}
-.card{border-bottom:1px solid var(--border);padding:1.15rem 0 1.25rem}
-.card .meta{color:var(--accent)}
-.card h2,.card h3{margin:.3rem 0;font-size:1.375rem;line-height:1.25;
-letter-spacing:-.01em;text-wrap:balance}
-.card h2 a,.card h3 a{color:var(--text);text-decoration:none;
-text-underline-offset:4px;text-decoration-thickness:1px}
-.card p{margin:.4rem 0 .6rem;color:var(--muted);text-wrap:pretty}
-@media(hover:hover) and (pointer:fine){
-.card h2 a:hover,.card h3 a:hover{text-decoration:underline;
-text-decoration-color:var(--accent)}}
-section.lane>h2{border-bottom:2px solid var(--text);padding-bottom:.35rem;
-margin:2.75rem 0 .25rem;font-size:1.5rem;letter-spacing:-.01em}
-/* Index shows only the newest 5 per lane (round20): the section
-   heading links to the full lane page, so older briefs are
-   reachable from the section itself, not only via the top nav. */
-section.lane>h2 a{color:var(--text);text-decoration:none;
-text-underline-offset:4px;text-decoration-thickness:1px}
-@media(hover:hover) and (pointer:fine){
-section.lane>h2 a:hover{text-decoration:underline;
-text-decoration-color:var(--accent)}}
-footer{border-top:3px double var(--border);text-align:center;
-color:var(--muted);font:.875rem/1.6 system-ui,sans-serif;
-padding:1.6rem 1rem 2rem}footer a{color:var(--accent);
-text-underline-offset:3px}
-code{background:var(--surface);border:1px solid var(--border);
-border-radius:4px;padding:.05rem .3rem;font-size:.88em;
-font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+article.prose li{margin:.35rem 0}
+article.prose hr{border:0;border-top:1px solid var(--border);
+margin:2.4rem auto;max-width:8rem}
+code{background:var(--surface2);border:1px solid var(--border);
+border-radius:5px;padding:.05rem .3rem;font-size:.86em;font-family:var(--mono);
 overflow-wrap:anywhere}
 pre{background:var(--surface);border:1px solid var(--border);
-border-radius:4px;padding:1rem;overflow-x:auto;line-height:1.55}
+border-radius:10px;padding:1rem;overflow-x:auto;line-height:1.55;
+font-size:.9375rem}
 pre code{border:0;padding:0;background:none;overflow-wrap:normal}
 .table-wrap{overflow-x:auto;margin:1.2rem 0;overscroll-behavior-x:contain;
 -webkit-overflow-scrolling:touch}
 table{border-collapse:collapse;width:100%;
-font:.92rem/1.45 system-ui,sans-serif;
+font:.9375rem/1.45 var(--sans);
 border-top:2px solid var(--text);border-bottom:2px solid var(--text);
 font-variant-numeric:tabular-nums}
 caption{text-align:left;font-weight:600;padding:0 0 .5rem}
-/* Wide tables scroll at a readable measure instead of crushing
-   columns on phones; narrow tables still fit the text column. */
 table:has(>thead>tr>:nth-child(4)){min-width:34rem}
-th,td{border-bottom:1px solid var(--border);padding:.5rem .6rem;
+th,td{border-bottom:1px solid var(--border);padding:.55rem .6rem;
 text-align:left;vertical-align:top;overflow-wrap:anywhere}
 tbody th{font-weight:600}
 thead th,thead td{border-bottom:1px solid var(--text);font-weight:700}
 blockquote{border-left:2px solid var(--text);margin:1.2rem 0;
 padding:.15rem 0 .15rem 1.1rem;color:var(--muted)}
 img{max-width:100%;height:auto}
-.footnotes{font-size:.9rem;color:var(--muted);border-top:1px solid var(--border)}
-.tags{font:.8125rem/1.5 system-ui,sans-serif;color:var(--muted)}
-@media(max-width:640px){
-body{font-size:16.5px}
-header.site{border-top-width:4px;padding:1.15rem 1rem 0}
-header.site h1,.site-title{font-size:2rem}
-.tagline{font-size:.875rem;margin:.45rem auto .9rem}
-nav.lanes{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;
-gap:0 1.1rem;padding:.3rem .15rem;font-size:.8125rem;text-align:left;
+.footnotes{font-size:.9375rem;color:var(--muted);
+border-top:1px solid var(--border)}
+.tags{font:.875rem/1.6 var(--sans);color:var(--muted);margin-top:2.5rem}
+.pager{display:grid;gap:1rem;margin-top:3rem}
+@media(min-width:720px){.pager{grid-template-columns:1fr 1fr}}
+.pager a{display:block;background:var(--surface);border:1px solid var(--border);
+border-radius:14px;padding:1.1rem 1.25rem;color:var(--text);
+text-decoration:none;min-height:44px;
+transition:border-color 160ms ease,transform 160ms var(--ease-out)}
+.pager .dir{font:600 .8125rem var(--sans);color:var(--muted);display:block;
+margin-bottom:.35rem}
+.pager .t{font-weight:700;line-height:1.35;letter-spacing:-.01em}
+@media(hover:hover) and (pointer:fine){
+.pager a:hover{border-color:var(--border-strong);transform:translateY(-2px)}}
+.pager a:active{transform:scale(.99);transition-duration:100ms}
+.more{margin-top:3.5rem}
+.more>h2{font-size:1.375rem;font-weight:750;letter-spacing:-.02em;
+margin:0 0 1rem}
+
+footer{border-top:1px solid var(--border-strong);color:var(--muted);
+font:.875rem/1.6 var(--sans)}
+.foot{max-width:88rem;margin:0 auto;
+padding:1.75rem clamp(1rem,4vw,2.5rem) 2.25rem;display:flex;gap:1rem 2rem;
+flex-wrap:wrap;justify-content:space-between}
+footer a{color:var(--accent);text-underline-offset:3px;
+display:inline-block;padding:.35rem 0}
+
+@media(max-width:719px){
+body{font-size:1rem}
+.masthead{gap:0 .5rem;padding-top:.25rem}
+.theme-toggle{margin-left:auto;min-height:48px}
+nav.lanes{order:3;width:100%;margin-left:0;overflow-x:auto;
 scrollbar-width:none;-webkit-overflow-scrolling:touch}
 nav.lanes::-webkit-scrollbar{display:none}
-nav.lanes a,nav.lanes button{min-height:44px;flex:none;white-space:nowrap}
-main{padding:1.4rem 1rem 3.5rem}
-article h1{font-size:1.85rem}.dek{font-size:1.1rem}
-.card{padding:.95rem 0 1.05rem}.card h2,.card h3{font-size:1.25rem}
-section.lane>h2{font-size:1.3rem;margin-top:2rem}
-.chip{margin-right:.8rem}pre{padding:.8rem}
-table{font-size:.875rem}th,td{padding:.4rem .5rem}
+nav.lanes a,.theme-toggle{min-height:46px;flex:none;white-space:nowrap;
+padding:.35rem .5rem}
+.site-title a,header.site h1 a{min-height:48px}
+article.prose{font-size:1.0625rem;line-height:1.66}
+article.prose h1{font-size:2rem}.dek{font-size:1.125rem}
+.card.lead h2,.card.lead h3{font-size:1.375rem}
+pre{padding:.8rem}table{font-size:.875rem}th,td{padding:.45rem .5rem}
 table:has(>thead>tr>:nth-child(4)){min-width:30rem}}
 @media(prefers-reduced-motion:reduce){
-*,*::before,*::after{animation:none!important;transition:none!important;
-scroll-behavior:auto!important}}
+html{scroll-behavior:auto}
+*,*::before,*::after{animation:none!important;
+transition-duration:.01ms!important}
+.card:hover,.pager a:hover{transform:none}}
 @media(forced-colors:active){
 .chip::before{forced-color-adjust:none;background:CanvasText}
 .watch::before{background:none;border-color:CanvasText}
-header.site,section.lane>h2,table{border-color:CanvasText}
-/* The :target tint is forced away here; an outline survives. */
-article h2:target,article h3:target,.footnotes li:target{
+header.site,.day>h2,table{border-color:CanvasText}
+article.prose h2:target,article.prose h3:target,.footnotes li:target{
 outline:2px solid Highlight;box-shadow:none}}
 @media print{
-/* Force the light palette: printing from dark otherwise put
-   #b3ab9c muted / #4ade80 verdict text on white (2.3:1 / 1.7:1).
-   The [data-theme] selectors are load-bearing (round14): plain
-   :root here loses on specificity to :root[data-theme=dark]
-   {color-scheme:dark} above, so a dark-toggled reader printed
-   .lane-* card kickers in the DARK lane accent on white
-   (#2dd4bf/#f59e0b/#fb7185/#a78bfa = 1.9-2.7:1). */
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;
---bg:#fff;--surface:#fff;--text:#000;
---muted:#44403a;--border:#c9c2b2;--try:#147a3d;--watch:#9a4a08;
+--bg:#fff;--surface:#fff;--surface2:#fff;--text:#000;--muted:#44403a;
+--border:#c9c2b2;--border-strong:#8a8272;--try:#147a3d;--watch:#9a4a08;
 --skip:#5f6773}
 body{--accent:#000}
 @page{margin:18mm}
-/* Round20: footer/tagline are screen chrome; printing them (plus
-   the full-height masthead) wasted the first page of every article. */
-nav.lanes,.skip-link,footer,.tagline,.permalink{display:none}
-/* A :target tint is screen navigation state, not article content. */
-article h2:target,article h3:target,.footnotes li:target{
+header.site,footer,.permalink,.toc,.pager,.more{display:none}
+article.prose h2:target,article.prose h3:target,.footnotes li:target{
 background:none;box-shadow:none}
 body{background:#fff;color:#000;font-size:11pt}
-header.site{padding:.5rem 1rem .25rem}
-header.site h1,.site-title{font-size:1.6rem}
 main{padding:1rem 0 2rem;max-width:none}
-a{color:#000}.card{break-inside:avoid}pre,.table-wrap{overflow:visible}
-/* Repeat the header row on each printed page; never split a row. */
+a{color:#000}.card{break-inside:avoid}
+pre,.table-wrap{overflow:visible}
 thead{display:table-header-group}tr{break-inside:avoid}
-/* Long code lines clipped at the page edge: wrap them in print. */
 pre{white-space:pre-wrap;overflow-wrap:anywhere}
 h1,h2,h3{break-after:avoid}blockquote,figure{break-inside:avoid}
-/* Paper has no hover/click: spell out article link destinations
-   (cards excluded -- a URL under every card title is noise).
-   .autolink text IS the URL, so expanding it printed it twice
-   (round20); page() appends a same-specificity later rule that
-   also suppresses expansion for internal BASE links. */
-main>article:not(.card) a[href^="http"]:not(.autolink)::after{
+main article.prose a[href^="http"]:not(.autolink)::after{
 content:" (" attr(href) ")";font-size:.85em;overflow-wrap:anywhere}
 table:has(>thead>tr>:nth-child(4)){min-width:0}}
 """
@@ -426,7 +474,7 @@ def absolutize(url, allow_data_image=False):
 
 
 def article_url(a):
-    return f"{BASE}/articles/{a['slug']}.html"
+    return f"{BASE}/articles/{a['slug']}"
 
 
 # ------------------------------------------------- sitemap/robots/og
@@ -446,8 +494,8 @@ def sitemap_xml(articles):
         return max(dates) if dates else ""
 
     entries = [(f"{BASE}/", lastmod(articles)),
-               (f"{BASE}/archive.html", lastmod(articles))]
-    entries += [(f"{BASE}/lanes/{lane}.html",
+               (f"{BASE}/archive", lastmod(articles))]
+    entries += [(f"{BASE}/lanes/{lane}",
                  lastmod([a for a in articles if a["lane"] == lane]))
                 for lane in LANES]
     entries += [(article_url(a), lastmod([a])) for a in articles]
@@ -1363,6 +1411,12 @@ def lane_css():
                    for k, (_, _, c, d) in LANES.items())
 
 
+def css_href():
+    digest = hashlib.sha256((CSS + lane_css()).encode()).hexdigest()[:10]
+    root = "" if urlparse(BASE).path in ("", "/") else BASE
+    return f"{root}/assets/site-{digest}.css", digest
+
+
 # No-flash theme restore (head, before CSS paints) + toggle wiring.
 # Stored choice wins; absent = OS preference via color-scheme.
 _THEME_HEAD = ("<script>try{var t=localStorage.getItem('agent-brief-theme');"
@@ -1377,8 +1431,8 @@ function sync(){/* theme-color metas key off the OS scheme only
 colour against the opposite page. Pin both metas to the page. */
 document.querySelectorAll('meta[name="theme-color"]')
 .forEach(function(m){m.setAttribute('content',
-root.dataset.theme?(dark()?'#161411':'#f9f8f4'):
-(m.media.indexOf('dark')>-1?'#161411':'#f9f8f4'))})}
+root.dataset.theme?(dark()?'#141210':'#faf9f6'):
+(m.media.indexOf('dark')>-1?'#141210':'#faf9f6'))})}
 b.addEventListener('click',function(){var t=dark()?'light':'dark';
 root.dataset.theme=t;try{localStorage.setItem('agent-brief-theme',t)}catch(e){}
 sync()});sync()})()</script>"""
@@ -1392,11 +1446,11 @@ def page(title, body, accent="#7c3aed", feed="rss.xml", canonical=None,
         if current != key:
             return ""
         return ' aria-current="page"' if exact else ' aria-current="true"'
-    nav = "".join(f'<a href="{BASE}/lanes/{k}.html"{cur(k, current_exact)}>'
-                  f'<span aria-hidden="true">{e}</span> {n}</a>'
-                  for k, (e, n, c, d) in LANES.items())
-    nav += (f'<a href="{BASE}/archive.html"{cur("archive")}>Archive</a>'
-            f'<a href="{BASE}/{feed}">RSS</a>'
+    nav = "".join(f'<a href="{BASE}/lanes/{k}"{cur(k, current_exact)}>'
+                  f'{LANE_SHORT[k]}</a>' for k in LANES)
+    nav += (f'<a href="{BASE}/archive"{cur("archive")}>Archive</a>'
+            f'<a href="{BASE}/{feed}">RSS</a>')
+    theme_btn = (
             # Label-in-name (round20): aria-label="Toggle dark
             # mode" did not contain the visible "Light", and
             # aria-pressed + a changing action label double-encoded
@@ -1480,31 +1534,55 @@ def page(title, body, accent="#7c3aed", feed="rss.xml", canonical=None,
     # CSS rule, later in the sheet, so it wins. BASE is validated
     # whitespace/query-free; escape it for a CSS string regardless.
     base_css = BASE.replace("\\", "\\\\").replace('"', '\\"')
-    print_internal = (f'@media print{{main>article:not(.card) '
+    print_internal = (f'@media print{{main article.prose '
                       f'a[href^="{base_css}/"]::after{{content:none}}}}')
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" media="(prefers-color-scheme:light)" content="#f9f8f4">
-<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#161411">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#faf9f6">
+<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#141210">
 {_THEME_HEAD}<noscript><style>.theme-toggle{{display:none}}</style></noscript>
 <title>{html.escape(title)} · {SITE}</title>
 {chr(10).join(meta)}
 {FAVICON}
 {_feed_links(feed)}
-<style>{re.sub(r'/\*.*?\*/', '', CSS, flags=re.S)}:root{{--accent:light-dark({accent},{accent_dark})}}
-{lane_css()}{print_internal}</style></head><body>
+<link rel="stylesheet" href="{css_href()[0]}">
+<style>:root{{--accent:light-dark({accent},{accent_dark})}}{print_internal}</style>
+<script type="speculationrules">{{"prerender":[{{"where":{{"href_matches":"/articles/*"}},"eagerness":"moderate"}}]}}</script>
+</head><body>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="site"><{site_tag}{site_cls}><a href="{BASE}/">{SITE}</a></{site_tag}>
-<p class="tagline">{TAGLINE}</p><nav class="lanes" aria-label="Site">{nav}</nav></header>
+<header class="site"><div class="masthead">
+<{site_tag}{site_cls}><a href="{BASE}/"><span class="mark" aria-hidden="true">A</span>{SITE}</a></{site_tag}>
+<nav class="lanes" aria-label="Site">{nav}</nav>{theme_btn}</div></header>
 <main id="main" tabindex="-1">{body}</main>
-<footer>Curated daily · <a href="{BASE}/rss.xml">RSS feed</a> · Built locally, published statically.</footer>
+<footer><div class="foot"><span>{SITE} — {TAGLINE}</span>
+<span><a href="{BASE}/archive">Archive</a> · <a href="{BASE}/rss.xml">RSS</a></span></div></footer>
 {_THEME_BODY}
 </body></html>"""
 
 
 def chips(a):
-    return "".join(f'<span class="chip {k}">{k} {html.escape(_scalar(a.get(k, 0)))}</span>'
-                   for k in ("try", "watch", "skip"))
+    out = []
+    for k in ("try", "watch", "skip"):
+        n = _scalar(a.get(k, 0))
+        if k != "skip" and n in ("0", ""):
+            continue
+        out.append(f'<span class="chip {k}">{k} {html.escape(n)}</span>')
+    return "".join(out)
+
+
+def _fmt_date(iso):
+    d = datetime.date.fromisoformat(str(iso))
+    return d.strftime("%a %-d %b %Y")
+
+
+def _rel_date(iso):
+    d = datetime.date.fromisoformat(str(iso))
+    today = datetime.datetime.now(DUBAI).date()
+    if d == today:
+        return "Today"
+    if d == today - datetime.timedelta(days=1):
+        return "Yesterday"
+    return d.strftime("%A %-d %B")
 
 
 def _tags(a):
@@ -1558,15 +1636,17 @@ def _article_json_ld(a, section, tags, upd):
     return f'<script type="application/ld+json">{payload}</script>'
 
 
-def card(a, heading=3):
+def card(a, heading=3, lead=False):
     emoji, name, color, _dark = LANES[a["lane"]]
-    # No empty <p></p> when dek is absent (round20): a blank
-    # paragraph is announced as an empty stop and adds dead space.
     dek = _scalar(a.get("dek") or "")
     dek_html = f"<p>{html.escape(dek)}</p>" if dek else ""
-    return f"""<article class="card lane-{a['lane']}"><div class="meta"><span aria-hidden="true">{emoji}</span> {name} · <time datetime="{a['date']}">{a['date']}</time></div>
-<h{heading}><a href="{article_url(a)}">{html.escape(str(a['title']))}</a></h{heading}>
-{dek_html}<div>{chips(a)}</div></article>"""
+    cls = "card lead" if lead else "card"
+    return f"""<article class="{cls} lane-{a['lane']}"><div class="meta">
+<span class="lane-name">{LANE_SHORT[a['lane']]}</span>
+<time datetime="{a['date']}">{_fmt_date(a['date'])}</time></div>
+<h{heading}><a class="card-link" href="{article_url(a)}">{html.escape(str(a['title']))}</a></h{heading}>
+{dek_html}<div class="chips">{chips(a)}</div></article>"""
+
 
 # ----------------------------------------------------------------- RSS
 
@@ -1665,7 +1745,7 @@ def rss(articles, title, channel_link, feed_url, desc, cap):
             clean_body(a["body"], str(a["title"]), a["lane"]),
             frag_base=url, id_prefix=f"{a['slug']}-")
         items.append(f"""<item><title>{_x(str(a['title']).strip())}</title><link>{_x(url)}</link>
-<guid isPermaLink="true">{_x(url)}</guid><pubDate>{format_datetime(pub_datetime(a))}</pubDate>{atom_updated}
+<guid isPermaLink="true">{_x(url)}.html</guid><pubDate>{format_datetime(pub_datetime(a))}</pubDate>{atom_updated}
 {creator}{cat_xml}
 <description>{_x(item_description(a))}</description>
 <content:encoded>{cdata(body_html)}</content:encoded></item>""")
@@ -1801,41 +1881,150 @@ def build_manifest(articles, source_hashes=None):
     return manifest
 
 
+def _toc(body_html):
+    heads = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', body_html, re.S)
+    items = []
+    for hid, inner in heads:
+        text = re.sub(r'<a class="permalink".*?</a>', "", inner)
+        text = html.unescape(re.sub(r"<[^>]+>", "", text)).strip()
+        if text:
+            items.append(f'<li><a href="#{hid}">{html.escape(text)}</a></li>')
+    if len(items) < 2:
+        return ""
+    return ('<nav class="toc" aria-label="Contents"><details open>'
+            "<summary>Contents</summary><ol>" + "".join(items)
+            + "</ol></details></nav>")
+
+
+def _day_groups(arts, heading=2, lead_first=False):
+    """Cards grouped by date, newest first (articles pre-sorted)."""
+    out, i = [], 0
+    while i < len(arts):
+        date = str(arts[i]["date"])
+        group = [a for a in arts if str(a["date"]) == date]
+        i += len(group)
+        cards = "".join(card(a, heading + 1, lead=lead_first and not out)
+                        for a in group)
+        out.append(
+            f'<section class="day"><h{heading}>{_rel_date(date)}'
+            f'<span class="count">{_fmt_date(date)} · {len(group)} brief'
+            f'{"s" if len(group) != 1 else ""}</span></h{heading}>'
+            f'<div class="grid{" today" if lead_first and len(out) == 0 else ""}">'
+            f"{cards}</div></section>")
+    return "".join(out)
+
+
+def _headers():
+    return """\
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/og.png
+  Cache-Control: public, max-age=86400
+/favicon.ico
+  Cache-Control: public, max-age=86400
+/rss.xml
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+/feeds/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+"""
+
+
+def favicon_ico():
+    """64x64 ICO wrapping a PNG (cobalt square, white A) so clients
+    that request /favicon.ico get 200, not a 14 KB 404 page."""
+    size, cobalt, white = 64, (30, 64, 216), (255, 255, 255)
+    px = bytearray(bytes(cobalt) * size * size)
+    glyph = (".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#")
+    cell = 7
+    for gy, row in enumerate(glyph):
+        for gx, ch in enumerate(row):
+            if ch == "#":
+                for y in range(8 + gy * cell, 8 + (gy + 1) * cell):
+                    start = (y * size + 15 + gx * cell) * 3
+                    px[start:start + cell * 3] = bytes(white) * cell
+    raw = b"".join(b"\x00" + bytes(px[y * size * 3:(y + 1) * size * 3])
+                   for y in range(size))
+
+    def chunk(kind, data):
+        return (struct.pack(">I", len(data)) + kind + data
+                + struct.pack(">I", binascii.crc32(kind + data) & 0xFFFFFFFF))
+
+    png = (b"\x89PNG\r\n\x1a\n"
+           + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
+           + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+    return (struct.pack("<HHH", 0, 1, 1)
+            + struct.pack("<BBBBHHII", size, size, 0, 0, 1, 32,
+                          len(png), 6 + 16) + png)
+
+
 def build_into(out, articles, source_hashes=None):
     (out / "articles").mkdir(parents=True)
     (out / "lanes").mkdir()
     (out / "feeds").mkdir()
-    for a in articles:
+    (out / "assets").mkdir()
+    href, digest = css_href()
+    css_text = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S) + lane_css()
+    (out / "assets" / f"site-{digest}.css").write_text(
+        css_text, encoding="utf-8")
+    (out / "_headers").write_text(_headers(), encoding="utf-8")
+    (out / "favicon.ico").write_bytes(favicon_ico())
+    for idx, a in enumerate(articles):
         emoji, name, color, dark = LANES[a["lane"]]
-        # rel is only valid on a/area/link (round20): <span
-        # rel="author"> was invalid HTML on every article page.
         author = (f' · by {html.escape(_scalar(a["author"]))}'
                   if _scalar(a.get("author") or "") else "")
         tags = _tags(a)
         tags_html = (f'<p class="tags">Tagged: {html.escape(", ".join(tags))}</p>'
                      if tags else "")
-        passthrough = " · ".join(f"{k}: {_scalar(a[k])}" for k in PASSTHROUGH
-                                  if _scalar(a.get(k) or ""))
-        pass_html = (f'<p class="tags">{html.escape(passthrough)}</p>'
-                     if passthrough else "")
         upd = updated_datetime(a)
         updated_html = (f' · updated <time datetime="{upd.date().isoformat()}">'
-                        f"{upd.date().isoformat()}</time>" if upd else "")
+                        f"{_fmt_date(upd.date().isoformat())}</time>"
+                        if upd else "")
         dek = _scalar(a.get("dek") or "")
         dek_html = f'<p class="dek">{html.escape(dek)}</p>' if dek else ""
-        body = f"""<article><div class="meta"><span aria-hidden="true">{emoji}</span> {name} · <time datetime="{a['date']}">{a['date']}</time>{updated_html}{author}</div>
+        words = len(re.findall(r"\S+", a["body"]))
+        read_min = max(1, round(words / 220))
+        body_html = md_to_html(clean_body(a["body"], str(a["title"]),
+                                          a["lane"]))
+        # Prev = newer, next = older (articles sorted newest first).
+        pager = ""
+        links = []
+        if idx > 0:
+            n = articles[idx - 1]
+            links.append(f'<a href="{article_url(n)}"><span class="dir">'
+                         f'Newer brief</span><span class="t">'
+                         f'{html.escape(str(n["title"]))}</span></a>')
+        if idx + 1 < len(articles):
+            n = articles[idx + 1]
+            links.append(f'<a href="{article_url(n)}"><span class="dir">'
+                         f'Older brief</span><span class="t">'
+                         f'{html.escape(str(n["title"]))}</span></a>')
+        if links:
+            pager = f'<nav class="pager" aria-label="More briefs">{"".join(links)}</nav>'
+        more_arts = [x for x in articles
+                     if x["lane"] == a["lane"] and x is not a][:3]
+        more = ""
+        if more_arts:
+            more = (f'<section class="more"><h2>More in '
+                    f'{LANE_SHORT[a["lane"]]}</h2><div class="grid">'
+                    + "".join(card(x, 3) for x in more_arts)
+                    + "</div></section>")
+        body = f"""<div class="article-layout">{_toc(body_html)}
+<article class="prose lane-{a['lane']}"><div class="meta">
+<span class="lane-name">{name}</span>
+<time datetime="{a['date']}">{_fmt_date(a['date'])}</time>
+<span>{read_min} min read</span>{updated_html}{author}</div>
 <h1>{html.escape(str(a['title']))}</h1>
-{dek_html}<div>{chips(a)}</div>
-{md_to_html(clean_body(a['body'], str(a['title']), a['lane']))}
-{tags_html}{pass_html}</article>"""
+{dek_html}<div class="verdicts">{chips(a)}</div>
+{body_html}
+{tags_html}{pager}</article></div>{more}"""
         (out / "articles" / f"{a['slug']}.html").write_text(page(
             str(a["title"]), body, color, f"feeds/{a['lane']}.xml",
             canonical=article_url(a), accent_dark=dark,
             description=item_description(a),
             og_type="article", author=_scalar(a.get("author") or ""),
-            # Full ISO datetime, not a bare date (round14:
-            # article:published_time="2026-12-17" is not the OG
-            # datetime type parsers expect).
             published=pub_datetime(a).isoformat(),
             modified=upd.isoformat() if upd else "",
             section=name, tags=tags,
@@ -1844,44 +2033,53 @@ def build_into(out, articles, source_hashes=None):
                 _article_json_ld(a, name, tags, upd)) if x),
             current=a["lane"], current_exact=False),
             encoding="utf-8")
-    sections = ""
     for lane, (emoji, name, color, dark) in LANES.items():
         lane_arts = [a for a in articles if a["lane"] == lane]
-        sections += (f'<section class="lane lane-{lane}"><h2>'
-                     f'<a href="{BASE}/lanes/{lane}.html">'
-                     f'<span aria-hidden="true">{emoji}</span> {name}</a></h2>')
-        sections += "".join(card(a) for a in lane_arts[:5]) or "<p>No articles yet.</p>"
-        sections += "</section>"
+        lane_body = (f'<h1>{name}</h1><p class="page-dek">'
+                     f'{len(lane_arts)} briefs, newest first. '
+                     f'<a href="{BASE}/feeds/{lane}.xml">RSS for this lane</a></p>'
+                     + (_day_groups(lane_arts, heading=2)
+                        or "<p>No articles yet.</p>"))
         (out / "lanes" / f"{lane}.html").write_text(page(
-            name, f'<h1><span aria-hidden="true">{emoji}</span> {name}</h1>'
-            # Empty lane/archive rendered a bare H1 (round20);
-            # index already said "No articles yet."
-            + ("".join(card(a, 2) for a in lane_arts)
-               or "<p>No articles yet.</p>"),
-            color, f"feeds/{lane}.xml", canonical=f"{BASE}/lanes/{lane}.html",
+            name, lane_body, color, f"feeds/{lane}.xml",
+            canonical=f"{BASE}/lanes/{lane}",
             accent_dark=dark, current=lane,
             description=f"{name} briefs from {SITE}."), encoding="utf-8")
         (out / "feeds" / f"{lane}.xml").write_text(rss(
-            lane_arts, f"{SITE} — {name}", f"{BASE}/lanes/{lane}.html",
-            # Lane-specific channel description (cron7/round14: all
-            # four lane feeds carried the generic TAGLINE, identical
-            # to the main feed, in reader subscription lists).
+            lane_arts, f"{SITE} — {name}", f"{BASE}/lanes/{lane}",
             f"{BASE}/feeds/{lane}.xml", f"{name} briefs from {SITE}.",
             LANE_FEED_CAP), encoding="utf-8")
+    if articles:
+        latest = str(articles[0]["date"])
+        today_arts = [a for a in articles if str(a["date"]) == latest]
+        earlier = [a for a in articles if str(a["date"]) != latest]
+        tries = sum(int(_scalar(a.get("try", 0)) or 0) for a in today_arts)
+        hero = f"""<section class="hero"><p class="kicker">
+{_fmt_date(latest)} · {len(today_arts)} briefs · {tries} to try</p>
+<h1>{_rel_date(latest)}&rsquo;s briefs</h1>
+<p class="tagline">{TAGLINE} Verdicts first, evidence attached,
+nothing padded.</p></section>
+<div class="grid today">{"".join(card(a, 2, lead=True) for a in today_arts)}</div>
+{_day_groups(earlier[:12], heading=2)}
+<p class="page-dek"><a href="{BASE}/archive">All briefs in the archive</a></p>"""
+    else:
+        hero = "<h1>Latest</h1><p>No articles yet.</p>"
     (out / "index.html").write_text(page(
-        "Latest", sections, canonical=f"{BASE}/", site_h1=True), encoding="utf-8")
+        "Latest", hero, canonical=f"{BASE}/"),
+        encoding="utf-8")
     (out / "archive.html").write_text(page(
         "Archive", "<h1>Archive</h1>"
-        + ("".join(card(a, 2) for a in articles)
-           or "<p>No articles yet.</p>"),
-        canonical=f"{BASE}/archive.html", current="archive",
+        f'<p class="page-dek">Every brief, newest first. '
+        f'{len(articles)} articles.</p>'
+        + (_day_groups(articles, heading=2) or "<p>No articles yet.</p>"),
+        canonical=f"{BASE}/archive", current="archive",
         description=f"Every brief from {SITE}, newest first."),
         encoding="utf-8")
     (out / "404.html").write_text(page(
         "Not found",
         "<h1>Not found</h1><p>That page is not in the brief. "
         f'<a href="{BASE}/">Back to the latest briefs</a>.</p>',
-        canonical="",  # noindex page: no canonical/og:url (round20)
+        canonical="",
         extra_meta='<meta name="robots" content="noindex">'), encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
     (out / "sitemap.xml").write_text(sitemap_xml(articles),
@@ -1894,13 +2092,11 @@ def build_into(out, articles, source_hashes=None):
     (out / MANIFEST_NAME).write_text(
         json.dumps(build_manifest(articles, source_hashes),
                    indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    # Deterministic mtimes (newest article, else epoch) for reproducible
-    # dist. NOTE: pinned mtimes make mtime-based freshness checks
-    # vacuous for same-day edits -- the manifest above is the gate.
     stamp = max((pub_datetime(a).timestamp() for a in articles), default=0)
     for f in out.rglob("*"):
         if f.is_file():
             os.utime(f, (stamp, stamp))
+
 
 
 def verify(out, articles):
@@ -1927,8 +2123,8 @@ def verify(out, articles):
         except ET.ParseError as e:
             problems.append(f"sitemap.xml: XML parse failed: {e}")
             locs = []
-        want_locs = ([f"{BASE}/", f"{BASE}/archive.html"]
-                     + [f"{BASE}/lanes/{lane}.html" for lane in LANES]
+        want_locs = ([f"{BASE}/", f"{BASE}/archive"]
+                     + [f"{BASE}/lanes/{lane}" for lane in LANES]
                      + [article_url(a) for a in articles])
         if locs != want_locs:
             problems.append(f"sitemap.xml: locs {locs} != expected "
@@ -2183,8 +2379,14 @@ def verify(out, articles):
     index_path = out / "index.html"
     if index_path.exists():
         index_text = index_path.read_text(encoding="utf-8")
-        for needle in ("article h2:target,article h3:target",
-                       ".footnotes li:target", "scroll-margin-top:1rem",
+        css_files = list((out / "assets").glob("site-*.css")) \
+            if (out / "assets").exists() else []
+        if len(css_files) != 1:
+            problems.append(f"assets: {len(css_files)} site css files, want 1")
+        else:
+            index_text += css_files[0].read_text(encoding="utf-8")
+        for needle in ("article.prose h2:target,article.prose h3:target",
+                       ".footnotes li:target", "scroll-margin-top:5.5rem",
                        "caption{text-align:left"):
             if needle not in index_text:
                 problems.append(f"index.html: missing permalink-landing "
