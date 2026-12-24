@@ -367,7 +367,7 @@ article.prose .brush{display:block;width:100%;height:9px;color:var(--bone);opaci
 article.prose a{color:var(--rust-tx);text-decoration:underline;text-underline-offset:3px}
 article.prose a.permalink{color:var(--dim);text-decoration:none;font-size:.62em;margin-left:.35em;opacity:0}
 article.prose h2:hover a.permalink,article.prose h3:hover a.permalink,article.prose a.permalink:focus{opacity:1}
-article.prose code{font-family:var(--mono);font-size:.86em;background:var(--panel);color:var(--frost);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+article.prose code{font-family:var(--mono);font-size:.86em;background:var(--panel);color:var(--frost);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 article.prose pre{background:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px 20px;overflow-x:auto;margin:0 0 1.4em}
 article.prose pre code{background:none;border:0;padding:0;color:#E4DCCB}
 article.prose blockquote{font-family:var(--serif);font-style:italic;font-size:clamp(26px,3.6vw,38px);line-height:1.25;color:var(--bone);padding-left:26px;border-left:4px solid var(--rust);margin:1.3em 0}
@@ -381,7 +381,7 @@ article.prose table{border-collapse:collapse;width:100%;font-family:var(--ui);fo
 article.prose caption{text-align:left;font-weight:600;color:var(--bone);padding:14px 18px 4px}
 article.prose th{font:600 12.5px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);text-align:left;padding:14px 18px;border-bottom:1px solid var(--line)}
 article.prose td{padding:14px 18px;color:var(--ash);border-bottom:1px solid var(--line);vertical-align:top}
-article.prose tr:last-child td{border-bottom:0}
+article.prose tr:last-child td,article.prose tr:last-child th{border-bottom:0}
 article.prose strong{color:var(--bone)}
 .footnotes{font-size:15px;color:var(--ash);border-top:1px solid var(--line);margin-top:2.4em;padding-top:1.2em}
 .footnotes li:target{background:rgba(178,62,30,.22);border-radius:6px}
@@ -511,7 +511,7 @@ a.vpill{min-height:44px;padding:8px 14px}
 .art-hero::after{background:linear-gradient(90deg,rgba(10,9,8,.78),rgba(10,9,8,.42) 54%,rgba(10,9,8,.05) 80%),linear-gradient(180deg,rgba(10,9,8,.5),transparent 36%,rgba(10,9,8,.82) 76%,var(--void))}
 .art-hero h1,.art-hero .dek,.art-hero .crumbs{text-shadow:0 2px 26px rgba(0,0,0,.65)}
 .art-hero .cover-art.hero-m{display:none}
-.side{max-height:calc(100svh - 118px);overflow-y:auto;scrollbar-width:thin;padding-right:2px}
+.side{position:static;max-height:none;overflow:visible}
 .toc a{min-height:44px;display:flex;align-items:center;padding:8px 0}
 .mini{min-height:44px}
 .chapter{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center}
@@ -576,7 +576,7 @@ a.vpill{min-height:44px;padding:8px 14px}
 .try-stamp{background:var(--red);color:var(--cream);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;border-radius:4px;padding:4px 0;min-width:64px;text-align:center;transform:rotate(-2deg)}
 @media(min-width:1100px){
 .try-list{grid-template-columns:1fr 1fr}
-.try-list .try-row:last-child:nth-child(odd){grid-column:span 2}
+.try-list .try-row:last-child:nth-child(odd){width:calc(50% - 20px)}
 }
 /* topics chip grid */
 .tag-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px}
@@ -596,7 +596,7 @@ article.prose .vcell.try{color:var(--rust-tx)}
 article.prose .vcell.watch{color:var(--frost)}
 article.prose .vcell.skip{color:var(--dim)}
 /* pager fill */
-.pager{align-items:start}
+.pager{align-items:stretch}.pager:has(>a:only-child){grid-template-columns:minmax(0,560px)}
 .pager a{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:center}
 .pager .artbox{aspect-ratio:3/4;border-radius:10px;overflow:hidden}
 .pager .artbox .cover-art{width:100%;height:100%}
@@ -631,7 +631,7 @@ article.prose .vcell.skip{color:var(--dim)}
 .art-layout>article{order:2;width:100%}
 .art-layout>.side{display:contents}
 .art-layout .dash{order:1;width:100%}
-.art-layout .side .panel:not(.dash){order:3;width:100%}
+.art-layout .side .panel:not(.dash){order:4;width:100%}.art-layout .side .toc-panel{order:2}.art-layout>article{order:3}
 }
 @media(max-width:760px){
 .grid,.today-grid{grid-template-columns:repeat(2,1fr)}
@@ -668,8 +668,7 @@ article.prose .vcell.skip{color:var(--dim)}
 .stat-row{grid-template-columns:repeat(3,1fr);gap:8px}
 .stat-row div{padding:12px}
 .stat-row b{font-size:26px}
-.try-row{grid-template-columns:72px minmax(0,1fr);gap:14px}
-.try-stamp{display:none}
+.try-row{grid-template-columns:72px minmax(0,1fr);gap:14px}.try-row .artbox{grid-row:span 2}.try-stamp{display:inline-flex;grid-column:2;justify-self:start;min-width:52px;padding:4px 10px;font-size:10px}
 .search-box{flex-direction:column;flex-wrap:wrap}
 .search-box button{width:100%}
 .tag-list{grid-template-columns:1fr 1fr;gap:10px}
@@ -830,6 +829,7 @@ article.prose{color:#111;max-width:none}
 article.prose h2,article.prose h3,article.prose strong{color:#111}
 main article.prose a{color:#111}
 }
+@media(max-width:560px){.grid,.shelf-grid{grid-template-columns:1fr}.sec-head .brush{display:none}}
 """
 
 # ---------------------------------------------------------------- URLs
@@ -4499,7 +4499,7 @@ def build_into(out, articles, source_hashes=None):
             same_html = (f'<div class="panel glass">'
                          f'<h2>Same day, other lanes</h2>{minis}</div>')
         toc = _toc(body_html)
-        toc_html = (f'<div class="panel glass">{toc}</div>' if toc else "")
+        toc_html = (f'<div class="panel glass toc-panel">{toc}</div>' if toc else "")
         keep_html = ""
         if more_arts:
             kminis = "".join(
@@ -4525,7 +4525,7 @@ def build_into(out, articles, source_hashes=None):
 </div></div>
 <div class="wrap"><div class="art-layout">
 <article class="prose lane-{a['lane']}">{body_html}{tags_html}{pager}</article>
-<aside class="side">{dash}{picks_html}{same_html}{toc_html}{keep_html}</aside>
+<aside class="side">{dash}{toc_html}{picks_html}{same_html}{keep_html}</aside>
 </div>{more}</div>"""
         (out / "articles" / f"{a['slug']}.html").write_text(page(
             str(a["title"]), body, color, f"feeds/{a['lane']}.xml",
