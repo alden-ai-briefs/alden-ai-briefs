@@ -1695,6 +1695,26 @@ article.prose .vcell{font-size:11px;letter-spacing:.08em}
 .foot-panel .foot-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
 .foot-panel nav.foot-lanes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 }
+/* pass13b: swarm pill-row residuals */
+.nav nav a,.search-btn,.chip,.browse a,.pill,.fbar button,.tq-btn,.tq-chip,.foot-group nav a,.search-box button{line-height:1}
+.tag-list{grid-template-columns:repeat(auto-fill,minmax(min(215px,100%),1fr))}
+.tag-list a{justify-content:center;text-align:center;min-width:0}
+.meta-bar .chip{justify-content:center;text-align:center}
+.pager .foot-chips{display:grid;grid-template-columns:repeat(3,80px);gap:6px}
+.pager .foot-chips .vpill{width:100%;min-width:0}
+.card .foot-chips{grid-template-columns:repeat(3,minmax(0,1fr));padding:0 14px 14px}
+.side .tq-status,.db-table .tq-status{grid-column:1/-1;text-align:center}
+.stamp,.cadence{text-indent:.14em}
+.stamp{min-width:64px;text-align:center}
+.browse{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.fbar-select .filter-count{justify-content:center}
+.db-filters .db-count{justify-content:center}
+@media(max-width:640px){
+.tag-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tag-list a{justify-content:center;padding:10px 6px}
+.browse{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card .foot-chips{grid-template-columns:repeat(3,minmax(0,1fr));padding:0}
+}
 """
 
 # ---------------------------------------------------------------- URLs
