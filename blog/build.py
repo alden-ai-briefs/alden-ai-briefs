@@ -2212,6 +2212,15 @@ details.watch-earlier>summary:hover{color:var(--rust-tx);border-color:rgba(206,1
 .tq-bar[data-tq-kind="watch"]{width:min(180px,100%)}
 .pager .foot-chips .vpill{flex:1 1 64px}
 .art-hero .crumbs a,.art-hero .crumbs>span{background:rgba(10,9,8,.5);padding:5px 10px;border-radius:999px}
+/* pass16c: desktop critic residuals (1024 nav, VT double-exposure) */
+.search-btn{flex:none;white-space:nowrap}
+@media(max-width:1100px){
+.search-btn kbd{display:none}
+.nav{gap:10px}
+.nav nav a{padding:9px 8px}
+}
+.nav{view-transition-name:none}
+.hero-stats{flex-wrap:wrap}
 """
 
 # ---------------------------------------------------------------- URLs
