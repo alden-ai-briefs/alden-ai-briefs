@@ -1715,6 +1715,66 @@ article.prose .vcell{font-size:11px;letter-spacing:.08em}
 .browse{grid-template-columns:repeat(2,minmax(0,1fr))}
 .card .foot-chips{grid-template-columns:repeat(3,minmax(0,1fr));padding:0}
 }
+/* ===== pass14: pill breathing room (longest labels) =====
+   Measured at 412: Best Scored clear 5.5px/side, Cheatsheets 7.6,
+   card "14 Watch" 1.8, tag pills 7, stamps 7.9. Footer becomes an
+   equal 3-column matrix on phones (1 pill column per group) so all
+   12 pills match width/font; desktop matrix capped vs dead space.
+   Site-wide floor: >=12px text-to-edge clearance on pills/chips. */
+.foot-stats{gap:8px}
+.foot-panel .foot-groups{max-width:936px;margin-inline:auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}
+.foot-panel .foot-group nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.foot-panel .foot-group nav a,.foot-panel .foot-group.open nav a{height:48px;min-height:48px;min-width:0;padding:12px;justify-content:center;align-items:center;text-align:center;white-space:nowrap;font-size:clamp(13.5px,1.6vw,14.5px);line-height:1;letter-spacing:-.01em}
+@media(max-width:860px){
+.foot-panel .foot-groups{max-width:608px;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 8px}
+.foot-panel .foot-group.open{grid-column:span 2}
+.foot-panel .foot-group.open nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.foot-panel .foot-group nav a,.foot-panel .foot-group.open nav a{padding:12px 10px;font-size:13.5px}
+}
+@media(max-width:470px){
+.foot-panel .foot-groups{max-width:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px}
+.foot-panel .foot-group.open{grid-column:auto}
+.foot-panel .foot-group nav,.foot-panel .foot-group.open nav{grid-template-columns:minmax(0,1fr);gap:8px}
+.foot-panel .foot-group nav a,.foot-panel .foot-group.open nav a{padding:12px 8px;font-size:clamp(12px,3.35vw,13.5px)}
+.foot-panel .foot-group h2{justify-content:center;text-align:center;margin-bottom:10px;font-size:11px;letter-spacing:.18em;text-indent:.18em}
+.foot-panel .foot-group h2::after{display:none}
+}
+/* longest-label clearance floor elsewhere */
+.nav nav a{padding:9px 13px}
+.tag-list a{padding:10px 14px}
+.browse a{padding:10px 14px}
+.stamp{min-width:72px;padding:4px 12px}
+.cadence{padding:5px 12px}
+.filter-count,.fbar .filter-count,.fbar-select .filter-count{padding:8px 14px}
+.tq-filters .tq-chip{padding:10px 12px}
+.side .tq-btn,.db-table .tq-btn{padding:9px 12px;font-size:12px}
+.hero-stats .chip{padding:8px 14px}
+.foot-stats span{padding:8px 12px}
+@media(max-width:640px){
+.tag-list a{padding:10px 14px}
+.browse a{padding:10px 14px}
+.foot-stats span{padding:8px 8px}
+}
+@media(max-width:400px){
+.foot-stats span{font-size:11.5px;padding:8px 6px}
+}
+/* card verdict strip: number over label on phones so "14 Watch"
+   stops touching the segment dividers (was 1.8px clearance) */
+.vpill b{font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:640px){
+.card .foot-chips{margin:auto 8px 12px}
+.card .vpill{flex-direction:column;gap:2px;min-height:44px;padding:7px 4px;font-size:9.5px;line-height:1}
+.card .vpill b{font-size:14px;line-height:1}
+}
+.watch-item .stamp,.try-stamp,.chapter .stamp{min-width:76px;padding:4px 12px;text-align:center}
+.ledger .lc,.pager .foot-chips{grid-template-columns:repeat(3,86px);justify-content:center}
+@media(max-width:380px){
+.foot-panel .foot-group nav a,.foot-panel .foot-group.open nav a{font-size:11.5px}
+.foot-stats span{font-size:11px}
+}
+@media(min-width:641px){
+.card .vpill{font-size:11.5px}
+}
 """
 
 # ---------------------------------------------------------------- URLs
@@ -4940,7 +5000,7 @@ def page(title, body, accent="#CE7A52", feed="rss.xml", canonical=None,
 def vpills(a):
     """One verdict statement per surface (A2 pill, A1 colours)."""
     return "".join(
-        f'<span class="vpill {k}"><i></i>{verdict_count(a, k)} {k.title()}</span>'
+        f'<span class="vpill {k}"><i></i><b>{verdict_count(a, k)}</b> {k.title()}</span>'
         for k in ("try", "watch", "skip"))
 
 
