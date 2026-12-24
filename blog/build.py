@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static blog + RSS generator for The Agent Brief. Stdlib only.
+"""Static blog + RSS generator for Alden AI Briefs. Stdlib only.
 
 Usage: python3 build.py   (env: BLOG_BASE_URL, default placeholder
 https://alden-ai-briefs.pages.dev -- provisional Cloudflare Pages URL;
@@ -96,14 +96,15 @@ def _validated_base():
 
 
 BASE = _validated_base()
-SITE = "The Agent Brief"
+SITE = "Alden AI Briefs"
 # og:locale (round43): the OG spec's own default, made explicit.
 # html lang, RSS <language> and JSON-LD inLanguage all say plain
 # "en" with no territory, so en_US asserts nothing new; a
 # territory locale (en_AE etc.) would be an editorial claim.
 OG_LOCALE = "en_US"
-TAGLINE = ("Daily curated briefs on Claude Code, skills & MCP, design for "
-           "agents, and workflow optimization.")
+TAGLINE = ("Daily briefs on agents and harnesses, skills, plugins and "
+           "MCP, design and UI craft, and workflow cost — try, watch, "
+           "or skip, with evidence attached.")
 def _validated_cap(name, default):
     raw = os.environ.get(name, default)
     try:
@@ -754,6 +755,70 @@ html{scroll-behavior:auto}
 .hero h1 .w-watch{color:CanvasText;-webkit-text-stroke:0}
 .ghost-no{display:none}
 }
+/* ===== consistency pass (RSS + every-page audit) ===== */
+/* selects: dark glass + custom chevron, no native light chrome */
+.fbar select{appearance:none;-webkit-appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23DE9168' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center;color-scheme:dark}
+.fbar select option{background:#1B1712;color:#EDE6DA}
+/* cadence chip in rust family, not frost */
+.cadence{color:var(--rust-tx);border-color:rgba(206,122,82,.45)}
+/* card deks clamp so foot chips align across a row */
+.card .dek{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:none}
+/* article measure widened, sidebar void reduced */
+.art-layout{grid-template-columns:minmax(0,820px) 340px}
+article.prose{max-width:820px}
+@media(max-width:1180px){.art-layout{grid-template-columns:minmax(0,1fr) 320px}}
+@media(max-width:1020px){.art-layout{grid-template-columns:1fr}}
+/* hero title legibility over bright art */
+.art-hero h1,.lane-hero h1,.util-hero h1{text-shadow:0 2px 30px rgba(0,0,0,.75),0 1px 6px rgba(0,0,0,.6)}
+/* footer headline matches hero treatment */
+.foot .big span{color:#C24A24}
+.foot .big .w-watch{color:transparent;-webkit-text-stroke:1.8px var(--bone)}
+/* nav scroll affordance on small screens */
+@media(max-width:640px){
+.nav nav{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.util-hero::after{background:linear-gradient(90deg,rgba(8,7,6,.94),rgba(8,7,6,.78) 62%,rgba(8,7,6,.45)),linear-gradient(0deg,rgba(8,7,6,.9),transparent 62%)}
+}
+/* orphan last card spans instead of stranding (no-JS fallback;
+   fitGrid refines when JS runs) */
+@media(min-width:1021px){.grid>.card:last-child:nth-child(4n+1){grid-column:span 2}}
+@media(min-width:761px) and (max-width:1020px){.grid>.card:last-child:nth-child(odd){grid-column:span 2}}
+/* ===== Nasif photo fixes: covers, stats, dropdown ===== */
+/* covers never crop lettering: portrait tiles stay portrait even
+   when the wall is filtered; art fills its exact-ratio frame */
+.wall.is-filtered .tile.s3{grid-column:span 1!important;aspect-ratio:3/4}
+.wall.is-filtered .tile.s6{grid-column:span 2!important;aspect-ratio:16/10;min-height:300px}
+.card .artbox .cover-art,.tile.s3 .cover-art{width:100%;height:100%}
+.tile .ovl{padding-bottom:22px}
+@media(max-width:640px){.wall.is-filtered .tile.s6{grid-column:span 2!important;min-height:240px}}
+/* stats: fixed number column, tabular, labels never shift */
+.stat-rail div{display:grid;grid-template-columns:58px 1fr;align-items:baseline;column-gap:12px}
+.stat-rail b{text-align:right;font-variant-numeric:tabular-nums}
+.stat-rail span{white-space:nowrap}
+.stat-row div{display:grid;grid-template-columns:64px 1fr;align-items:baseline;column-gap:12px}
+.stat-row b{text-align:right;font-variant-numeric:tabular-nums}
+.stat-row span{white-space:normal}
+.hero-stats .chip b,.dash .num b,.tag-list .n,.filter-count{font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+.stat-rail div{grid-template-columns:1fr;justify-items:start}
+.stat-rail b{text-align:left}
+.stat-row div{grid-template-columns:1fr}
+.stat-row b{text-align:left}
+}
+/* custom dropdown (replaces native select UI) */
+.dd{position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;width:100%}
+.dd-label{color:var(--ash);font-size:13.5px;font-weight:600}
+.dd-native{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.dd-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--glass-brd);background:rgba(237,230,218,.08);color:var(--bone);font:500 13.5px var(--ui);cursor:pointer;box-shadow:inset 0 1px 0 rgba(243,231,206,.18);text-align:left}
+.dd-btn:hover{border-color:rgba(206,122,82,.6)}
+.dd-btn:focus-visible{outline:2px solid var(--rust-tx);outline-offset:2px}
+.dd-chev{flex:none;color:var(--rust-tx);transition:transform .25s var(--ease)}
+.dd.open .dd-chev{transform:rotate(180deg)}
+.dd-menu{position:absolute;z-index:70;top:calc(100% + 8px);left:0;right:0;list-style:none;padding:6px;border-radius:16px;background:rgba(27,23,18,.97);border:1px solid var(--glass-brd);box-shadow:0 30px 70px rgba(0,0,0,.65),inset 0 1px 0 rgba(243,231,206,.16);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.dd-menu li{display:flex;align-items:center;min-height:44px;padding:10px 14px;border-radius:10px;color:var(--ash);font-size:14.5px;font-weight:500;cursor:pointer}
+.dd-menu li:hover,.dd-menu li.active{background:rgba(237,230,218,.09);color:var(--bone)}
+.dd-menu li[aria-selected=true]{color:var(--rust-tx);font-weight:700}
+.dd-menu li[aria-selected=true]::after{content:"";margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--rust-tx)}
+.fbar{overflow:visible}
 @media print{
 :root{color-scheme:light}
 body{background:#fff;color:#111}
@@ -930,8 +995,44 @@ def og_png():
         half = int((y - 240) * 0.62)
         rect(300 - half, y, 300 + half, y + 1, cream)
     rect(205, 440, 395, 452, cream)
-    for i, rgb in enumerate(lane_rgb):
-        rect(580, 190 + i * 84, 1090, 190 + i * 84 + 36, rgb)
+    # wordmark + verdict line in a 5x7 block face (no font dep)
+    glyphs = {
+        "A": (".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"),
+        "L": ("#....", "#....", "#....", "#....", "#....", "#....", "#####"),
+        "D": ("####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."),
+        "E": ("#####", "#....", "#....", "####.", "#....", "#....", "#####"),
+        "N": ("#...#", "##..#", "##..#", "#.#.#", "#..##", "#..##", "#...#"),
+        "I": ("#####", "..#..", "..#..", "..#..", "..#..", "..#..", "#####"),
+        "B": ("####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."),
+        "R": ("####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"),
+        "F": ("#####", "#....", "#....", "####.", "#....", "#....", "#...."),
+        "S": (".####", "#....", "#....", ".###.", "....#", "....#", "####."),
+        "T": ("#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."),
+        "Y": ("#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."),
+        "W": ("#...#", "#...#", "#...#", "#.#.#", "#.#.#", "##.##", ".#.#."),
+        "C": (".####", "#....", "#....", "#....", "#....", "#....", ".####"),
+        "H": ("#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"),
+        "K": ("#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"),
+        "P": ("####.", "#...#", "#...#", "####.", "#....", "#....", "#...."),
+        ".": (".....", ".....", ".....", ".....", ".....", ".....", ".##.."),
+        " ": (".....",) * 7,
+    }
+
+    def text(x, y, word, scale, rgb):
+        for ch in word:
+            for gy, row in enumerate(glyphs[ch]):
+                for gx, cell in enumerate(row):
+                    if cell == "#":
+                        rect(x + gx * scale, y + gy * scale,
+                             x + (gx + 1) * scale, y + (gy + 1) * scale, rgb)
+            x += 6 * scale
+
+    bone = (237, 230, 218)
+    text(580, 150, "ALDEN", 11, bone)
+    text(580, 252, "AI BRIEFS", 11, bone)
+    rect(580, 386, 1090, 392, (178, 62, 30))
+    text(580, 424, "TRY. WATCH.", 8, bone)
+    text(580, 496, "SKIP.", 8, (194, 74, 36))
     raw = b"".join(b"\x00" + bytes(px[y * OG_WIDTH * 3:(y + 1) * OG_WIDTH * 3])
                    for y in range(OG_HEIGHT))
 
@@ -2710,6 +2811,71 @@ function applyFilters(root){
   run();
 }
 document.querySelectorAll("[data-filter-root]").forEach(applyFilters);
+/* custom dropdowns: button+listbox driving the hidden native
+   select (filter state + change events unchanged) */
+document.querySelectorAll("[data-dd]").forEach(function(dd){
+  var btn=dd.querySelector(".dd-btn"),menu=dd.querySelector(".dd-menu"),
+      sel=dd.querySelector("select"),val=dd.querySelector(".dd-value"),
+      items=Array.prototype.slice.call(menu.querySelectorAll("li"));
+  function sync(){
+    items.forEach(function(li){
+      var on=li.dataset.value===sel.value;
+      li.setAttribute("aria-selected",on?"true":"false");
+      if(on)val.textContent=li.textContent;
+    });
+  }
+  function close(){dd.classList.remove("open");menu.hidden=true;
+    btn.setAttribute("aria-expanded","false");}
+  function open(){
+    document.querySelectorAll("[data-dd].open").forEach(function(o){
+      if(o!==dd){o.classList.remove("open");
+        o.querySelector(".dd-menu").hidden=true;
+        o.querySelector(".dd-btn").setAttribute("aria-expanded","false");}});
+    dd.classList.add("open");menu.hidden=false;
+    btn.setAttribute("aria-expanded","true");
+    var cur=items.filter(function(li){
+      return li.dataset.value===sel.value})[0]||items[0];
+    setActive(cur);
+  }
+  function setActive(li){
+    items.forEach(function(x){x.classList.toggle("active",x===li)});
+    menu.setAttribute("aria-activedescendant",li.id);
+  }
+  function choose(li){
+    sel.value=li.dataset.value;sync();close();btn.focus();
+    sel.dispatchEvent(new Event("change",{bubbles:true}));
+  }
+  btn.addEventListener("click",function(){
+    dd.classList.contains("open")?close():open();});
+  items.forEach(function(li){
+    li.addEventListener("click",function(){choose(li)});
+    li.addEventListener("mousemove",function(){setActive(li)});
+  });
+  btn.addEventListener("keydown",function(e){
+    var idx=items.findIndex(function(li){
+      return li.classList.contains("active")});
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+      e.preventDefault();
+      if(!dd.classList.contains("open")){open();return}
+      var n=e.key==="ArrowDown"?Math.min(items.length-1,idx+1)
+                               :Math.max(0,idx-1);
+      setActive(items[n]);
+    }else if(e.key==="Home"&&dd.classList.contains("open")){
+      e.preventDefault();setActive(items[0]);
+    }else if(e.key==="End"&&dd.classList.contains("open")){
+      e.preventDefault();setActive(items[items.length-1]);
+    }else if((e.key==="Enter"||e.key===" ")&&
+             dd.classList.contains("open")){
+      e.preventDefault();if(items[idx])choose(items[idx]);
+    }else if(e.key==="Escape"&&dd.classList.contains("open")){
+      e.preventDefault();close();
+    }else if(e.key==="Tab"){close();}
+  });
+  document.addEventListener("click",function(e){
+    if(!dd.contains(e.target))close();});
+  sel.addEventListener("change",sync);
+  sync();
+});
 document.querySelectorAll(".tag-list").forEach(function(box){
   function fitTags(){
     var n=box.children.length,w=box.clientWidth;
@@ -2793,6 +2959,8 @@ if(form){
   form.addEventListener("submit",function(e){e.preventDefault();
     render(input.value)});
 }
+document.querySelectorAll(".search-btn kbd").forEach(function(k){
+  if(/Mac|iPhone|iPad/.test(navigator.platform||""))k.textContent="\u2318 K";});
 var overlay=document.querySelector("[data-search-overlay]");
 if(overlay){
   var oInput=overlay.querySelector("input[type=search]");
@@ -2802,10 +2970,15 @@ if(overlay){
   function oRender(q){
     if(!oIndex)return;
     var hits=hitsFor(oIndex,q).slice(0,12);
-    if(!q.trim()){oList.innerHTML="";oHint.textContent=
-      oIndex.length+" briefs. Type to search titles, topics and picks.";return}
+    if(!q.trim()){oHint.textContent=
+      oIndex.length+" briefs. Latest volumes:";
+      oList.innerHTML=oIndex.slice(0,5).map(function(a){
+        return '<li><a href="'+a.url+'">'+esc(a.title)+
+          "<span>"+esc(a.lane)+" · "+esc(a.dateLabel)+"</span></a></li>";
+      }).join("");return}
     oHint.textContent=hits.length?hits.length+" match"+
-      (hits.length===1?"":"es"):"No briefs match.";
+      (hits.length===1?"":"es"):
+      "No briefs match. Try a lane, a tool name, or \u201ccache\u201d.";
     oList.innerHTML=hits.map(function(a){
       return '<li><a href="'+a.url+'">'+esc(a.title)+
         "<span>"+esc(a.lane)+" · "+esc(a.dateLabel)+"</span></a></li>";
@@ -2896,7 +3069,7 @@ def page(title, body, accent="#CE7A52", feed="rss.xml", canonical=None,
         meta.append(f'<link rel="canonical" '
                     f'href="{html.escape(canonical, quote=True)}">')
     meta += [
-        f'<meta property="og:title" content="{html.escape(title, quote=True)}">',
+        f'<meta property="og:title" content="{html.escape(title + " · " + SITE, quote=True)}">',
         f'<meta property="og:description" content="{html.escape(desc, quote=True)}">',
         f'<meta property="og:type" content="{og_type}">',
         f'<meta property="og:locale" content="{OG_LOCALE}">',
@@ -2918,7 +3091,7 @@ def page(title, body, accent="#CE7A52", feed="rss.xml", canonical=None,
         '<meta name="twitter:card" content="'
         + ("summary_large_image" if canonical else "summary") + '">',
         f'<meta name="twitter:title" '
-        f'content="{html.escape(title, quote=True)}">',
+        f'content="{html.escape(title + " · " + SITE, quote=True)}">',
         f'<meta name="twitter:description" '
         f'content="{html.escape(desc, quote=True)}">',
     ]
@@ -2952,6 +3125,8 @@ def page(title, body, accent="#CE7A52", feed="rss.xml", canonical=None,
 <title>{html.escape(title)} · {SITE}</title>
 {chr(10).join(meta)}
 {FAVICON}
+<link rel="apple-touch-icon" href="{BASE}/apple-touch-icon.png">
+<link rel="manifest" href="{BASE}/manifest.webmanifest">
 {_feed_links(feed)}
 <link rel="stylesheet" href="{css_href()[0]}">
 <style>:root{{--accent:{accent_dark}}}{print_internal}</style>
@@ -2965,14 +3140,14 @@ def page(title, body, accent="#CE7A52", feed="rss.xml", canonical=None,
 </header>
 <main id="main" tabindex="-1">{body}</main>
 <footer><div class="wrap"><div class="foot">
-<div>{logo_svg(58)}<p class="big">Try. Watch.<br><span>Skip.</span></p>
+<div>{logo_svg(58)}<p class="big">Try. <span class="w-watch">Watch.</span><br><span>Skip.</span></p>
 <p class="blurb">Four briefs a day on coding agents — tested in a sandbox, watched with a recheck date, or passed on in the open. Never on a README alone.</p></div>
 <nav aria-label="Lanes"><h2 class="foot-h">Lanes</h2>{lane_links}</nav>
 <nav aria-label="Site"><h2 class="foot-h">Site</h2>
 <a href="{BASE}/tries">Tries</a><a href="{BASE}/topics">Topics</a>
 <a href="{BASE}/digests">Digests</a><a href="{BASE}/archive">Archive</a>
 <a href="{BASE}/search">Search</a><a href="{BASE}/rss.xml">RSS</a></nav>
-</div><div class="foot-base"><span>Alden AI Briefs · by Alden AI</span>
+</div><div class="foot-base"><span>Alden AI Briefs</span>
 <span>{foot_right}</span></div></div></footer>
 <div class="overlay" data-search-overlay data-index="{_asset_root()}/search-index.json" role="dialog" aria-modal="true" aria-label="Search briefs" aria-hidden="true">
 <div class="sheet"><label for="overlay-q">Search briefs</label>
@@ -3012,6 +3187,18 @@ def _rel_date(iso):
 def _tags(a):
     tags = a.get("tags") or []
     return [str(t) for t in tags] if isinstance(tags, list) else [str(tags)]
+
+
+_TAG_WORDS = {"mcp": "MCP", "ui": "UI", "ai": "AI", "api": "API",
+              "llm": "LLM", "css": "CSS", "rss": "RSS",
+              "shadcn": "shadcn", "codex": "Codex", "evals": "Evals"}
+
+
+def tag_label(tag):
+    """Display casing for a topic slug (agent-skills -> Agent Skills,
+    mcp-tools -> MCP Tools, ui-craft -> UI Craft). URLs keep slugs."""
+    return " ".join(_TAG_WORDS.get(w, w.capitalize())
+                    for w in tag_slug(tag).split("-") if w)
 
 
 def _passthrough_meta(a):
@@ -3614,6 +3801,221 @@ def updated_datetime(a):
     return pub_datetime({**a, "date": d.isoformat()})
 
 
+def logo_png(size=144):
+    """Square seal logo PNG for the RSS channel <image> (spec max
+    144x400; og.png is 1200x630, too wide for strict readers).
+    Same C-seal mark as masthead/favicon/og, rasterised."""
+    red, cream = (158, 42, 27), (243, 231, 206)
+    px = bytearray(bytes(red) * size * size)
+
+    def rect(x0, y0, x1, y1, rgb):
+        x0, x1 = max(0, x0), min(size, x1)
+        row = bytes(rgb) * (x1 - x0)
+        for y in range(max(0, y0), min(size, y1)):
+            start = (y * size + x0) * 3
+            px[start:start + len(row)] = row
+
+    m = size // 12
+    rect(m, m, size - m, m + 3, cream)
+    rect(m, size - m - 3, size - m, size - m, cream)
+    rect(m, m, m + 3, size - m, cream)
+    rect(size - m - 3, m, size - m, size - m, cream)
+    c, r_out, r_in = size // 2, size * 34 // 100, size * 27 // 100
+    for y in range(size):
+        for x in range(size):
+            d2 = (x - c) ** 2 + (y - c) ** 2
+            if r_in ** 2 < d2 < r_out ** 2 and not (x > c + r_in // 2
+                                                    and y < c - r_in // 2):
+                start = (y * size + x) * 3
+                px[start:start + 3] = bytes(cream)
+    top, base = size * 30 // 100, size * 68 // 100
+    for y in range(top, base):
+        half = int((y - top) * 0.62)
+        rect(c - half, y, c + half, y + 1, cream)
+    rect(size * 28 // 100, size * 74 // 100, size * 72 // 100,
+         size * 74 // 100 + 4, cream)
+    raw = b"".join(b"\x00" + bytes(px[y * size * 3:(y + 1) * size * 3])
+                   for y in range(size))
+
+    def chunk(kind, data):
+        return (struct.pack(">I", len(data)) + kind + data
+                + struct.pack(">I", binascii.crc32(kind + data) & 0xFFFFFFFF))
+
+    ihdr = struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr)
+            + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+
+
+def rss_xsl():
+    """XSLT 1.0 stylesheet so /rss.xml + lane feeds render in a
+    browser as a designed A1 page (black/rust/ink-red, seal, TRY/
+    WATCH/SKIP masthead, cover chapter rows). Feed readers ignore
+    the xml-stylesheet PI; GUIDs/content are untouched. Same-origin
+    fonts only, no external requests, no JS."""
+    fonts = {name: f"{_asset_root()}/assets/{fn}"
+             for name, fn in
+             ((n, f) for (f, _r), n in zip(_font_files(),
+                                           _FONT_B64))}
+    xsl = """<?xml version="1.0" encoding="UTF-8"?>
+<xsl:stylesheet version="1.0"
+  xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+  xmlns:atom="http://www.w3.org/2005/Atom"
+  xmlns:media="http://search.yahoo.com/mrss/"
+  exclude-result-prefixes="atom media">
+<xsl:output method="html" encoding="UTF-8" indent="yes"/>
+<xsl:template match="/rss/channel">
+<xsl:text disable-output-escaping="yes">&lt;!DOCTYPE html&gt;&#10;</xsl:text>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<title><xsl:value-of select="title"/> — RSS</title>
+<link rel="icon" href="__BASE__/favicon.ico"/>
+<style>
+@font-face{font-family:Oswald;font-style:normal;font-weight:500 700;font-display:swap;src:url(__OSWALD__) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500 600;font-display:swap;src:url(__CORMORANT__) format('woff2')}
+:root{color-scheme:dark;--void:#0A0908;--ink:#14110E;--panel:#1B1712;--bone:#EDE6DA;--ash:#D6CBB8;--dim:#BCAE99;--rust:#B23E1E;--rust-tx:#DE9168;--red:#9E2A1B;--cream:#F3E7CE;--frost:#CBD9DB;--line:rgba(237,230,218,.14);--glass:rgba(24,20,16,.58);--glass-brd:rgba(237,230,218,.18);--disp:Oswald,'Arial Narrow',sans-serif;--serif:'Cormorant Garamond',Georgia,serif;--ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--void);color:var(--bone);font:400 16px/1.6 var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased}
+::selection{background:var(--red);color:var(--bone)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--rust-tx);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+.nav{position:sticky;top:14px;z-index:10;display:flex;align-items:center;gap:18px;margin:14px clamp(12px,3vw,40px) 0;padding:10px 12px 10px 16px;border-radius:999px;background:linear-gradient(180deg,rgba(237,230,218,.10),rgba(237,230,218,.03) 45%,rgba(16,12,9,.42)),var(--glass);border:1px solid rgba(237,230,218,.22);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(243,231,206,.22)}
+.brand{display:flex;align-items:center;gap:12px;flex:none;min-height:44px}
+.brand b{font-family:var(--disp);font-size:21px;letter-spacing:.14em;font-weight:700;line-height:1;display:block}
+.brand small{font-size:11px;font-weight:600;letter-spacing:.32em;color:var(--ash);display:block;margin-top:3px}
+.nav nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nav nav::-webkit-scrollbar{display:none}
+.nav nav a{padding:11px 15px;border-radius:999px;font-size:14.5px;font-weight:500;color:var(--ash);min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+.nav nav a:hover,.nav nav a[aria-current]{color:var(--bone);background:rgba(237,230,218,.13)}
+.hero{position:relative;overflow:hidden;padding:clamp(56px,9vw,110px) 0 clamp(40px,6vw,72px);background:radial-gradient(560px 560px at 88% -12%,rgba(178,62,30,.5),rgba(178,62,30,0) 62%),radial-gradient(900px 500px at 8% 115%,rgba(158,42,27,.28),rgba(158,42,27,0) 60%),linear-gradient(180deg,#100D0A,var(--void))}
+.ghost{position:absolute;right:clamp(0px,3vw,40px);top:18px;font-family:var(--disp);font-weight:700;font-size:clamp(110px,17vw,230px);line-height:1;color:transparent;-webkit-text-stroke:2px rgba(237,230,218,.16);pointer-events:none}
+.kick{font:600 13px var(--ui);letter-spacing:.3em;text-transform:uppercase;color:var(--frost)}
+h1{font-family:var(--disp);text-transform:uppercase;font-size:clamp(58px,10vw,138px);line-height:.92;font-weight:700;margin:16px 0 6px}
+h1 .w-watch{color:transparent;-webkit-text-stroke:2.5px var(--bone)}
+h1 .w-skip{color:#C24A24}
+.sub{font-family:var(--serif);font-style:italic;font-size:clamp(21px,2.6vw,30px);line-height:1.35;max-width:44ch;margin-top:14px}
+.subscribe{margin-top:30px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:10px 17px;border-radius:999px;font-size:14px;font-weight:500;background:var(--glass);border:1px solid var(--glass-brd);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);min-height:44px}
+.chip b{font-family:var(--disp);color:var(--rust-tx);letter-spacing:.06em}
+.feed-url{font:500 13.5px var(--mono);color:var(--ash);word-break:break-all}
+.sec-head{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;margin:8px 0 24px}
+.sec-head .seal{width:38px;height:38px;border-radius:8px;background:var(--red);color:var(--cream);font-family:var(--disp);font-weight:700;font-size:19px;transform:rotate(5deg);display:grid;place-items:center;flex:none}
+.sec-head h2{font-family:var(--disp);text-transform:uppercase;font-size:clamp(32px,4.6vw,54px);line-height:1;font-weight:600}
+.sec-head .brush{flex:1;height:10px;min-width:40px;margin-bottom:12px;color:var(--bone);opacity:.65}
+.rows{display:grid;gap:14px;padding-bottom:clamp(48px,7vw,84px)}
+.row{display:grid;grid-template-columns:118px 1fr;gap:20px;padding:16px;border-radius:16px;background:var(--ink);border:1px solid var(--line);transition:border-color .3s,transform .3s}
+.row:hover{border-color:rgba(206,122,82,.55);transform:translateY(-3px)}
+.row .thumb{border-radius:10px;overflow:hidden;aspect-ratio:3/4;background:var(--panel)}
+.row .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.row .meta{font:600 12px var(--ui);letter-spacing:.18em;text-transform:uppercase;color:var(--rust-tx)}
+.row .meta time{color:var(--dim);letter-spacing:.08em}
+.row h3{font-family:var(--disp);text-transform:uppercase;font-size:clamp(20px,2.6vw,27px);line-height:1.12;font-weight:600;margin:7px 0 8px}
+.row h3 a:hover{color:var(--rust-tx)}
+.row p{color:var(--ash);font-size:15px;line-height:1.55;max-width:72ch}
+.row .foot{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:13px}
+.tag{padding:5px 12px;border-radius:999px;border:1px solid var(--line);color:var(--ash);font-size:12.5px;font-weight:500}
+.read{margin-left:auto;font:600 13px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--rust-tx);padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}
+footer{border-top:1px solid var(--line);padding:44px 0 54px;background:#080706}
+footer .big{font-family:var(--disp);text-transform:uppercase;font-size:clamp(30px,4vw,46px);font-weight:700;line-height:1.05;margin:16px 0 10px}
+footer .big span{color:#C24A24}
+footer p{color:var(--ash);max-width:56ch}
+footer nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+footer nav a{padding:10px 16px;border-radius:999px;border:1px solid var(--line);color:var(--ash);font-size:14px;font-weight:500;min-height:44px;display:inline-flex;align-items:center}
+footer nav a:hover{color:var(--bone);border-color:rgba(206,122,82,.6)}
+@media (max-width:640px){.row{grid-template-columns:82px 1fr;gap:14px;padding:12px}.brand small{display:none}.ghost{top:44px}.read{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.row{transition:none}.row:hover{transform:none}}
+</style></head><body>
+<header class="nav">
+<a class="brand" href="__BASE__/" aria-label="Alden AI Briefs — home">__SEAL__<span><b>ALDEN</b><small>AI BRIEFS</small></span></a>
+<nav aria-label="Site">
+<a href="__BASE__/">Latest</a><a href="__BASE__/tries">Tries</a><a href="__BASE__/topics">Topics</a><a href="__BASE__/digests">Digests</a><a href="__BASE__/archive">Archive</a><a href="__BASE__/search">Search</a><a href="__BASE__/rss.xml" aria-current="page">RSS</a>
+</nav></header>
+<section class="hero"><div class="wrap">
+<div class="ghost" aria-hidden="true">RSS</div>
+<p class="kick">RSS feed · <xsl:value-of select="title"/></p>
+<h1><span>Try.</span> <span class="w-watch">Watch.</span><br/><span class="w-skip">Skip.</span></h1>
+<p class="sub"><xsl:value-of select="description"/></p>
+<div class="subscribe">
+<span class="chip"><b>SUBSCRIBE</b> Paste this feed URL into any RSS reader</span>
+<span class="feed-url"><xsl:value-of select="atom:link[@rel='self']/@href"/></span>
+</div>
+</div></section>
+<main class="wrap">
+<div class="sec-head"><span class="seal" aria-hidden="true">章</span><h2>Latest volumes</h2>__BRUSH__</div>
+<div class="rows">
+<xsl:for-each select="item">
+<article class="row">
+<a class="thumb" href="{link}" aria-hidden="true" tabindex="-1"><img src="{media:thumbnail/@url}" alt="" loading="lazy"/></a>
+<div>
+<p class="meta"><xsl:value-of select="category[not(@domain)][1]"/> · <time><xsl:value-of select="substring(pubDate,1,16)"/></time></p>
+<h3><a href="{link}"><xsl:value-of select="title"/></a></h3>
+<p><xsl:value-of select="description"/></p>
+<div class="foot">
+<xsl:for-each select="category[not(@domain)][position() &gt; 1 and position() &lt;= 5]"><span class="tag"><xsl:value-of select="."/></span></xsl:for-each>
+<a class="read" href="{link}">Read brief →</a>
+</div></div></article>
+</xsl:for-each>
+</div></main>
+<footer><div class="wrap">
+__SEAL58__
+<p class="big">Try. Watch.<br/><span>Skip.</span></p>
+<p>Daily curated briefs on Claude Code, skills and MCP, design for agents, and workflow optimization. Verdicts first, evidence attached, nothing padded.</p>
+<nav aria-label="Footer">
+<a href="__BASE__/">Latest</a><a href="__BASE__/tries">Tries</a><a href="__BASE__/topics">Topics</a><a href="__BASE__/digests">Digests</a><a href="__BASE__/archive">Archive</a><a href="__BASE__/search">Search</a><a href="__BASE__/rss.xml">RSS</a>
+</nav></div></footer>
+</body></html>
+</xsl:template>
+</xsl:stylesheet>
+"""
+    return (xsl.replace("__BASE__", BASE)
+            .replace("__OSWALD__", fonts.get("oswald", ""))
+            .replace("__CORMORANT__", fonts.get("cormorant", ""))
+            .replace("__SEAL58__", logo_svg(58))
+            .replace("__SEAL__", logo_svg(44))
+            .replace("__BRUSH__", brush()))
+
+
+def rss_css():
+    """CSS stylesheet for the feed XML itself: Chrome dropped XSLT,
+    so rss.xsl alone renders as a raw XML tree there. With both PIs
+    (xsl first, css second) Firefox applies the XSLT page and Chrome
+    falls back to this designed XML rendering. Readers ignore both.
+    No cover thumbs here (CSS cannot read media:thumbnail/@url);
+    the XSLT view carries those."""
+    fonts = {name: f"{_asset_root()}/assets/{fn}"
+             for (fn, _r), name in zip(_font_files(), _FONT_B64)}
+    css = """@namespace media url(http://search.yahoo.com/mrss/);
+@namespace dc url(http://purl.org/dc/elements/1.1/);
+@namespace content url(http://purl.org/rss/1.0/modules/content/);
+@namespace atom url(http://www.w3.org/2005/Atom);
+@font-face{font-family:Oswald;font-style:normal;font-weight:500 700;font-display:swap;src:url(__OSWALD__) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500 600;font-display:swap;src:url(__CORMORANT__) format('woff2')}
+rss{display:block;min-height:100vh;background:radial-gradient(560px 560px at 88% -6%,rgba(178,62,30,.45),rgba(178,62,30,0) 62%),radial-gradient(900px 520px at 4% 30%,rgba(158,42,27,.22),rgba(158,42,27,0) 60%),#0A0908;color:#EDE6DA;font:400 16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:clamp(28px,5vw,64px) clamp(16px,4vw,48px) 72px}
+channel{display:block;max-width:1100px;margin:0 auto}
+channel::before{content:"ALDEN · AI BRIEFS — RSS";display:flex;align-items:center;min-height:44px;padding-left:58px;background:url(/logo.png) left center/44px 44px no-repeat;font:600 13px system-ui,sans-serif;letter-spacing:.3em;color:#CBD9DB;margin-bottom:26px}
+channel>title{display:block;font-family:Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;font-weight:700;font-size:clamp(46px,8.5vw,104px);line-height:.95}
+channel>title::after{content:"TRY. WATCH. SKIP.";display:block;color:#C24A24;font-size:.62em;margin-top:10px}
+channel>description{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:clamp(21px,2.6vw,30px);line-height:1.35;max-width:44ch;margin-top:18px}
+channel>description::after{content:"Subscribe: paste this feed URL into any RSS reader.";display:block;font:600 13px system-ui,sans-serif;font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:#DE9168;margin-top:26px}
+channel>link,channel>language,channel>generator,channel>image,channel>lastBuildDate,atom|link,atom|icon{display:none}
+item{display:flex;flex-wrap:wrap;background:#14110E;border:1px solid rgba(237,230,218,.14);border-radius:16px;padding:20px 22px;margin-top:14px}
+media|thumbnail{order:-2;flex-basis:100%;display:block;height:4px;border-radius:2px;background:linear-gradient(90deg,#9E2A1B,#B23E1E 55%,rgba(178,62,30,0));margin-bottom:16px}
+item>pubDate{order:-1;flex-basis:100%;display:block;font:600 12px system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#DE9168}
+item>title{flex-basis:100%;display:block;font-family:Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;font-weight:600;font-size:clamp(21px,2.8vw,29px);line-height:1.12;margin:8px 0}
+item>description{flex-basis:100%;display:block;order:3;margin-top:12px;color:#D6CBB8;font-size:15.5px;line-height:1.55;max-width:74ch}
+item>category{display:inline-flex;order:2;margin-right:7px;padding:5px 12px;border:1px solid rgba(237,230,218,.18);border-radius:999px;color:#D6CBB8;font-size:12.5px;font-weight:500;margin-top:8px}
+item>category[domain]{display:none}
+item>link{flex-basis:100%;display:block;font:500 13.5px ui-monospace,Menlo,Consolas,monospace;color:#DE9168;word-break:break-all;margin-top:14px}
+item>guid,dc|creator,content|encoded,atom|updated{display:none}
+channel::after{content:"Try. Watch. Skip. — verdicts first, evidence attached, nothing padded.";display:block;font-family:Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;font-weight:600;font-size:clamp(20px,3vw,30px);color:#BCAE99;margin-top:52px;padding-top:30px;border-top:1px solid rgba(237,230,218,.14)}
+"""
+    return (css.replace("__BASE__", BASE)
+            .replace("__OSWALD__", fonts.get("oswald", ""))
+            .replace("__CORMORANT__", fonts.get("cormorant", "")))
+
+
 def rss(articles, title, channel_link, feed_url, desc, cap):
     """channel_link (human page) is split from feed_url (atom:self).
 
@@ -3628,7 +4030,8 @@ def rss(articles, title, channel_link, feed_url, desc, cap):
     for a in selected:
         url = article_url(a)
         cats = []
-        for c in [LANES[a["lane"]][1]] + _tags(a):
+        for c in [LANES[a["lane"]][1]] + [tag_label(t)
+                                          for t in _tags(a)]:
             c = str(c).strip()
             if c and c not in cats:
                 cats.append(c)
@@ -3649,6 +4052,7 @@ def rss(articles, title, channel_link, feed_url, desc, cap):
         items.append(f"""<item><title>{_x(str(a['title']).strip())}</title><link>{_x(url)}</link>
 <guid isPermaLink="true">{_x(url)}.html</guid><pubDate>{format_datetime(pub_datetime(a))}</pubDate>{atom_updated}
 {creator}{cat_xml}
+<media:thumbnail url="{_x(BASE + '/covers/' + str(a['slug']) + '.svg')}"/>
 <description>{_x(item_description(a))}</description>
 <content:encoded>{cdata(body_html)}</content:encoded></item>""")
     last_build = ""
@@ -3656,12 +4060,20 @@ def rss(articles, title, channel_link, feed_url, desc, cap):
         last_build = (f"<lastBuildDate>"
                       f"{format_datetime(pub_datetime(selected[0]))}"
                       f"</lastBuildDate>")
+    # xml-stylesheet PI: browsers render rss.xsl (A1 design); feed
+    # readers ignore it. Channel image is the square seal logo.png
+    # (RSS spec size), not the 1200x630 og.png.
     return f"""<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="/rss.xsl"?>
+<?xml-stylesheet type="text/css" href="/rss.css"?>
 <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"
 xmlns:dc="http://purl.org/dc/elements/1.1/"
+xmlns:media="http://search.yahoo.com/mrss/"
 xmlns:atom="http://www.w3.org/2005/Atom"><channel>
 <title>{_x(title)}</title><link>{_x(channel_link)}</link><description>{_x(desc)}</description>
-<language>en</language><generator>ai-briefs build.py</generator>
+<language>en</language><generator>Alden AI Briefs</generator>
+<image><url>{_x(BASE + '/logo.png')}</url><title>{_x(title)}</title><link>{_x(channel_link)}</link><width>144</width><height>144</height></image>
+<atom:icon>{_x(BASE + '/logo.png')}</atom:icon>
 <atom:link href="{_x(feed_url)}" rel="self" type="application/rss+xml"/>
 {last_build}{''.join(items)}</channel></rss>"""
 
@@ -3825,6 +4237,18 @@ def _headers():
   Cache-Control: public, max-age=31536000, immutable
 /og.png
   Cache-Control: public, max-age=86400
+/logo.png
+  Cache-Control: public, max-age=86400
+/apple-touch-icon.png
+  Cache-Control: public, max-age=86400
+/icon-512.png
+  Cache-Control: public, max-age=86400
+/manifest.webmanifest
+  Cache-Control: public, max-age=86400
+/rss.xsl
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+/rss.css
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
 /favicon.ico
   Cache-Control: public, max-age=86400
 /rss.xml
@@ -3842,56 +4266,55 @@ def _headers():
 
 
 def favicon_ico():
-    """64x64 ICO wrapping a PNG (cobalt square, white A) so clients
-    that request /favicon.ico get 200, not a 14 KB 404 page."""
-    size, cobalt, white = 64, (158, 42, 27), (243, 231, 206)
-    px = bytearray(bytes(cobalt) * size * size)
-    glyph = (".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#")
-    cell = 7
-    for gy, row in enumerate(glyph):
-        for gx, ch in enumerate(row):
-            if ch == "#":
-                for y in range(8 + gy * cell, 8 + (gy + 1) * cell):
-                    start = (y * size + 15 + gx * cell) * 3
-                    px[start:start + cell * 3] = bytes(white) * cell
-    raw = b"".join(b"\x00" + bytes(px[y * size * 3:(y + 1) * size * 3])
-                   for y in range(size))
-
-    def chunk(kind, data):
-        return (struct.pack(">I", len(data)) + kind + data
-                + struct.pack(">I", binascii.crc32(kind + data) & 0xFFFFFFFF))
-
-    png = (b"\x89PNG\r\n\x1a\n"
-           + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
-           + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+    """64x64 ICO wrapping the seal logo PNG, so clients that
+    request /favicon.ico get the current mark, not a 404 page."""
+    size, png = 64, logo_png(64)
     return (struct.pack("<HHH", 0, 1, 1)
             + struct.pack("<BBBBHHII", size, size, 0, 0, 1, 32,
                           len(png), 6 + 16) + png)
-
 
 def filter_bar(articles, lane=True, cadence_f=True, verdict=True,
                unit="briefs", total=None):
     """Select-variant glass filter bar (archive/topics/digests/tries);
     query-param state (?lane=&cadence=&verdict=) is unchanged."""
+    def dropdown(key, label, options):
+        items = "".join(
+            f'<li role="option" id="dd-{key}-{v or "all"}" '
+            f'data-value="{v}" aria-selected="{"true" if not v else "false"}">'
+            f'{html.escape(text)}</li>' for v, text in options)
+        opts_html = "".join(
+            f'<option value="{v}">{html.escape(text)}</option>'
+            for v, text in options)
+        return (f'<div class="dd" data-dd>'
+                f'<span class="dd-label" id="dd-{key}-label">{label}</span>'
+                f'<button type="button" class="dd-btn" '
+                f'aria-haspopup="listbox" aria-expanded="false" '
+                f'aria-labelledby="dd-{key}-label dd-{key}-value">'
+                f'<span class="dd-value" id="dd-{key}-value">'
+                f'{html.escape(options[0][1])}</span>'
+                f'<svg class="dd-chev" width="12" height="8" '
+                f'viewBox="0 0 12 8" aria-hidden="true"><path '
+                f'd="M1 1l5 5 5-5" fill="none" stroke="currentColor" '
+                f'stroke-width="2" stroke-linecap="round"/></svg></button>'
+                f'<ul class="dd-menu" role="listbox" hidden '
+                f'aria-labelledby="dd-{key}-label">{items}</ul>'
+                f'<select data-filter="{key}" class="dd-native" '
+                f'aria-hidden="true" tabindex="-1">{opts_html}</select>'
+                f'</div>')
     opts = []
     if lane:
-        o = "".join(f'<option value="{k}">{LANE_SHORT[k]}</option>'
-                    for k in LANES)
-        opts.append(f'<label>Lane<select data-filter="lane">'
-                    f'<option value="">All lanes</option>{o}</select></label>')
+        opts.append(dropdown("lane", "Lane",
+                             [("", "All lanes")] +
+                             [(k, LANE_SHORT[k]) for k in LANES]))
     if cadence_f:
-        opts.append('<label>Cadence<select data-filter="cadence">'
-                    '<option value="">Daily + digests</option>'
-                    '<option value="daily">Daily only</option>'
-                    '<option value="weekly">Weekly digests</option>'
-                    '<option value="monthly">Monthly digests</option>'
-                    '</select></label>')
+        opts.append(dropdown("cadence", "Cadence", [
+            ("", "Daily + digests"), ("daily", "Daily only"),
+            ("weekly", "Weekly digests"),
+            ("monthly", "Monthly digests")]))
     if verdict:
-        opts.append('<label>Verdict<select data-filter="verdict">'
-                    '<option value="">Any verdict</option>'
-                    '<option value="try">Has a try</option>'
-                    '<option value="watch">Watch-only</option>'
-                    '</select></label>')
+        opts.append(dropdown("verdict", "Verdict", [
+            ("", "Any verdict"), ("try", "Has a try"),
+            ("watch", "Watch-only")]))
     n = total if total is not None else len(articles)
     return ('<div class="fbar fbar-select glass">' + "".join(opts)
             + f'<span class="filter-count" data-filter-count '
@@ -3979,7 +4402,7 @@ def build_into(out, articles, source_hashes=None):
         tags_html = ('<p class="tags"><span class="tags-label">Topics</span>'
                      + "".join(
             f'<a class="pill" href="{BASE}/topics/{tag_slug(t)}">'
-            f'{html.escape(t)}</a>'
+            f'{html.escape(tag_label(t))}</a>'
             for t in tags) + "</p>" if tags else "")
         upd = updated_datetime(a)
         updated_html = (f' · updated <time datetime="{upd.date().isoformat()}">'
@@ -4130,7 +4553,7 @@ def build_into(out, articles, source_hashes=None):
         lane_tags = sorted({t for a in lane_arts for t in _tags(a)})
         tag_chips = "".join(
             f'<a class="pill" href="{BASE}/topics/{tag_slug(t)}">'
-            f'{html.escape(t)}</a>' for t in lane_tags)
+            f'{html.escape(tag_label(t))}</a>' for t in lane_tags)
         hero_art = (cover_svg(lane_arts[0], art_only=True,
                               comp=lane_comp[lane], vb="0 150 600 420")
                     if lane_arts else "")
@@ -4205,7 +4628,7 @@ def build_into(out, articles, source_hashes=None):
             description=f"{name} briefs from {SITE}."), encoding="utf-8")
         (out / "feeds" / f"{lane}.xml").write_text(rss(
             lane_arts, f"{SITE} — {name}", f"{BASE}/lanes/{lane}",
-            f"{BASE}/feeds/{lane}.xml", f"{name} briefs from {SITE}.",
+            f"{BASE}/feeds/{lane}.xml", LANE_DESC[lane],
             LANE_FEED_CAP), encoding="utf-8")
 
     # ---- Index: full poster hero, today, try-first, wall, lanes,
@@ -4484,7 +4907,7 @@ def build_into(out, articles, source_hashes=None):
     for a in articles:
         for t in _tags(a):
             tag_counts[tag_slug(t)] += 1
-            tag_names.setdefault(tag_slug(t), t)
+            tag_names.setdefault(tag_slug(t), tag_label(t))
     tag_items = "".join(
         f'<li><a href="{BASE}/topics/{slug}">{html.escape(tag_names[slug])}'
         f'<span class="n">{n}</span></a></li>'
@@ -4625,8 +5048,9 @@ def build_into(out, articles, source_hashes=None):
                     "That page is not in the brief. Search it, or "
                     "start from the latest volumes.", "壁",
                     art=articles[0] if articles else None, comp="gate",
-                    stats=[(len(articles), "briefs"), (4, "lanes"),
-                           (len(tag_counts), "topics")])
+                    crumbs=('<nav class="crumbs" aria-label="Breadcrumb">'
+                            '<span>404</span><span aria-hidden="true">·'
+                            '</span><span>Not found</span></nav>'))
         + f'<form class="search-box" action="{BASE}/search" '
           f'method="get" role="search">'
           '<label class="sr-only" for="q404">Search briefs</label>'
@@ -4652,6 +5076,23 @@ def build_into(out, articles, source_hashes=None):
     (out / "rss.xml").write_text(rss(
         articles, SITE, f"{BASE}/", f"{BASE}/rss.xml", TAGLINE,
         MAIN_FEED_CAP), encoding="utf-8")
+    (out / "rss.xsl").write_text(rss_xsl(), encoding="utf-8")
+    (out / "rss.css").write_text(rss_css(), encoding="utf-8")
+    (out / "logo.png").write_bytes(logo_png())
+    (out / "apple-touch-icon.png").write_bytes(logo_png(180))
+    (out / "icon-512.png").write_bytes(logo_png(512))
+    (out / "manifest.webmanifest").write_text(json.dumps({
+        "name": SITE, "short_name": "Alden Briefs",
+        "start_url": "/", "display": "standalone",
+        "background_color": "#0A0908", "theme_color": "#0A0908",
+        "icons": [
+            {"src": "/logo.png", "sizes": "144x144",
+             "type": "image/png", "purpose": "any"},
+            {"src": "/apple-touch-icon.png", "sizes": "180x180",
+             "type": "image/png", "purpose": "any"},
+            {"src": "/icon-512.png", "sizes": "512x512",
+             "type": "image/png", "purpose": "any maskable"},
+        ]}, indent=2) + "\n", encoding="utf-8")
     (out / MANIFEST_NAME).write_text(
         json.dumps(build_manifest(articles, source_hashes),
                    indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -4672,7 +5113,11 @@ def verify(out, articles):
     for name in ("index.html", "archive.html", "tries.html",
                  "topics.html", "digests.html", "search.html",
                  "search-index.json", "404.html", ".nojekyll",
-                 "rss.xml", "sitemap.xml", "robots.txt", "og.png",
+                 "rss.xml", "rss.xsl", "rss.css", "logo.png",
+                 "apple-touch-icon.png", "icon-512.png",
+                 "manifest.webmanifest",
+                 "sitemap.xml",
+                 "robots.txt", "og.png",
                  MANIFEST_NAME):
         if not (out / name).exists():
             problems.append(f"missing {name}")
