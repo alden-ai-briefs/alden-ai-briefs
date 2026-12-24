@@ -2211,6 +2211,7 @@ details.watch-earlier>summary:hover{color:var(--rust-tx);border-color:rgba(206,1
 .side .tq-btn{padding:5px 1px;font-size:11px;letter-spacing:-.02em}
 .tq-bar[data-tq-kind="watch"]{width:min(180px,100%)}
 .pager .foot-chips .vpill{flex:1 1 64px}
+.art-hero .crumbs a,.art-hero .crumbs>span{background:rgba(10,9,8,.5);padding:5px 10px;border-radius:999px}
 """
 
 # ---------------------------------------------------------------- URLs
@@ -6989,12 +6990,14 @@ def updated_datetime(a):
     return pub_datetime({**a, "date": d.isoformat()})
 
 
-def logo_png(size=144, scale=1.0, bg=None):
+def logo_png(size=144, scale=1.0, bg=None, simple=None):
     """Round seal logo PNG (RGBA, transparent corners), mirroring
     _SEAL_PATHS geometry in 64x64 space. scale<1 pads the disc
     (maskable icons); bg=(r,g,b) fills the ground instead of
     transparency. Supersampled scanline raster, stdlib only, so
     circular crops show the whole mark -- no black bars."""
+    if simple is None:
+        simple = size <= 48  # favicon sizes: drop hairline/dot/slash
     red, cream = (158, 42, 27), (243, 231, 206)
     hair = tuple(int(red[i] * .55 + cream[i] * .45) for i in range(3))
     ss = 4 if size <= 256 else 3 if size <= 512 else 2
@@ -7032,12 +7035,14 @@ def logo_png(size=144, scale=1.0, bg=None):
     for y in range(n):
         gy = (y + .5 - off) / unit
         disc_row(y, 32, 32, 31, red)                    # disc
-        disc_row(y, 32, 32, 28.5, hair, r_in=27.1)      # hairline
+        if not simple:
+            disc_row(y, 32, 32, 28.5, hair, r_in=27.1)  # hairline
         # enso annulus, gap centred upper-right (-45deg, +-18deg)
         dy = gy - 32
-        if abs(dy) < 22.4:
-            dx = (22.4 ** 2 - dy ** 2) ** .5
-            idx = (17.8 ** 2 - dy ** 2) ** .5 if abs(dy) < 17.8 else 0.0
+        r_out, r_in = (23.5, 16.5) if simple else (22.4, 17.8)
+        if abs(dy) < r_out:
+            dx = (r_out ** 2 - dy ** 2) ** .5
+            idx = (r_in ** 2 - dy ** 2) ** .5 if abs(dy) < r_in else 0.0
             spans = [(32 - dx, 32 - idx), (32 + idx, 32 + dx)] \
                 if idx else [(32 - dx, 32 + dx)]
             if dy < 0:  # clip the gap wedge x-32 > -dy*tan(63deg)..
@@ -7066,9 +7071,10 @@ def logo_png(size=144, scale=1.0, bg=None):
         for i in range(0, len(hits) - 1, 2):
             fill(y, off + hits[i] * unit, off + hits[i + 1] * unit,
                  cream)
-        if 49.4 <= gy <= 51.6:                          # ground slash
+        if not simple and 49.4 <= gy <= 51.6:           # ground slash
             fill(y, off + 18.8 * unit, off + 45.3 * unit, cream)
-        disc_row(y, 50.3, 13.7, 2.1, cream, alpha=217)  # dot
+        if not simple:
+            disc_row(y, 50.3, 13.7, 2.1, cream, alpha=217)  # dot
     # box downsample, premultiplied so edges don't fringe dark
     out = bytearray(size * size * 4)
     area = ss * ss
