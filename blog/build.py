@@ -1961,6 +1961,71 @@ article.prose .vcell{white-space:normal}
 .tq-bar{margin-top:6px}.tq-btn{min-height:44px}
 }
 @media print{.fbar,.db-filters{display:none!important}}
+/* ===== pass16: Swarm (12 critics) fix loop ===== */
+/* typography: pills/chips always UI font, label floor up */
+.vpill,.pill,.chip,.stamp,.cadence,.tq-btn,.tq-chip{font-family:var(--ui)}
+.mono{font-family:var(--mono);font-size:12.5px}
+@media(max-width:640px){
+.card .vpill{font-size:10.5px}
+.card .vpill b{font-size:13px}
+}
+/* util hero: long H1 (Cheatsheets) never clips; compact dek */
+.util-in>div{min-width:0}
+.util-hero h1{font-size:clamp(38px,7vw,88px);overflow-wrap:break-word}
+@media(max-width:640px){
+.util-hero h1{font-size:clamp(34px,10.5vw,48px)}
+.util-in .page-dek,.page-dek{font-size:18px;line-height:1.45}
+}
+/* ever grids fill row, no 457px dead column */
+.ever-grid{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+/* article: TOC before prose on mobile (specificity), desktop
+   gutter closed, keep panel desktop-only, sidebar scroll visible */
+@media(max-width:1020px){
+.art-layout .side .panel.toc-panel{order:2}
+.art-layout .side .panel:not(.dash):not(.toc-panel){order:4}
+}
+@media(min-width:1021px){
+.art-layout{grid-template-columns:minmax(0,68ch) 340px;gap:48px;justify-content:center}
+.side .panel.keep{display:block}
+.side{scrollbar-width:thin}
+}
+.pager .foot-chips{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:276px}
+.pager .foot-chips .vpill{min-width:0}
+/* article tables: text columns get the width, no starved trigger */
+article.prose table:not(.verdict-table){min-width:0;width:100%}
+article.prose table:not(.verdict-table) th:nth-child(1),article.prose table:not(.verdict-table) td:nth-child(1){width:20%}
+article.prose table:not(.verdict-table) th:nth-child(2),article.prose table:not(.verdict-table) td:nth-child(2){width:13%}
+article.prose table:not(.verdict-table) th:nth-child(3),article.prose table:not(.verdict-table) td:nth-child(3){width:27%}
+article.prose table:not(.verdict-table) th:nth-child(4),article.prose table:not(.verdict-table) td:nth-child(4){width:20%}
+article.prose table:not(.verdict-table) th:nth-child(5),article.prose table:not(.verdict-table) td:nth-child(5){width:20%}
+article.prose td,article.prose th{overflow-wrap:break-word}
+@media(max-width:640px){
+article.prose table{font-size:13px}
+article.prose th,article.prose td{padding:8px 6px}
+.art-hero h1{font-size:clamp(38px,11vw,52px)}
+}
+/* weekly badge+date fits 360 card */
+@media(max-width:400px){
+.card .card-cad{gap:6px;padding-left:10px;padding-right:10px;font-size:12px}
+.card .cadence{padding:4px 7px;font-size:9.5px;letter-spacing:.06em}
+}
+/* topics: pills fill tracks, counts right-align as a column */
+@media(max-width:640px){
+.tag-list a{width:100%;justify-content:space-between}
+}
+/* footer desktop cap: divider spans panel, cap widened */
+@media(min-width:861px){
+.foot-panel .foot-groups{max-width:1080px}
+}
+/* watch/best mobile: stamp inline, text column widens */
+@media(max-width:640px){
+.try-row{grid-template-columns:44px minmax(0,1fr);gap:12px}
+.try-row .try-stamp,.try-row .stamp.watch,.try-row .score-stamp{grid-column:2;grid-row:auto;justify-self:start}
+.try-row h3{grid-template-columns:minmax(0,1fr)}
+.try-row h3 .rank-no{display:inline;margin-right:6px}
+}
+/* meta/count lines: kill inherited 1.6 line-height */
+.filter-count,.day-head .count,.card .card-cad,.ledger .lmeta,.try-row .meta{line-height:1.3}
 """
 
 # ---------------------------------------------------------------- URLs
@@ -4828,7 +4893,8 @@ if(overlay){
       if(sort==="name")return a.dataset.name<b.dataset.name?-1:
         (a.dataset.name>b.dataset.name?1:0);
       if(sort==="effort"){
-        var d=(EFF[a.dataset.effort]||5)-(EFF[b.dataset.effort]||5);
+        var ea=EFF[a.dataset.effort],eb=EFF[b.dataset.effort];
+        var d=(ea===undefined?5:ea)-(eb===undefined?5:eb);
         if(d)return d;
       }
       return a.dataset.date<b.dataset.date?1:
@@ -8281,8 +8347,11 @@ def build_into(out, articles, source_hashes=None):
               f'<a href="{article_url(a)}">'
               f'{html.escape(str(a["title"]))}</a></h3>'
               f'<p class="from">{_fmt_date(a["date"])} · '
-              f'{verdict_count(a, "try")} tries · '
-              f'{verdict_count(a, "watch")} watches · blind score '
+              f'{verdict_count(a, "try")} '
+              f'{"try" if verdict_count(a, "try") == 1 else "tries"} · '
+              f'{verdict_count(a, "watch")} '
+              f'{"watch" if verdict_count(a, "watch") == 1 else "watches"}'
+              f' · blind score '
               f'on record, scored '
               f'{html.escape(str(s.get("scored_on") or "—"))}</p>'
               f'</div>'
