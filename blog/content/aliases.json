@@ -253,6 +253,34 @@
       "date": "2026-12-24",
       "lane": "workflow-optimization",
       "cadence": "daily"
+    },
+    "ab-20261225-claude-code-agents-01": {
+      "slug": "agents-learn-to-name-their-senders",
+      "source": "2026-12-25-claude-code-agents.md",
+      "date": "2026-12-25",
+      "lane": "claude-code-agents",
+      "cadence": "daily"
+    },
+    "ab-20261225-design-ui-agents-01": {
+      "slug": "no-tested-try-four-watches",
+      "source": "2026-12-25-design-ui-agents.md",
+      "date": "2026-12-25",
+      "lane": "design-ui-agents",
+      "cadence": "daily"
+    },
+    "ab-20261225-skills-plugins-mcp-01": {
+      "slug": "offline-agent-reach-audits",
+      "source": "2026-12-25-skills-plugins-mcp.md",
+      "date": "2026-12-25",
+      "lane": "skills-plugins-mcp",
+      "cadence": "daily"
+    },
+    "ab-20261225-workflow-optimization-01": {
+      "slug": "cost-meter-misses-subagents",
+      "source": "2026-12-25-workflow-optimization.md",
+      "date": "2026-12-25",
+      "lane": "workflow-optimization",
+      "cadence": "daily"
     }
   },
   "aliases": {
@@ -320,13 +348,23 @@
     "2026-12-24/design-ui-agents": "ab-20261224-design-ui-agents-01",
     "2026-12-24/skills-plugins-mcp": "ab-20261224-skills-plugins-mcp-01",
     "2026-12-24/workflow-optimization": "ab-20261224-workflow-optimization-01",
+    "2026-12-25-claude-code-agents": "ab-20261225-claude-code-agents-01",
+    "2026-12-25-design-ui-agents": "ab-20261225-design-ui-agents-01",
+    "2026-12-25-skills-plugins-mcp": "ab-20261225-skills-plugins-mcp-01",
+    "2026-12-25-workflow-optimization": "ab-20261225-workflow-optimization-01",
+    "2026-12-25/claude-code-agents": "ab-20261225-claude-code-agents-01",
+    "2026-12-25/design-ui-agents": "ab-20261225-design-ui-agents-01",
+    "2026-12-25/skills-plugins-mcp": "ab-20261225-skills-plugins-mcp-01",
+    "2026-12-25/workflow-optimization": "ab-20261225-workflow-optimization-01",
     "agent-css-another-decade": "ab-20261219-design-ui-agents-01",
+    "agents-learn-to-name-their-senders": "ab-20261225-claude-code-agents-01",
     "checker-caught-gradient-missed-text": "ab-20261224-design-ui-agents-01",
     "checker-that-opens-the-page": "ab-20261223-design-ui-agents-01",
     "checkers-beat-taste-prompts-weekly": "ab-20261220-design-ui-agents-02",
     "claude-code-test-its-own-review-rules": "ab-20261217-claude-code-agents-01",
     "codex-reviews-its-own-approvals": "ab-20261223-claude-code-agents-01",
     "compact-before-lunch-not-after-it": "ab-20261218-workflow-optimization-01",
+    "cost-meter-misses-subagents": "ab-20261225-workflow-optimization-01",
     "dashboard-skill-says-escalate": "ab-20261221-design-ui-agents-01",
     "default-model-changed": "ab-20261222-claude-code-agents-01",
     "design-files-live-in-repo": "ab-20261222-design-ui-agents-01",
@@ -341,7 +379,9 @@
     "max-effort-bought-almost-nothing": "ab-20261220-workflow-optimization-01",
     "mcp-server-shape-first": "ab-20261223-skills-plugins-mcp-01",
     "mcp-server-ships-its-own-manual": "ab-20261220-skills-plugins-mcp-01",
+    "no-tested-try-four-watches": "ab-20261225-design-ui-agents-01",
     "nothing-to-install-today-three-to-watch": "ab-20261218-skills-plugins-mcp-01",
+    "offline-agent-reach-audits": "ab-20261225-skills-plugins-mcp-01",
     "one-design-skill-per-surface": "ab-20261217-design-ui-agents-01",
     "overhead-is-the-bill-weekly": "ab-20261220-workflow-optimization-02",
     "overlapping-design-skills-make-worse-ui": "ab-20261217-design-ui-agents-01",

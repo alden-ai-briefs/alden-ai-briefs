@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "ab-20261225-claude-code-agents-01",
+  "slug": "agents-learn-to-name-their-senders",
+  "source_file": "2026-12-25-claude-code-agents.md",
+  "title": "Agents learn to name their senders",
+  "date": "2026-12-25",
+  "lane": "claude-code-agents",
+  "cadence": "daily",
+  "scale": "watch-only",
+  "tags": [
+    "agents",
+    "coding-agents",
+    "orchestration",
+    "open-source"
+  ],
+  "aliases": [
+    "2026-12-25-claude-code-agents",
+    "2026-12-25/claude-code-agents",
+    "agents-learn-to-name-their-senders"
+  ],
+  "verdicts": {
+    "try": 0,
+    "watch": 4,
+    "skip": 6
+  },
+  "tries": [],
+  "watches": [
+    {
+      "rank": 1,
+      "name": "Tendly",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote on independent security reports."
+    },
+    {
+      "rank": 2,
+      "name": "Ohmywired",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote at first tagged release."
+    },
+    {
+      "rank": 3,
+      "name": "Hermes v1.1.1",
+      "effort": "half-day",
+      "evidence": "vendor",
+      "trigger": "Promote when v1.2.0 explains it."
+    },
+    {
+      "rank": 4,
+      "name": "Qwen Code 0.31.1",
+      "effort": "half-day",
+      "evidence": "vendor",
+      "trigger": "Promote on a solo-terminal delta."
+    }
+  ],
+  "skips_count": 6,
+  "score": {
+    "final": 63.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-25",
+    "resolved_via_alias": "agents-learn-to-name-their-senders",
+    "scores_csv_line": 192,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "01d7a041379a17bb6a6816bca20c0af44d09f69b23512d72cc3bfba36c2b60da"
+}

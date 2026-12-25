@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "ab-20261225-workflow-optimization-01",
+  "slug": "cost-meter-misses-subagents",
+  "source_file": "2026-12-25-workflow-optimization.md",
+  "title": "Your cost meter misses the subagents",
+  "date": "2026-12-25",
+  "lane": "workflow-optimization",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "token-cost",
+    "context",
+    "claude-code"
+  ],
+  "aliases": [
+    "2026-12-25-workflow-optimization",
+    "2026-12-25/workflow-optimization",
+    "cost-meter-misses-subagents"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 2,
+    "skip": 6
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Transcript meter audit",
+      "effort": "15 min",
+      "evidence": "measured study"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "Lampo Digital token tests",
+      "effort": "5 min",
+      "evidence": "measured study",
+      "trigger": "Promote when larger runs on real repos land."
+    },
+    {
+      "rank": 3,
+      "name": "Frames cache-write share",
+      "effort": "1 hour",
+      "evidence": "measured paper",
+      "trigger": "Promote when a second workspace replicates the write share."
+    }
+  ],
+  "skips_count": 6,
+  "score": {
+    "final": 77.25,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-25",
+    "resolved_via_alias": "cost-meter-misses-subagents",
+    "scores_csv_line": 193,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "2689a8d1f0d6e09fa1b734cd3474a304da278d0e849b58f8c31b8eb0ff4c4ceb"
+}

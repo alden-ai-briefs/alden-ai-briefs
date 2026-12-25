@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ab-20261225-skills-plugins-mcp-01",
+  "slug": "offline-agent-reach-audits",
+  "source_file": "2026-12-25-skills-plugins-mcp.md",
+  "title": "Two offline audits for what agents can touch",
+  "date": "2026-12-25",
+  "lane": "skills-plugins-mcp",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "mcp-tools",
+    "mcp",
+    "security",
+    "coding-agents"
+  ],
+  "aliases": [
+    "2026-12-25-skills-plugins-mcp",
+    "2026-12-25/skills-plugins-mcp",
+    "offline-agent-reach-audits"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 2,
+    "skip": 4
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "whocanread",
+      "effort": "5 min",
+      "evidence": "repo"
+    },
+    {
+      "rank": 2,
+      "name": "SessionDoctor",
+      "effort": "5 min",
+      "evidence": "repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "skillhook",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote when defaults narrow or an independent review lands."
+    },
+    {
+      "rank": 4,
+      "name": "MonkeyTest",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote when a stable pinned MCP release ships."
+    }
+  ],
+  "skips_count": 4,
+  "score": {
+    "final": 69,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-25",
+    "resolved_via_alias": "offline-agent-reach-audits",
+    "scores_csv_line": 191,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "45251afe15394fddfc3f7f2ca9d2c0ad423c8a6a93be464cb845322fde09e3b5"
+}

@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ab-20261225-design-ui-agents-01",
+  "slug": "no-tested-try-four-watches",
+  "source_file": "2026-12-25-design-ui-agents.md",
+  "title": "No tested try: four watches hold",
+  "date": "2026-12-25",
+  "lane": "design-ui-agents",
+  "cadence": "daily",
+  "scale": "watch-only",
+  "tags": [
+    "ui-craft",
+    "design-ui",
+    "agent-skills"
+  ],
+  "aliases": [
+    "2026-12-25-design-ui-agents",
+    "2026-12-25/design-ui-agents",
+    "no-tested-try-four-watches"
+  ],
+  "verdicts": {
+    "try": 0,
+    "watch": 4,
+    "skip": 10
+  },
+  "tries": [],
+  "watches": [
+    {
+      "rank": 1,
+      "name": "Achander",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "Promote after a planted-fault audit."
+    },
+    {
+      "rank": 2,
+      "name": "Expressive",
+      "effort": "half-day",
+      "evidence": "vendor",
+      "trigger": "Promote for Material pickers."
+    },
+    {
+      "rank": 3,
+      "name": "ux-ui-agent-skills",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote after a gate fails a planted fault."
+    },
+    {
+      "rank": 4,
+      "name": "Pintaste",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote on shown tokens with provenance."
+    }
+  ],
+  "skips_count": 10,
+  "score": {
+    "final": 64.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-25",
+    "resolved_via_alias": "no-tested-try-four-watches",
+    "scores_csv_line": 190,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "eee4ea1c91ec059141730db14e88caa57e5029d0946c666b4de8be29ff896244"
+}
