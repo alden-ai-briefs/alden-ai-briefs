@@ -4168,6 +4168,494 @@ time,.f-n,.meta,.ledger .ld,.db-table td,.dup-badge,
 .sheet-foot{padding-left:3px}
 .sheet-foot a{min-height:44px}
 
+
+/* ===== pass20 loop3 overrides ===== */
+
+/* --- 07b-tries-util-article.css --- */
+/* ===== pass20 loop3 fixer B: TRIES / UTIL / ARTICLE regressions =====
+   Append LAST, after fixes 01-06. Sources: loop2-tries.md,
+   loop2-util.md, loop2-article.md. Markup that CSS cannot do
+   (404 stat rail, .side-sticky wrapper, Title Case count strings)
+   is in 07b-notes.md. Selectors verified against build.py CSS +
+   generation code and dist DOM (2026-12-25). No backslash escapes.
+   Specificity is raised one step above the rule each block beats;
+   the beaten rule is named in each comment. */
+
+/* --- loop2-tries P1-1: Watch @412 count overlapped CADENCE.
+   Fix 05 put the n2 count absolute in the label row and only
+   dropped it to its own row at <=380px; "146 of 146 watches"
+   (111px) already collides at 412 (label text ends ~x271,
+   count starts x257). Raise the fallback to <=460px: above
+   that the label row has room (count starts ~x306 at 461,
+   label ends ~x295); at/below it the count takes the compact
+   static row that already worked at 360 (bar 86 -> ~112px,
+   filtered Clear row unchanged below it). Also covers the
+   digests n2 bar (Lane/Verdict), same geometry. --- */
+@media(max-width:460px){
+  [data-filter-root] .fbar-select.fbar-n2>.filter-count{
+    position:static;flex:1 1 100%;height:20px;min-height:20px;
+    justify-content:flex-end;text-align:right}
+}
+
+/* --- loop2-tries P1-2: Tries @1440 sticky bar was 226px/3 rows.
+   Fix 05's .db-filters>:nth-child(1){span 3} lost to the earlier
+   .db-filters label:nth-child(1){span 4} (build.py:1607), so
+   row 1 totalled 11, Effort wrapped, count stranded on row 3.
+   Children: 1=search label, 2..8=.dd (verdict lane evidence
+   effort cadence queue sort), 9=clear, 10=count.
+   Intended rows at >=1150 (12 cols):
+     row 1: search 3 + verdict 2 + lane 2 + evidence 3 + effort 2
+     row 2: cadence 3 + queue 3 + sort 3 + count 3
+   Filtered (Clear visible) cadence/queue/sort step down to
+   span 2 so row 2 is 2+2+2+clear 3+count 3 and the bar stays
+   2 rows instead of growing a third. --- */
+@media(min-width:1150px){
+  form.db-filters>label:nth-child(1){grid-column:span 3}
+  form.db-filters>div.dd:nth-child(4){grid-column:span 3}
+  form.db-filters>p.db-count{grid-column:span 3}
+  form.db-filters:has(>.clear-btn:not([hidden]))>div.dd:nth-child(6),
+  form.db-filters:has(>.clear-btn:not([hidden]))>div.dd:nth-child(7),
+  form.db-filters:has(>.clear-btn:not([hidden]))>div.dd:nth-child(8){
+    grid-column:span 2}
+}
+/* Translucent ghost: rgba(20,16,12,.96) let the table caption/
+   head show through the sticky bar while scrolling. Both sticky
+   filter bars go opaque (same rgb, alpha 1); the glass read is
+   kept by the border/radius, not by see-through text. */
+form.db-filters{background:#14100c}
+[data-filter-root] .fbar-select{background:#14100c}
+
+/* --- loop2-tries P1-3: Best @412 rank was its own line.
+   Fix 05 made .rank-no inline-block 44px, but the title <a> is
+   inline-flex at full content width, so it wrapped under the
+   rank anyway (h3 75.89px). Restore the desktop h3 grid at
+   mobile for ranked AND unranked (the ::before dash takes the
+   same 44px slot), so titles share one x and no row jumps. --- */
+@media(max-width:640px){
+  .try-list .try-row[data-rank-row] h3,
+  .try-list .try-row[data-unscored-row] h3{
+    display:grid;grid-template-columns:44px minmax(0,1fr);
+    align-items:center;min-height:0}
+  .try-list .try-row[data-rank-row] h3 .rank-no{
+    display:block;min-width:0;margin-right:0;align-self:center}
+  .try-list .try-row[data-unscored-row] h3::before{
+    display:block;min-width:0;align-self:center}
+  .try-list .try-row[data-rank-row] h3 a,
+  .try-list .try-row[data-unscored-row] h3 a{min-width:0}
+}
+
+/* --- loop2-util P1-A: MCP stretch moved the void inside the
+   cards (3 x 427x634.6, ~380px empty interior in Receipts and
+   Read-only). Structural CSS, no markup change: the MCP grid
+   is the only ever-grid containing a .code-wrap (verified in
+   build.py + dist). Connect (card 1, the tall code card) spans
+   2 cols x 2 rows; Receipts/Read-only stack in column 3, so
+   their combined height balances Connect instead of each being
+   stretched to it. Stretch itself is kept (compare/cheatsheets/
+   data depend on it). The explicit column on card 3 also beats
+   fix 06's orphan span-2 at 761-1011px for this grid only.
+   Connect's leftover slack is parked above the code block
+   (margin-top:auto) so the card bottom stays filled. --- */
+@media(min-width:761px){
+  .ever-grid:has(>.ever-card .code-wrap){
+    grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ever-grid:has(>.ever-card .code-wrap)>.ever-card:nth-child(1){
+    grid-column:1/span 2;grid-row:1/span 2}
+  .ever-grid:has(>.ever-card .code-wrap)>.ever-card:nth-child(2){
+    grid-column:3;grid-row:1}
+  .ever-grid:has(>.ever-card .code-wrap)>.ever-card:nth-child(3){
+    grid-column:3;grid-row:2}
+  .ever-grid:has(>.ever-card .code-wrap)>.ever-card:nth-child(1)
+    .code-wrap{margin-top:auto}
+}
+
+/* --- loop2-util P1-C: fractional-size clusters (142 nodes).
+   Each rule below beats the named later/higher-specificity
+   declaration that defeated fix 06's integer scale. --- */
+/* .foot-base 13.5px at 1440 on every page (build.py:503; the
+   <=900px 13px rule never applies on desktop, fix 03 set only
+   margin/padding/gap). Children inherit; links have no own size. */
+.foot-panel .foot-base{font-size:13px;line-height:1.4}
+/* article .vcell 12.5px (build.py:671; fix 04 re-set 12.5px in
+   the <=700px stacked table). One size, both widths. */
+article.prose table.verdict-table .vcell,
+article.prose .vcell{font-size:12px}
+/* dash verdict spans 11.5px (build.py:1418). */
+.side .dash .num span{font-size:12px;line-height:1.2}
+/* .db-count 13.5px: .db-filters .db-count (build.py:1601) beat
+   fix 06's plain .db-count. Watch's standalone count included. */
+form.db-filters>p.db-count,p.db-count[data-watch-shown]{
+  font-size:13px;line-height:1.2}
+/* .dd-value 13.5px at 412 only: inherited from
+   .db-filters .dd-btn (build.py:1933, mobile) vs 14px desktop
+   (build.py:1908). One trigger size at both widths. */
+form.db-filters .dd-btn{font-size:14px}
+form.db-filters .dd-btn .dd-value{font-size:14px;line-height:1.2}
+/* MCP inline code 13.8px (.ever-card code{font-size:.92em} of
+   15px, build.py:975) and .mono spans 12.5px (build.py:1967).
+   td.mono was 12px/lh-normal against td 15/22 in the same row;
+   13px on the td line-height rhythm. */
+.ever-grid .ever-card code{font-size:14px}
+span.mono,.ledger-note .mono{font-size:13px;line-height:1.45}
+table.db-table td.mono{font-size:13px;line-height:22px}
+@media(max-width:760px){
+  table.db-table td.mono{line-height:20px}
+}
+/* home .kick 10.5px at 412 (fix 01, build.py:2797). 12px
+   matches the mobile crumbs eyebrow size (13px desktop /
+   12px mobile, one eyebrow scale); the kicker wraps to two
+   balanced lines at 412 either way. */
+@media(max-width:640px){
+  .hero .hero-copy .kick{font-size:12px}
+}
+
+/* --- loop2-util P1-D: article table mobile th inversion.
+   Fix 06's @media(max-width:760px){article.prose td,
+   article.prose th{font-size:15px}} re-inflated the column
+   headers to 15px (th box w=4px in the stacked grid, text
+   overflowing). Column headers back to the 12px th spec.
+   Scoped to thead on purpose: tbody th is the pick name (row
+   content, correctly 15px = td size on mobile). --- */
+@media(max-width:760px){
+  article.prose table.verdict-table thead th,
+  article.prose table thead th{font-size:12px;line-height:16px}
+}
+
+/* --- loop2-article R2: Keep Reading dek offset inverted 40px.
+   Fix 02 made .card-cad an absolute cover badge (no flow
+   height), so fix 04's reserve for cards WITHOUT .card-cad
+   now double-compensates: daily deks sit 40px below cadence
+   cards. Delete the reserve by override (same selector,
+   appended last). --- */
+.art-layout+section.blk .card:not(:has(>.card-cad))>.dek{
+  margin-top:0}
+
+/* --- loop2-article R3: 1440 centre gutter was 350.67px.
+   Rails must stay aligned (prose left = hero/grid left,
+   sidebar right = grid right), so the slack is absorbed by
+   widening both columns, not by centring the block: prose
+   68ch -> 76ch, sidebar 340px -> clamp(340px,28vw,400px).
+   At 1440: prose 680 + sidebar 399 in 1313 = 234px gutter
+   (was 351). At 1024 sidebar stays 340 and prose keeps
+   ~531px, so the tablet layout does not narrow. --- */
+@media(min-width:1021px){
+  .art-layout{
+    grid-template-columns:minmax(0,76ch) clamp(340px,28vw,400px);
+    gap:56px;justify-content:space-between}
+}
+
+/* --- loop2-article R1 interim: slit between the two sticky
+   boxes. Until the .side-sticky wrapper lands (07b-notes.md),
+   dash and TOC stick separately and Picks content shows
+   through the 17.41px gap. An opaque bridge shadow on the TOC
+   top edge covers the slit; the selector stops matching once
+   the wrapper exists (.side>.side-sticky>.toc-panel), so this
+   self-disables. End-of-column overlap is NOT fixable in CSS;
+   it needs the wrapper. --- */
+@media(min-width:1021px){
+  .side>.toc-panel{box-shadow:0 -18px 0 0 var(--ink)}
+}
+
+/* --- loop2-article R4: crumbs clipped at 360px.
+   Weekly crumbs are one nowrap line ending x378.2; the 360px
+   content box is ~328px, so "No 16" was cut to "N". Below
+   400px (390px clips by ~4px too) drop the volume item and
+   its separator: they are the last two children
+   (a, sep, a, sep, span, sep, span). 412px keeps all items. --- */
+@media(max-width:400px){
+  .art-hero .crumbs>span:nth-last-child(-n+2){display:none}
+}
+
+/* --- .side-sticky wrapper support (markup in 07b-notes.md).
+   Fix 04 already styles the desktop wrapper; these rules keep
+   the <=1020px visual order (dash -> TOC -> prose -> picks ->
+   Same Day -> pager) working once dash+TOC are wrapped, since
+   fix 04's mobile selectors name them as direct .side children.
+   Inert until the wrapper lands. --- */
+@media(max-width:1020px){
+  .art-layout>.side>.side-sticky{display:contents}
+  .art-layout>.side>.side-sticky>.dash{
+    display:block;order:1;flex:1 1 300px;width:auto;padding:16px}
+  .art-layout>.side>.side-sticky>.toc-panel{
+    order:2;flex:1 1 300px;width:auto;padding:14px 16px}
+}
+@media(max-width:640px){
+  .art-layout>.side>.side-sticky>.dash,
+  .art-layout>.side>.side-sticky>.toc-panel{
+    flex:none;width:100%}
+}
+
+/* --- 07a-topbar-footer-wall.css --- */
+/* ===== pass20 loop3 fix 07a: topbar / footer / wall regressions
+   + compact filter panels (Nasif photo: archive panel dead space).
+   Appended AFTER fixes 01-06. Sources: loop2-topbar.md,
+   loop2-footer.md, loop2-wall.md + fresh panel audit of dist
+   (home, archive, digests, tag, lanes, tries, watch, best,
+   search, data at 360/412/1024/1440).
+   Literal characters only: this file is pasted into a Python
+   string, so no escape sequences anywhere. */
+
+/* ---------- 1. Mobile/tablet nav links squeezed to 44px (P0) --
+   min-width:44 (fix 01) + default flex:0 1 auto in the scroll
+   row shrank every link to exactly 44px; Compare text (61px)
+   overlapped Topics. Links keep natural width and scroll. */
+@media(max-width:1100px){
+  header.nav nav a{flex:0 0 auto;min-width:44px}
+}
+
+/* ---------- 2. Brand lockup right edges flush ----------
+   Fix 06 tracking token (.24em, same specificity, later) beat
+   fix 01 (.18em): AI BRIEFS ran 5.97px past ALDEN desktop,
+   7.67px mobile. Measured in dist: desktop .18em = +0.02px
+   diff; mobile ALDEN is 20px/.16em so small needs .163em
+   (.16em = -0.25px, .18em = +1.72px). Trailing margin matches
+   the tracking so the box edge is the glyph edge. */
+header.nav .brand b{margin-right:-.14em}
+header.nav .brand small{letter-spacing:.18em;margin-right:-.18em}
+@media(max-width:640px){
+  header.nav .brand b{font-size:20px;letter-spacing:.16em;
+    margin-right:-.16em}
+  header.nav .brand small{letter-spacing:.163em;margin-right:-.163em}
+}
+
+/* ---------- 3. Hero stat columns: text starts align ----------
+   641-1180 2x2 grid: chips stretch to column width but text
+   stayed centred (23.25px / 16.86px rag at 1024) and chip
+   padding indented the shorter row by 2px. Flush left, no
+   inline padding, both rows share the column start. */
+@media(min-width:641px) and (max-width:1180px){
+  .hero .hero-stats .chip{justify-content:flex-start;
+    text-align:left;padding-inline:0}
+}
+
+/* ---------- 4. Tile / browse press feedback ----------
+   a.tile:active (fix 01) loses to .js .rv.in{transform:none}
+   on specificity, so tiles never pressed. Raise specificity;
+   browse restated the same way (dead at 360). Reduced-motion
+   kill restated at the raised specificity. */
+a.tile.rv:active,.wall-uniform a.tile:active{transform:scale(.99)}
+.browse a:active,.lane-hero .browse a:active{transform:scale(.99)}
+@media(prefers-reduced-motion:reduce){
+  a.tile.rv:active,.wall-uniform a.tile:active,
+  .browse a:active,.lane-hero .browse a:active{
+    transform:none!important}
+}
+
+/* ---------- 5. Footer lane arrow glyph (P0) ----------
+   Fix 03 wrote the arrow as a CSS escape inside a Python
+   string; dist rendered a control char + "92". Literal arrow
+   char, same selector/specificity as fix 03, later in file.
+   All other arrow props (margin, slide, colour) stay fix 03. */
+@media(min-width:641px){
+  .foot-panel .foot-lanes a::after{content:"→"}
+}
+
+/* ---------- 6. Footer small-width pills beat fix 06 (P0) -----
+   Fix 06 sets pill font-size:13px unconditionally at the same
+   specificity as fix 03 small tiers, and lands after it:
+   Cheatsheets clearance fell to 1.26px at 320. Raised
+   specificity (footer element) + tier guard widened
+   340 -> 355px (341-350 was the worst squeeze: 5.73px;
+   11px tier there measures 10.69px, 356-380 at 12px 8.23px). */
+@media(max-width:380px){
+  footer .foot-panel{padding:18px 14px}
+  footer .foot-panel .big{font-size:30px}
+  footer .foot-panel .foot-group nav a,
+  footer .foot-panel .foot-group.open nav a{
+    font-size:12px;padding:13px 8px 11px}
+  footer .foot-panel .foot-lanes a{padding:10px;gap:8px}
+  footer .foot-panel .foot-lanes .seal-letter{
+    width:30px;height:30px}
+}
+@media(max-width:355px){
+  footer .foot-panel{padding:18px 12px}
+  footer .foot-panel .big{font-size:26px}
+  footer .foot-panel .foot-groups{gap:0 4px}
+  footer .foot-panel .foot-group nav a,
+  footer .foot-panel .foot-group.open nav a{font-size:11px}
+  footer .foot-panel nav.foot-lanes{gap:6px}
+  footer .foot-panel .foot-lanes a{
+    gap:6px;padding:10px 8px;font-size:13px}
+  footer .foot-panel .foot-lanes .seal-letter{
+    width:26px;height:26px}
+}
+
+/* ---------- 7. Card title reserve: +5px descender pad -------
+   Reserve was calc(10px + N*1.18em) but a full title measures
+   5px more (padding-bottom from fix 01): row heights spread
+   4.97px, dek gap 14 vs 18.97. 15px base closes it. Keep
+   Reading cards keep their own higher-specificity reserve. */
+.card .card-title{min-height:calc(15px + 2*1.18em)}
+@media(max-width:520px){
+  .card .card-title{min-height:calc(15px + 3*1.18em)}
+}
+
+/* ---------- 8. Lane browse: 220px cap + full-width orphan ---
+   Fix 02 cap (repeat(3,minmax(0,220px))) lost to fix 06
+   count-aware 1fr columns: lane pills were 431px for 62-116px
+   labels. Raised specificity via :has. Mobile: odd last pill
+   (All Topics) spans both columns instead of stranding in the
+   left half with a void beside it; same for every browse row
+   (watch Dataset, data, search second row). Search 5-pill row
+   fills 5 columns instead of leaving a 6th empty column. */
+@media(min-width:1021px){
+  .lane-hero nav.browse:has(>a:nth-child(3):last-child){
+    grid-template-columns:repeat(3,minmax(0,220px));
+    justify-content:start}
+  nav.browse:has(>a:nth-child(5):last-child){
+    grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  .browse a:last-child:nth-child(odd){grid-column:1/-1}
+}
+
+/* ============================================================
+   9. FILTER PANELS: compact, no dead rows, count aligned.
+   Audit (dist, before): archive/tag mobile h160 with count
+   bottom-aligned under a 24px void; digests/watch count a
+   stray caption at 412 / plain row at 360 / 445px void at
+   1440; tries desktop count stranded on its own third row
+   (h226, 1024 h318 with search full-row); tq-status empty
+   row added 6px; home/lane bars padded 10-12px.
+   Model everywhere: label 11 + gap 3 + trigger 44 (mobile/
+   tablet) = 58px dd row; panel pad 8 mobile / 10 desktop;
+   count is a pill the same height as the trigger beside it,
+   Clear swaps into the count cell (zero shift).
+   ============================================================ */
+
+/* --- 9a. Dropdown menus paint above cards at <=860 (P0) ---
+   Fix 02 set the n3 bar position:static <=860, killing its
+   stacking context: menus painted behind transformed cards
+   and were unclickable. relative + z58 keeps the context and
+   still scrolls away. top:auto cancels the sticky offset
+   (73/76px) that would otherwise leave a void above the
+   panel. n2 (digests/watch) gets the same treatment instead
+   of sticking a tall panel under the nav. */
+@media(max-width:860px){
+  [data-filter-root] .fbar.fbar-select.fbar-n3,
+  [data-filter-root] .fbar.fbar-select.fbar-n2{
+    position:relative;top:auto;z-index:58;
+    max-height:none;overflow:visible}
+}
+[data-filter-root] .fbar-select:has(.dd.open),
+.db-filters:has(.dd.open){z-index:58}
+
+/* --- 9b. Compact dd internals + panel padding --- */
+[data-filter-root] .fbar.fbar-select,
+.fbar.fbar-btns{padding:10px}
+@media(max-width:860px){
+  [data-filter-root] .fbar.fbar-select{padding:8px;gap:6px}
+  .fbar-select .dd{gap:3px}
+  .fbar-select .dd-label{height:11px;line-height:11px}
+  [data-filter-root] .fbar-select .dd-btn{
+    height:44px;min-height:44px}
+}
+@media(max-width:640px){
+  .fbar.fbar-btns{padding:8px;gap:6px}
+}
+
+/* --- 9c. Archive / tag (n3): Verdict + count same row -----
+   Mobile grid stays "a b" / "c d": Lane+Cadence row, then
+   Verdict with the count pill right, same 44px height,
+   bottom-aligned to the Verdict trigger. Panel:
+   8 + 58 + 6 + 58 + 8 + 2 border = 140px (was 160). */
+@media(max-width:860px){
+  [data-filter-root] .fbar.fbar-select.fbar-n3>.filter-count,
+  [data-filter-root] .fbar.fbar-select.fbar-n3>[data-clear-filters]{
+    height:44px;min-height:44px;align-self:end;width:100%}
+}
+
+/* --- 9d. Digests / watch (n2): real count pill, no void ---
+   Desktop: same grid model as archive, slack distributed as
+   even gaps, count pill 19ch right-flush, Clear swaps in.
+   Mobile/tablet: dd pair row + full-width count pill row
+   (h126 at 412, was stray caption in the label row / plain
+   text row at 360). Count never absolute, never plain text. */
+[data-filter-root] .fbar.fbar-select.fbar-n2{
+  display:grid;align-items:end;gap:8px;justify-content:space-between;
+  grid-template-columns:repeat(2,minmax(0,360px)) 19ch;
+  grid-template-areas:"a b c"}
+[data-filter-root] .fbar.fbar-select.fbar-n2>.dd:nth-child(1){
+  grid-area:a}
+[data-filter-root] .fbar.fbar-select.fbar-n2>.dd:nth-child(2){
+  grid-area:b}
+[data-filter-root] .fbar.fbar-select.fbar-n2>.filter-count,
+[data-filter-root] .fbar.fbar-select.fbar-n2>[data-clear-filters]{
+  grid-area:c;align-self:end;width:100%;margin-left:0;
+  height:48px;min-height:48px}
+[data-filter-root] .fbar.fbar-select.fbar-n2>.filter-count{
+  position:static;display:flex;align-items:center;
+  justify-content:center;padding:8px 14px;
+  border:1px solid var(--line);border-radius:999px;background:none;
+  font-size:13px;font-weight:600;color:var(--ash);
+  white-space:nowrap;font-variant-numeric:tabular-nums}
+[data-filter-root] .fbar.fbar-select:has(>[data-clear-filters]:not([hidden]))
+  >.filter-count{visibility:hidden}
+@media(max-width:860px){
+  [data-filter-root] .fbar.fbar-select.fbar-n2{
+    grid-template-columns:1fr 1fr;grid-template-areas:"a b" "c c";
+    justify-content:stretch;gap:6px}
+  [data-filter-root] .fbar.fbar-select.fbar-n2>.filter-count,
+  [data-filter-root] .fbar.fbar-select.fbar-n2>[data-clear-filters]{
+    height:44px;min-height:44px}
+}
+
+/* --- 9e. Tries db-filters: two rows desktop, count in-row --
+   Before: search label spanned the full 4-col row at 1024
+   (span-4 rule from the 12-col context) and count sat alone
+   on row 3 at 1440. Explicit placement per breakpoint;
+   Clear overlays the count cell, count hides while Clear
+   shows. Desktop h226 -> 166, 1024 h318 -> 242. */
+.db-filters{padding:10px;gap:8px}
+.db-filters>button.clear-btn{height:48px;min-height:48px;width:100%}
+.db-filters:has(>[data-db-clear]:not([hidden]))>p.db-count{
+  visibility:hidden}
+@media(min-width:1150px){
+  .db-filters{grid-template-columns:repeat(12,minmax(0,1fr))}
+  .db-filters>label:nth-child(1){grid-column:span 4}
+  .db-filters>div.dd:nth-child(2),.db-filters>div.dd:nth-child(3),
+  .db-filters>div.dd:nth-child(4),.db-filters>div.dd:nth-child(5){
+    grid-column:span 2}
+  .db-filters>div.dd:nth-child(6),.db-filters>div.dd:nth-child(7),
+  .db-filters>div.dd:nth-child(8){grid-column:span 3}
+  .db-filters>p.db-count,.db-filters>button.clear-btn{
+    grid-column:10/13;grid-row:2;align-self:end}
+}
+@media(min-width:900px) and (max-width:1149px){
+  .db-filters{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .db-filters>label:nth-child(1){grid-column:span 2}
+  .db-filters>div.dd:nth-child(n+2){grid-column:span 1}
+  .db-filters>div.dd:nth-child(8){grid-column:span 2}
+  .db-filters>p.db-count,.db-filters>button.clear-btn{
+    grid-column:3/5;grid-row:3;align-self:end}
+}
+@media(min-width:761px) and (max-width:899px){
+  .db-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .db-filters>label:nth-child(1){grid-column:span 2}
+  .db-filters>div.dd:nth-child(n+2){grid-column:span 1}
+  .db-filters>p.db-count,.db-filters>button.clear-btn{
+    grid-column:1/-1;grid-row:4;align-self:end}
+}
+@media(max-width:760px){
+  .db-filters{padding:8px;gap:6px}
+  .db-filters>label:first-child{gap:3px;font-size:11px;line-height:11px}
+  .db-filters .dd{gap:3px}
+  .db-filters .dd-label{height:11px;line-height:11px}
+  .db-filters .dd-btn{height:44px;min-height:44px}
+  .db-filters input[type=search]{height:44px;min-height:44px}
+  .db-filters>p.db-count{
+    grid-column:2;grid-row:5;height:44px;min-height:44px}
+  .db-filters>button.clear-btn{
+    grid-column:2;grid-row:5;height:44px;min-height:44px}
+}
+
+/* --- 9f. Empty status rows reserve nothing ---
+   tq-status:empty still created a grid row + gap (6px dead
+   under every tries/watch action bar); search status
+   reserved a line + margins before any typing. */
+.tq-bar .tq-status:empty{display:none}
+.search-status:empty{min-height:0;margin:0}
+
 """
 
 # ---------------------------------------------------------------- URLs
@@ -10745,7 +11233,7 @@ def build_into(out, articles, source_hashes=None):
 </div></div>
 <div class="wrap"><div class="art-layout">
 <article class="prose lane-{a['lane']}">{body_html}{tags_html}</article>
-<aside class="side">{dash}{toc_html}{picks_html}{same_html}</aside>{pager}
+<aside class="side"><div class="side-sticky">{dash}{toc_html}</div>{picks_html}{same_html}</aside>{pager}
 </div>{more}</div>"""
         (out / "articles" / f"{a['slug']}.html").write_text(page(
             str(a["title"]), body, color, f"feeds/{a['lane']}.xml",
@@ -12200,6 +12688,8 @@ def build_into(out, articles, source_hashes=None):
                     "That page is not in the brief. Search it, or "
                     "start from the latest volumes.", "失",
                     art=articles[0] if articles else None, comp="gate",
+                    stats=[(len(articles), "briefs"),
+                           (len(tag_counts), "topics"), (4, "lanes")],
                     crumbs=('<nav class="crumbs" aria-label="Breadcrumb">'
                             '<span>404</span><span aria-hidden="true">·'
                             '</span><span>Not Found</span></nav>'))
