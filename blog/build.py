@@ -4656,6 +4656,13 @@ a.tile.rv:active,.wall-uniform a.tile:active{transform:scale(.99)}
 .tq-bar .tq-status:empty{display:none}
 .search-status:empty{min-height:0;margin:0}
 
+
+/* pass20 loop4: tries filtered dead cell + article slit */
+@media(min-width:1150px){form.db-filters>p.db-count,form.db-filters>button.clear-btn{grid-column:10/13;grid-row:2;align-self:end}}
+@media(min-width:900px) and (max-width:1149px){form.db-filters>p.db-count,form.db-filters>button.clear-btn{grid-column:3/5;grid-row:3;align-self:end}}
+@media(min-width:761px) and (max-width:899px){form.db-filters>p.db-count,form.db-filters>button.clear-btn{grid-column:1/-1;grid-row:4;align-self:end}}
+.side>.side-sticky{background:var(--void)}
+
 """
 
 # ---------------------------------------------------------------- URLs
