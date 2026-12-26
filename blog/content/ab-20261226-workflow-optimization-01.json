@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "ab-20261226-workflow-optimization-01",
+  "slug": "router-should-beat-lottery",
+  "source_file": "2026-12-26-workflow-optimization.md",
+  "title": "A router should beat a lottery first",
+  "date": "2026-12-26",
+  "lane": "workflow-optimization",
+  "cadence": "daily",
+  "scale": "quiet",
+  "tags": [
+    "token-cost",
+    "evals",
+    "coding-agents"
+  ],
+  "aliases": [
+    "2026-12-26-workflow-optimization",
+    "2026-12-26/workflow-optimization",
+    "router-should-beat-lottery"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 1,
+    "skip": 6
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Lottery baseline for routers",
+      "effort": "15 min",
+      "evidence": "measured study"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "11.42 billion token year",
+      "effort": "5 min",
+      "evidence": "measured study",
+      "trigger": "Promote when a second year-scale log replicates the split."
+    }
+  ],
+  "skips_count": 6,
+  "score": {
+    "final": 70.75,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-26",
+    "resolved_via_alias": "workflow-optimization",
+    "scores_csv_line": 196,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "c981f3a0098744c62d357d510a777b1309762360ec94134279f7e19516cefc0a"
+}

@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "ab-20261226-design-ui-agents-01",
+  "slug": "inspector-catches-contrast-without-axe",
+  "source_file": "2026-12-26-design-ui-agents.md",
+  "title": "Inspector catches contrast without axe",
+  "date": "2026-12-26",
+  "lane": "design-ui-agents",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "ui-craft",
+    "design-ui",
+    "agent-skills"
+  ],
+  "aliases": [
+    "2026-12-26-design-ui-agents",
+    "2026-12-26/design-ui-agents",
+    "inspector-catches-contrast-without-axe"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 2,
+    "skip": 8
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "UX/UI Studio inspector",
+      "effort": "15 min",
+      "evidence": "measured"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "TentUI",
+      "effort": "1 hour",
+      "evidence": "vendor",
+      "trigger": "Promote after licence terms and one throwaway install."
+    },
+    {
+      "rank": 3,
+      "name": "Dotfizz",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "Promote when MCP output shape and pricing are documented."
+    }
+  ],
+  "skips_count": 8,
+  "score": {
+    "final": 78,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-26",
+    "resolved_via_alias": "inspector-catches-contrast-without-axe",
+    "scores_csv_line": 195,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "763271efd0d9b3da1673e9892b398b91004202d3b86f8746f606bb485200e02d"
+}

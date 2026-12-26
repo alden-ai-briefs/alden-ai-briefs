@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "ab-20261226-claude-code-agents-01",
+  "slug": "code-decides-done-guard-misses-named",
+  "source_file": "2026-12-26-claude-code-agents.md",
+  "title": "Code decides done, guard misses named",
+  "date": "2026-12-26",
+  "lane": "claude-code-agents",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "agents",
+    "claude-code",
+    "orchestration",
+    "open-source"
+  ],
+  "aliases": [
+    "2026-12-26-claude-code-agents",
+    "2026-12-26/claude-code-agents",
+    "code-decides-done-guard-misses-named"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 4,
+    "skip": 9
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Software-factory",
+      "effort": "15 min",
+      "evidence": "sandbox-tested repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "Alma",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote at a formal release or relay security review."
+    },
+    {
+      "rank": 3,
+      "name": "Ling-Harness",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote when permissions ship or an independent long-horizon eval lands."
+    },
+    {
+      "rank": 4,
+      "name": "Trama",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote on signed installers or a plugin-only mode."
+    },
+    {
+      "rank": 5,
+      "name": "Qwen Bun AOT preview",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "Promote when the build leaves preview with measured numbers."
+    }
+  ],
+  "skips_count": 9,
+  "score": {
+    "final": 73.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-26",
+    "resolved_via_alias": "code-decides-done-guard-misses-named",
+    "scores_csv_line": 197,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "b4296faef2da4330b5eccbcbf4d11a02a0233bb66b485097c4e8e1fc2e059b8f"
+}

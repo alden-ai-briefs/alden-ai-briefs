@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "ab-20261226-skills-plugins-mcp-01",
+  "slug": "git-mcp-credential-leak-again",
+  "source_file": "2026-12-26-skills-plugins-mcp.md",
+  "title": "A second credential leak in the git MCP server",
+  "date": "2026-12-26",
+  "lane": "skills-plugins-mcp",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "mcp-tools",
+    "mcp",
+    "security",
+    "plugins"
+  ],
+  "aliases": [
+    "2026-12-26-skills-plugins-mcp",
+    "2026-12-26/skills-plugins-mcp",
+    "git-mcp-credential-leak-again"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 4,
+    "skip": 3
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "mcp-server-git",
+      "effort": "5 min",
+      "evidence": "primary docs/changelog"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "Haltwing",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote after independent review and a scan-only test."
+    },
+    {
+      "rank": 3,
+      "name": "Engrava MCP",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote when proactive storing defaults off or a credential check ships."
+    },
+    {
+      "rank": 4,
+      "name": "Dify plugin",
+      "effort": "1 hour",
+      "evidence": "primary docs/changelog",
+      "trigger": "Promote when it leaves beta."
+    },
+    {
+      "rank": 5,
+      "name": "tree-sitting",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote after a sandboxed grep comparison."
+    }
+  ],
+  "skips_count": 3,
+  "score": {
+    "final": 68,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-26",
+    "resolved_via_alias": "git-mcp-credential-leak-again",
+    "scores_csv_line": 194,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "0d6ef7913f25edd3c608791df2a60f63b2ad1f6f50540c065e2abd1cd94db669"
+}
