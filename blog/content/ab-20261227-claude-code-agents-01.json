@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "ab-20261227-claude-code-agents-01",
+  "slug": "leaderless-teams-unproven-installs",
+  "source_file": "2026-12-27-claude-code-agents.md",
+  "title": "Leaderless teams, unproven installs",
+  "date": "2026-12-27",
+  "lane": "claude-code-agents",
+  "cadence": "daily",
+  "scale": "watch-only",
+  "tags": [
+    "agents",
+    "orchestration",
+    "coding-agents",
+    "open-source"
+  ],
+  "aliases": [
+    "2026-12-27-claude-code-agents",
+    "2026-12-27/claude-code-agents",
+    "leaderless-teams-unproven-installs"
+  ],
+  "verdicts": {
+    "try": 0,
+    "watch": 4,
+    "skip": 6
+  },
+  "tries": [],
+  "watches": [
+    {
+      "rank": 1,
+      "name": "Agensh 1.5",
+      "effort": "commitment",
+      "evidence": "repo",
+      "trigger": "Promote on reproduction."
+    },
+    {
+      "rank": 2,
+      "name": "HeyAnurAI agents",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote on Linux."
+    },
+    {
+      "rank": 3,
+      "name": "Rex-agent",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote beyond Rex."
+    },
+    {
+      "rank": 4,
+      "name": "Qwen Code 0.32.0",
+      "effort": "half-day",
+      "evidence": "vendor",
+      "trigger": "Promote past experimental."
+    }
+  ],
+  "skips_count": 6,
+  "score": {
+    "final": 65.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-27",
+    "resolved_via_alias": "leaderless-teams-unproven-installs",
+    "scores_csv_line": 198,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "6aa59e7e80fe87b260fd91eaefb3b075066819a243524619b9fb036ef211ac0c"
+}

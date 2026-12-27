@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "ab-20261227-skills-plugins-mcp-01",
+  "slug": "exact-version-checks-miss-dependency-tree",
+  "source_file": "2026-12-27-skills-plugins-mcp.md",
+  "title": "Exact-version checks miss the dependency tree",
+  "date": "2026-12-27",
+  "lane": "skills-plugins-mcp",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "mcp-tools",
+    "mcp",
+    "security",
+    "plugins"
+  ],
+  "aliases": [
+    "2026-12-27-skills-plugins-mcp",
+    "2026-12-27/skills-plugins-mcp",
+    "exact-version-checks-miss-dependency-tree"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 4,
+    "skip": 5
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Factorium MCP Supply Chain Check",
+      "effort": "5 min",
+      "evidence": "primary docs/changelog"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "Automata",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote after independent review or a read-only trial on a non-sensitive account."
+    },
+    {
+      "rank": 3,
+      "name": "OSV-Scanner-MCP",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote after a sandboxed scan with checked coverage."
+    },
+    {
+      "rank": 4,
+      "name": "RemoteArc",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote after independent review and safer pairing defaults."
+    },
+    {
+      "rank": 5,
+      "name": "Production Readiness Inspector",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote when source or independent review appears."
+    }
+  ],
+  "skips_count": 5,
+  "score": {
+    "final": 72.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-27",
+    "resolved_via_alias": "exact-version-checks-miss-dependency-tree",
+    "scores_csv_line": 200,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "04583cbe8450f566ee884832931eb2ddc04cfe9abae684baadcbce6e9cd90319"
+}

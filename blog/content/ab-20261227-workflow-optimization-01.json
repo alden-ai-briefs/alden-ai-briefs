@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "ab-20261227-workflow-optimization-01",
+  "slug": "sonnet-quota-third-not-half",
+  "source_file": "2026-12-27-workflow-optimization.md",
+  "title": "Sonnet saves quota by a third, not half",
+  "date": "2026-12-27",
+  "lane": "workflow-optimization",
+  "cadence": "daily",
+  "scale": "quiet",
+  "tags": [
+    "token-cost",
+    "context",
+    "claude-code"
+  ],
+  "aliases": [
+    "2026-12-27-workflow-optimization",
+    "2026-12-27/workflow-optimization",
+    "sonnet-quota-third-not-half"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 1,
+    "skip": 8
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Weekly quota weights",
+      "effort": "5 min",
+      "evidence": "measured study"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "72-task cost log",
+      "effort": "15 min",
+      "evidence": "measured study",
+      "trigger": "Promote when a same-task comparison appears."
+    }
+  ],
+  "skips_count": 8,
+  "score": {
+    "final": 74,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-27",
+    "resolved_via_alias": "sonnet-quota-third-not-half",
+    "scores_csv_line": 199,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "d1905de2e78052d17ab139746ae9476cb4dde65b650c560180bab6ad53d64367"
+}

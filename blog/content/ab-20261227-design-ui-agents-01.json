@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "ab-20261227-design-ui-agents-01",
+  "slug": "no-tested-try-five-watches",
+  "source_file": "2026-12-27-design-ui-agents.md",
+  "title": "No tested try: five watches hold",
+  "date": "2026-12-27",
+  "lane": "design-ui-agents",
+  "cadence": "daily",
+  "scale": "watch-only",
+  "tags": [
+    "ui-craft",
+    "design-ui",
+    "agent-skills"
+  ],
+  "aliases": [
+    "2026-12-27-design-ui-agents",
+    "2026-12-27/design-ui-agents",
+    "no-tested-try-five-watches"
+  ],
+  "verdicts": {
+    "try": 0,
+    "watch": 5,
+    "skip": 9
+  },
+  "tries": [],
+  "watches": [
+    {
+      "rank": 1,
+      "name": "ai-design-check",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote after a planted-fault run."
+    },
+    {
+      "rank": 2,
+      "name": "Unmistakable",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote after a planted-fault run."
+    },
+    {
+      "rank": 3,
+      "name": "Astryx",
+      "effort": "half-day",
+      "evidence": "repo",
+      "trigger": "Promote at stable."
+    },
+    {
+      "rank": 4,
+      "name": "ui-ux-auditor",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote after a planted-fault probe."
+    },
+    {
+      "rank": 5,
+      "name": "Arbokui/Gelatin UI",
+      "effort": "1 hour",
+      "evidence": "aggregator",
+      "trigger": "Promote after one throwaway install."
+    }
+  ],
+  "skips_count": 9,
+  "score": {
+    "final": 62.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-27",
+    "resolved_via_alias": "design-ui-agents",
+    "scores_csv_line": 201,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "e2ff8ed2ccc5d6b8ad091745ff1dbabcc77168ccd6e4e0fcd9a9850b8b47801b"
+}
