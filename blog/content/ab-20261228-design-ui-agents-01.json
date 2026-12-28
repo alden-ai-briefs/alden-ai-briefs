@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "ab-20261228-design-ui-agents-01",
+  "slug": "token-drift-scripts-pass-planted-faults",
+  "source_file": "2026-12-28-design-ui-agents.md",
+  "title": "Token-drift scripts pass their planted faults",
+  "date": "2026-12-28",
+  "lane": "design-ui-agents",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "ui-craft",
+    "design-ui",
+    "agent-skills"
+  ],
+  "aliases": [
+    "2026-12-28-design-ui-agents",
+    "2026-12-28/design-ui-agents",
+    "token-drift-scripts-pass-planted-faults"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 4,
+    "skip": 8
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Ralpberry scripts",
+      "effort": "15 min",
+      "evidence": "repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "Design Engine",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote when its core scanner runs on a planted-fault page."
+    },
+    {
+      "rank": 3,
+      "name": "editorcn TOC",
+      "effort": "1 hour",
+      "evidence": "vendor",
+      "trigger": "Promote when a product needs a rich-text editor outline."
+    },
+    {
+      "rank": 4,
+      "name": "21st MCP",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote when free-tier caps appear on the primary page."
+    },
+    {
+      "rank": 5,
+      "name": "Shadcn Studio v1.16",
+      "effort": "1 hour",
+      "evidence": "vendor",
+      "trigger": "Promote after terms are read and one component installs cleanly."
+    }
+  ],
+  "skips_count": 8,
+  "score": {
+    "final": 69,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-28",
+    "resolved_via_alias": "token-drift-scripts-pass-planted-faults",
+    "scores_csv_line": 209,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "884b7c745c8ee5dd87a6eb1d5fcb45314a411a126926c9d5a9f0e5b481810efa"
+}

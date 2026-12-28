@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "id": "ab-20261227-workflow-optimization-02",
+  "slug": "meter-was-wrong-first-weekly",
+  "source_file": "2026-12-27-weekly-workflow-optimization.md",
+  "title": "The meter was wrong first",
+  "date": "2026-12-27",
+  "lane": "workflow-optimization",
+  "cadence": "weekly",
+  "scale": "weekly",
+  "tags": [
+    "token-cost",
+    "context",
+    "papers",
+    "evals"
+  ],
+  "aliases": [
+    "2026-12-27-weekly-workflow-optimization",
+    "meter-was-wrong-first-weekly"
+  ],
+  "verdicts": {
+    "try": 5,
+    "watch": 8,
+    "skip": 12
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Audit the cost meter (PC Place)",
+      "effort": "15 min",
+      "evidence": "measured study, sandbox-tested"
+    },
+    {
+      "rank": 2,
+      "name": "Protect cache reads (Context Has a Price)",
+      "effort": "15 min",
+      "evidence": "measured study"
+    },
+    {
+      "rank": 3,
+      "name": "Set effort on purpose",
+      "effort": "5 min",
+      "evidence": "measured study, sandbox-tested"
+    },
+    {
+      "rank": 4,
+      "name": "Lottery baseline for routers (Folkbench)",
+      "effort": "15 min",
+      "evidence": "measured study, sandbox-tested"
+    },
+    {
+      "rank": 5,
+      "name": "Cost per merged PR",
+      "effort": "1 hour",
+      "evidence": "measured study, sandbox-tested"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 6,
+      "name": "Code Mode for counts",
+      "effort": "15 min",
+      "evidence": "measured study",
+      "trigger": "Promote when edit tasks save at count-task rates."
+    },
+    {
+      "rank": 7,
+      "name": "Advisor shutoff decision",
+      "effort": "5 min",
+      "evidence": "primary docs",
+      "trigger": "Promote to a decision before that date if advisor routing is in use."
+    },
+    {
+      "rank": 8,
+      "name": "SpannerCG code graph",
+      "effort": "1 hour",
+      "evidence": "measured study",
+      "trigger": "Promote when that failure is fixed and retested."
+    },
+    {
+      "rank": 9,
+      "name": "Additional agents",
+      "effort": "1 hour",
+      "evidence": "measured study",
+      "trigger": "Promote when full-text cost tables appear."
+    },
+    {
+      "rank": 10,
+      "name": "Agentic-Grep ranking",
+      "effort": "unknown until docs checked",
+      "evidence": "measured study",
+      "trigger": "Promote when per-benchmark counts and models publish."
+    },
+    {
+      "rank": 11,
+      "name": "Air Router saving claim",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "Promote when an independent whole-task test appears."
+    },
+    {
+      "rank": 12,
+      "name": "Frames cache-write share",
+      "effort": "15 min",
+      "evidence": "measured study",
+      "trigger": "Promote when a second workspace replicates write-share dominance."
+    },
+    {
+      "rank": 13,
+      "name": "Per-task cost tail",
+      "effort": "15 min",
+      "evidence": "measured study",
+      "trigger": "Promote when a second week lands."
+    }
+  ],
+  "skips_count": 12,
+  "score": {
+    "final": 79,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-27",
+    "resolved_via_alias": "meter-was-wrong-first-weekly",
+    "scores_csv_line": 202,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "5924cf75295036da9b4ab4bd865970820505fc5f10053efe0df9b61dd6db8ae2"
+}

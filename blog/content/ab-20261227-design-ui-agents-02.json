@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "id": "ab-20261227-design-ui-agents-02",
+  "slug": "two-tested-checkers-top-week-weekly",
+  "source_file": "2026-12-27-weekly-design-ui-agents.md",
+  "title": "Two tested checkers top the week",
+  "date": "2026-12-27",
+  "lane": "design-ui-agents",
+  "cadence": "weekly",
+  "scale": "weekly",
+  "tags": [
+    "ui-craft",
+    "design-ui",
+    "agent-skills"
+  ],
+  "aliases": [
+    "2026-12-27-weekly-design-ui-agents",
+    "two-tested-checkers-top-week-weekly"
+  ],
+  "verdicts": {
+    "try": 4,
+    "watch": 8,
+    "skip": 12
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "UX/UI Studio inspector",
+      "effort": "15 min",
+      "evidence": "repo, inspector tested in sandbox"
+    },
+    {
+      "rank": 2,
+      "name": "Design Skill checker",
+      "effort": "15 min",
+      "evidence": "repo, checker tested in sandbox"
+    },
+    {
+      "rank": 3,
+      "name": "No Slop UI",
+      "effort": "15 min",
+      "evidence": "repo"
+    },
+    {
+      "rank": 4,
+      "name": "Elyx",
+      "effort": "1 hour",
+      "evidence": "vendor"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 5,
+      "name": "ai-design-check",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote when a sandbox run on planted faults is cleared."
+    },
+    {
+      "rank": 6,
+      "name": "Achander a11y-toolkit",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "Promote when a planted-fault audit runs in a sandbox."
+    },
+    {
+      "rank": 7,
+      "name": "Unmistakable",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote when its fixture claims reproduce in a sandbox."
+    },
+    {
+      "rank": 8,
+      "name": "Meta Astryx",
+      "effort": "commitment",
+      "evidence": "repo",
+      "trigger": "Beta status and React 19 plus StyleX peers cap it; promote at stable release."
+    },
+    {
+      "rank": 9,
+      "name": "Arc UI v2",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote at a first release or a no-Tailwind React need."
+    },
+    {
+      "rank": 10,
+      "name": "Create UI 2.0",
+      "effort": "1 hour",
+      "evidence": "vendor",
+      "trigger": "Promote when 2.0 ships stable."
+    },
+    {
+      "rank": 11,
+      "name": "TentUI",
+      "effort": "1 hour",
+      "evidence": "vendor",
+      "trigger": "Promote after licence terms are read and one component installs cleanly."
+    },
+    {
+      "rank": 12,
+      "name": "Open UI",
+      "effort": "5 min",
+      "evidence": "repo",
+      "trigger": "Treat it as a warning, not a source; promote only if provenance and reuse rights appear."
+    }
+  ],
+  "skips_count": 12,
+  "score": {
+    "final": 69,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-27",
+    "resolved_via_alias": "2026-12-27-weekly-design-ui-agents",
+    "scores_csv_line": 204,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "2d603307951bd53d6aef0e17aa8584429c3771e1ac3adfbf2df2079b2b9e0e4a"
+}

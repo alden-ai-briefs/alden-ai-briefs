@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "id": "ab-20261227-skills-plugins-mcp-02",
+  "slug": "gate-before-the-install-weekly",
+  "source_file": "2026-12-27-weekly-skills-plugins-mcp.md",
+  "title": "The gate moved before the install",
+  "date": "2026-12-27",
+  "lane": "skills-plugins-mcp",
+  "cadence": "weekly",
+  "scale": "weekly",
+  "tags": [
+    "mcp-tools",
+    "mcp",
+    "agent-skills",
+    "security"
+  ],
+  "aliases": [
+    "2026-12-27-weekly-skills-plugins-mcp",
+    "gate-before-the-install-weekly"
+  ],
+  "verdicts": {
+    "try": 9,
+    "watch": 20,
+    "skip": 29
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Factorium MCP Supply Chain Check",
+      "effort": "5 min",
+      "evidence": "primary page, sandbox-tested"
+    },
+    {
+      "rank": 2,
+      "name": "whocanread",
+      "effort": "15 min",
+      "evidence": "repo, sandbox-tested"
+    },
+    {
+      "rank": 3,
+      "name": "SessionDoctor 0.2.3",
+      "effort": "15 min",
+      "evidence": "repo, sandbox-tested"
+    },
+    {
+      "rank": 4,
+      "name": "SkillTotal 1.56.0",
+      "effort": "1 hour",
+      "evidence": "repo"
+    },
+    {
+      "rank": 5,
+      "name": "vercel-labs/skills v1.12.1",
+      "effort": "15 min",
+      "evidence": "primary changelog"
+    },
+    {
+      "rank": 6,
+      "name": "Wake 0.11.4",
+      "effort": "15 min",
+      "evidence": "repo, sandbox-tested"
+    },
+    {
+      "rank": 7,
+      "name": "Anthropic mcp-server-dev",
+      "effort": "15 min",
+      "evidence": "repo"
+    },
+    {
+      "rank": 8,
+      "name": "mcp-server-git 2026.12.25",
+      "effort": "5 min",
+      "evidence": "primary changelog"
+    },
+    {
+      "rank": 9,
+      "name": "GitHub MCP Server 2.4.2",
+      "effort": "15 min",
+      "evidence": "primary changelog"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 10,
+      "name": "CanaryCell 1.0.1",
+      "effort": "15 min",
+      "evidence": "primary page",
+      "trigger": "Attested release plus measured catch and false-positive rates"
+    },
+    {
+      "rank": 11,
+      "name": "SkillFoundry 0.5.0",
+      "effort": "commitment",
+      "evidence": "primary page",
+      "trigger": "Independent routing result, or bounded demo with misses counted"
+    },
+    {
+      "rank": 12,
+      "name": "agent-readiness-mcp 0.1.8",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Hand-checked audit, or score predicts fewer agent failures"
+    },
+    {
+      "rank": 13,
+      "name": "SkillSentry",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Published MCP release, or user prove-or-kill results"
+    },
+    {
+      "rank": 14,
+      "name": "Mario Radar",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Measured alert precision on real breaches"
+    },
+    {
+      "rank": 15,
+      "name": "Spring Tools 5.5",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "A Spring Boot project enters the setup"
+    },
+    {
+      "rank": 16,
+      "name": "claude-mem v17.20.1",
+      "effort": "15 min",
+      "evidence": "primary changelog",
+      "trigger": "Confirmed use, then redaction and false-match tests"
+    },
+    {
+      "rank": 17,
+      "name": "pdfctx",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Sandbox run counting wrong answers and citations"
+    },
+    {
+      "rank": 18,
+      "name": "get-mcp-found",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Repeated independent trials, or a server to publish"
+    },
+    {
+      "rank": 19,
+      "name": "openai/mcpfs",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Release binaries, or a catalog-token problem to solve"
+    },
+    {
+      "rank": 20,
+      "name": "skillhook 0.31.2",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Narrowed permission default or independent security review"
+    },
+    {
+      "rank": 21,
+      "name": "MonkeyTest beta",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Stable pinned MCP release, then fixture test"
+    },
+    {
+      "rank": 22,
+      "name": "Haltwing 0.2.1",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Independent review or adoption, then scan-only test"
+    },
+    {
+      "rank": 23,
+      "name": "Engrava MCP 0.8.2",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Proactive storing off by default, credential check shipped"
+    },
+    {
+      "rank": 24,
+      "name": "Dify plugin 1.21.1",
+      "effort": "1 hour",
+      "evidence": "primary changelog",
+      "trigger": "Plugin leaves beta, or a Dify workspace exists"
+    },
+    {
+      "rank": 25,
+      "name": "tree-sitting 0.10.5",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Sandboxed symbol answers beat grep on a known repo"
+    },
+    {
+      "rank": 26,
+      "name": "Automata v1.11.0",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Independent security review, or scoped read-only trial"
+    },
+    {
+      "rank": 27,
+      "name": "OSV-Scanner-MCP 0.27.6",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Sandboxed scan of a lockfile with known advisory"
+    },
+    {
+      "rank": 28,
+      "name": "RemoteArc",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Security review, pairing keeps editing off until chosen"
+    },
+    {
+      "rank": 29,
+      "name": "Production Readiness Inspector",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Checker source, independent review, or real adoption"
+    }
+  ],
+  "skips_count": 29,
+  "score": {
+    "final": 80.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-27",
+    "resolved_via_alias": "2026-12-27-weekly-skills-plugins-mcp",
+    "scores_csv_line": 205,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "c65cf386e707beffba638ff2736e5641be458f1f1de5dd4b26f056e4eb2d99e5"
+}

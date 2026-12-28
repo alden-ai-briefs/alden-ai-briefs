@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "id": "ab-20261227-claude-code-agents-02",
+  "slug": "defaults-moved-gates-held",
+  "source_file": "2026-12-27-weekly-claude-code-agents.md",
+  "title": "Defaults moved, gates held",
+  "date": "2026-12-27",
+  "lane": "claude-code-agents",
+  "cadence": "weekly",
+  "scale": "weekly",
+  "tags": [
+    "agents",
+    "claude-code",
+    "codex",
+    "models",
+    "orchestration"
+  ],
+  "aliases": [
+    "2026-12-27-weekly-claude-code-agents",
+    "defaults-moved-gates-held"
+  ],
+  "verdicts": {
+    "try": 4,
+    "watch": 10,
+    "skip": 10
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Claude Opus 5.6 and Sonnet 5.6",
+      "effort": "15 min",
+      "evidence": "vendor"
+    },
+    {
+      "rank": 2,
+      "name": "Codex 0.180.0",
+      "effort": "15 min",
+      "evidence": "primary changelog"
+    },
+    {
+      "rank": 3,
+      "name": "Software-factory code gate",
+      "effort": "15 min",
+      "evidence": "repo, sandbox-tested"
+    },
+    {
+      "rank": 4,
+      "name": "Claude Code session moves",
+      "effort": "5 min",
+      "evidence": "primary changelog"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 5,
+      "name": "Agensh 1.5",
+      "effort": "commitment",
+      "evidence": "measured vendor",
+      "trigger": "Independent run beats one agent at equal agent-hours"
+    },
+    {
+      "rank": 6,
+      "name": "Hermes Agent v1.1.0",
+      "effort": "half-day",
+      "evidence": "primary changelog",
+      "trigger": "Independent reports on per-tool permissions"
+    },
+    {
+      "rank": 7,
+      "name": "Tendly",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Security review covers the unsandboxed surface"
+    },
+    {
+      "rank": 8,
+      "name": "Alma",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "First formal release and relay review"
+    },
+    {
+      "rank": 9,
+      "name": "Perplexity for Engineering",
+      "effort": "1 hour",
+      "evidence": "vendor",
+      "trigger": "Trial route or independent harness comparison"
+    },
+    {
+      "rank": 10,
+      "name": "Replit acquires Cline",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "First post-acquisition release changes permissions"
+    },
+    {
+      "rank": 11,
+      "name": "Qwen Code 0.32.0",
+      "effort": "1 hour",
+      "evidence": "primary changelog",
+      "trigger": "Swarm runtime leaves experimental"
+    },
+    {
+      "rank": 12,
+      "name": "Ohmywired",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Tagged release and independent users"
+    },
+    {
+      "rank": 13,
+      "name": "Kimi K3.2 Flash",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "API opens with published rate limits"
+    },
+    {
+      "rank": 14,
+      "name": "OpenAI Voyager and GPT-Ada",
+      "effort": "unknown until docs checked",
+      "evidence": "vendor",
+      "trigger": "General Codex or API access with pricing"
+    }
+  ],
+  "skips_count": 10,
+  "score": {
+    "final": 75.25,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-27",
+    "resolved_via_alias": "defaults-moved-gates-held",
+    "scores_csv_line": 203,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "d6e2cf18e50f06ae63d61d132e02e51f36aa392c305ccea42b241f7b1ff7da51"
+}

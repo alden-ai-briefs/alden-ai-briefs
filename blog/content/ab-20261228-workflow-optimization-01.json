@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "ab-20261228-workflow-optimization-01",
+  "slug": "fresh-sessions-save-37",
+  "source_file": "2026-12-28-workflow-optimization.md",
+  "title": "Fresh sessions beat cheap helpers on cost",
+  "date": "2026-12-28",
+  "lane": "workflow-optimization",
+  "cadence": "daily",
+  "scale": "quiet",
+  "tags": [
+    "token-cost",
+    "context",
+    "claude-code"
+  ],
+  "aliases": [
+    "2026-12-28-workflow-optimization",
+    "2026-12-28/workflow-optimization",
+    "fresh-sessions-save-37"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 0,
+    "skip": 7
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Fresh session per task",
+      "effort": "5 min",
+      "evidence": "measured study"
+    },
+    {
+      "rank": 2,
+      "name": "Cache-read share audit",
+      "effort": "15 min",
+      "evidence": "measured study"
+    }
+  ],
+  "watches": [],
+  "skips_count": 7,
+  "score": {
+    "final": 72.75,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-28",
+    "resolved_via_alias": "fresh-sessions-save-37",
+    "scores_csv_line": 206,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "8f5f71ed88e194bd0d216d1d23f102ba874bd3aa75234b74c2445f8b9db9d156"
+}

@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "ab-20261228-claude-code-agents-01",
+  "slug": "twenty-agents-land-without-queue",
+  "source_file": "2026-12-28-claude-code-agents.md",
+  "title": "Twenty agents land without the queue",
+  "date": "2026-12-28",
+  "lane": "claude-code-agents",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "agents",
+    "orchestration",
+    "coding-agents",
+    "open-source"
+  ],
+  "aliases": [
+    "2026-12-28-claude-code-agents",
+    "2026-12-28/claude-code-agents",
+    "twenty-agents-land-without-queue"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 4,
+    "skip": 6
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Fit",
+      "effort": "1 hour",
+      "evidence": "repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "DeepSeek Harness 0.4.0-rc.1",
+      "effort": "half-day",
+      "evidence": "vendor",
+      "trigger": "Promote on stable 0.4.0 notes."
+    },
+    {
+      "rank": 3,
+      "name": "Qwen Code 0.33.1",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "Promote when Swarm leaves experimental status."
+    },
+    {
+      "rank": 4,
+      "name": "Hermes Agent 1.1.2",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "Promote on curated 1.2.0 notes."
+    },
+    {
+      "rank": 5,
+      "name": "Kimi Code 2.11.0",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "Promote when approval review leaves experimental status."
+    }
+  ],
+  "skips_count": 6,
+  "score": {
+    "final": 67.75,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-28",
+    "resolved_via_alias": "twenty-agents-land-without-queue",
+    "scores_csv_line": 208,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "92a5f00e9b70605ec783a84cc73d2a6cf80775424a3d56fc4ed2034e178b21d4"
+}

@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "ab-20261228-skills-plugins-mcp-01",
+  "slug": "lint-rule-file-before-agent-reads-it",
+  "source_file": "2026-12-28-skills-plugins-mcp.md",
+  "title": "Lint the rule file before the agent reads it",
+  "date": "2026-12-28",
+  "lane": "skills-plugins-mcp",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "skills-plugins",
+    "plugins",
+    "mcp",
+    "security"
+  ],
+  "aliases": [
+    "2026-12-28-skills-plugins-mcp",
+    "2026-12-28/skills-plugins-mcp",
+    "lint-rule-file-before-agent-reads-it"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 3,
+    "skip": 4
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "AgentRules and MCP Guard",
+      "effort": "15 min",
+      "evidence": "repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "Nauro",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote after a retrieval test on a real repo."
+    },
+    {
+      "rank": 3,
+      "name": "Coevon",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote after a checksummed package install or independent guard test."
+    },
+    {
+      "rank": 4,
+      "name": "Celesty",
+      "effort": "1 hour",
+      "evidence": "primary docs/changelog",
+      "trigger": "Promote when a mobile app exists to test against."
+    }
+  ],
+  "skips_count": 4,
+  "score": {
+    "final": 69,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-28",
+    "resolved_via_alias": "lint-rule-file-before-agent-reads-it",
+    "scores_csv_line": 207,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "094e834e4af5eb895a670479c6a39eb4c7f58a293f4d359dd575a02e075a7019"
+}
