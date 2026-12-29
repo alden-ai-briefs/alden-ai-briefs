@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "ab-20261229-workflow-optimization-01",
+  "slug": "bill-share-before-router",
+  "source_file": "2026-12-29-workflow-optimization.md",
+  "title": "Count bill share before building a router",
+  "date": "2026-12-29",
+  "lane": "workflow-optimization",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "token-cost",
+    "context",
+    "claude-code"
+  ],
+  "aliases": [
+    "2026-12-29-workflow-optimization",
+    "2026-12-29/workflow-optimization",
+    "bill-share-before-router"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 2,
+    "skip": 5
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Bill-share audit before routing",
+      "effort": "5 min",
+      "evidence": "measured study"
+    },
+    {
+      "rank": 2,
+      "name": "Cache-rewrite check",
+      "effort": "5 min",
+      "evidence": "measured study"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "OpenAI completion windows",
+      "effort": "1 hour",
+      "evidence": "vendor docs",
+      "trigger": "Promote when a coding harness exposes the window or the beta ends."
+    },
+    {
+      "rank": 4,
+      "name": "437M-token day audit",
+      "effort": "15 min",
+      "evidence": "measured study",
+      "trigger": "Promote when follow-up weeks show the fresh-session habit lowering usage."
+    }
+  ],
+  "skips_count": 5,
+  "score": {
+    "final": 79,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-29",
+    "resolved_via_alias": "bill-share-before-router",
+    "scores_csv_line": 210,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "b378e5a26d31673757faa6ab8167614d78f4b891b04326679db61b869a01b4ca"
+}

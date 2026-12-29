@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ab-20261229-design-ui-agents-01",
+  "slug": "no-tested-try-four-watches-dec-29",
+  "source_file": "2026-12-29-design-ui-agents.md",
+  "title": "No tested try: four watches hold",
+  "date": "2026-12-29",
+  "lane": "design-ui-agents",
+  "cadence": "daily",
+  "scale": "watch-only",
+  "tags": [
+    "ui-craft",
+    "design-ui",
+    "agent-skills"
+  ],
+  "aliases": [
+    "2026-12-29-design-ui-agents",
+    "2026-12-29/design-ui-agents",
+    "no-tested-try-four-watches-dec-29"
+  ],
+  "verdicts": {
+    "try": 0,
+    "watch": 4,
+    "skip": 9
+  },
+  "tries": [],
+  "watches": [
+    {
+      "rank": 1,
+      "name": "ai-slop-detector",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote after a planted-fault run."
+    },
+    {
+      "rank": 2,
+      "name": "ui-medic-skill",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote after a planted-fault run."
+    },
+    {
+      "rank": 3,
+      "name": "Magic UI MCP",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote after one throwaway install."
+    },
+    {
+      "rank": 4,
+      "name": "deslop-ui",
+      "effort": "5 min",
+      "evidence": "repo",
+      "trigger": "Promote when licence clarifies."
+    }
+  ],
+  "skips_count": 9,
+  "score": {
+    "final": 62,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind",
+    "scored_on": "2026-12-29",
+    "resolved_via_alias": "no-tested-try-four-watches-dec-29",
+    "scores_csv_line": 211,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "b0f6cdd81913fcd7a400b0aac0e8a0030a3722b016f4b0aa04dd7283b7c54674"
+}

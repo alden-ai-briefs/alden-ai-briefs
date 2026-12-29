@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ab-20261229-skills-plugins-mcp-01",
+  "slug": "decide-each-finding-not-whole-batch",
+  "source_file": "2026-12-29-skills-plugins-mcp.md",
+  "title": "Decide each finding, not the whole batch",
+  "date": "2026-12-29",
+  "lane": "skills-plugins-mcp",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "skills-plugins",
+    "plugins",
+    "mcp",
+    "security"
+  ],
+  "aliases": [
+    "2026-12-29-skills-plugins-mcp",
+    "2026-12-29/skills-plugins-mcp",
+    "decide-each-finding-not-whole-batch"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 2,
+    "skip": 4
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "triago",
+      "effort": "15 min",
+      "evidence": "repo"
+    },
+    {
+      "rank": 2,
+      "name": "codesurface",
+      "effort": "15 min",
+      "evidence": "repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "Local Skills MCP",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote when a client without native skills enters the setup."
+    },
+    {
+      "rank": 4,
+      "name": "chatvault-mcp",
+      "effort": "1 hour",
+      "evidence": "aggregator",
+      "trigger": "Promote when read-only enforcement is inspected in code."
+    }
+  ],
+  "skips_count": 4,
+  "score": {
+    "final": 69,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-29",
+    "resolved_via_alias": "decide-each-finding-not-whole-batch",
+    "scores_csv_line": 213,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "7cfaa32a40f65f1062f1ed7ddf7172bb5b8e7c335eb63bc39de0a333b3d7decb"
+}

@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "ab-20261229-claude-code-agents-01",
+  "slug": "harness-is-the-lever-now",
+  "source_file": "2026-12-29-claude-code-agents.md",
+  "title": "The harness is the lever now",
+  "date": "2026-12-29",
+  "lane": "claude-code-agents",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "agents",
+    "orchestration",
+    "coding-agents",
+    "open-source"
+  ],
+  "aliases": [
+    "2026-12-29-claude-code-agents",
+    "2026-12-29/claude-code-agents",
+    "harness-is-the-lever-now"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 4,
+    "skip": 2
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Harness2",
+      "effort": "1 hour",
+      "evidence": "repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "Mistral Vibe harness",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "Promote when Mistral publishes the harness breakdown."
+    },
+    {
+      "rank": 3,
+      "name": "Agent Exchange",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote on an independent Linux report."
+    },
+    {
+      "rank": 4,
+      "name": "LoopGuard",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote after a first release and independent loop test."
+    },
+    {
+      "rank": 5,
+      "name": "MemoWagon",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote on an independent repeat without that setup."
+    }
+  ],
+  "skips_count": 2,
+  "score": {
+    "final": 70.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-29",
+    "resolved_via_alias": "harness-is-the-lever-now",
+    "scores_csv_line": 212,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "4aeef4e8b49379ce449ba9078da96d4a31cc76a37e0f641bacf0aecd16fea1cd"
+}
