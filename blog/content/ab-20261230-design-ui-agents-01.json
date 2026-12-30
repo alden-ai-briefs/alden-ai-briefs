@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "ab-20261230-design-ui-agents-01",
+  "slug": "slop-checker-that-allows-exceptions-dec-30",
+  "source_file": "2026-12-30-design-ui-agents.md",
+  "title": "A slop checker that allows exceptions",
+  "date": "2026-12-30",
+  "lane": "design-ui-agents",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "ui-craft",
+    "design-ui",
+    "agent-skills"
+  ],
+  "aliases": [
+    "2026-12-30-design-ui-agents",
+    "2026-12-30/design-ui-agents",
+    "slop-checker-that-allows-exceptions-dec-30"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 4,
+    "skip": 10
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "nicohodt audit.py",
+      "effort": "15 min",
+      "evidence": "repo, script tested in sandbox"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "unslop-ui",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote when a checker script ships."
+    },
+    {
+      "rank": 3,
+      "name": "OpenFigma MCP",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote at stable 1.0."
+    },
+    {
+      "rank": 4,
+      "name": "Crystal",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote on Windows or Linux."
+    },
+    {
+      "rank": 5,
+      "name": "Prism Sweep",
+      "effort": "15 min",
+      "evidence": "vendor blog",
+      "trigger": "Promote when a hero needs parallax."
+    }
+  ],
+  "skips_count": 10,
+  "score": {
+    "final": 69,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-30",
+    "resolved_via_alias": "slop-checker-that-allows-exceptions-dec-30",
+    "scores_csv_line": 217,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "c92a5e8a545ac432b73ee31e0ca80fc32ee318061c7ad3c264d9886574816932"
+}

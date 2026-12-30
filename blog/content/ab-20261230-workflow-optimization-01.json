@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "ab-20261230-workflow-optimization-01",
+  "slug": "load-tools-early-cache-history",
+  "source_file": "2026-12-30-workflow-optimization.md",
+  "title": "Load tools early, or pay for history again",
+  "date": "2026-12-30",
+  "lane": "workflow-optimization",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "token-cost",
+    "context",
+    "claude-code"
+  ],
+  "aliases": [
+    "2026-12-30-workflow-optimization",
+    "2026-12-30/workflow-optimization",
+    "load-tools-early-cache-history"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 2,
+    "skip": 4
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Load tools early or defer them",
+      "effort": "15 min",
+      "evidence": "measured study"
+    },
+    {
+      "rank": 2,
+      "name": "tokenmeter session price",
+      "effort": "5 min",
+      "evidence": "measured study"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "TokenPilot eviction paper",
+      "effort": "1 hour",
+      "evidence": "primary",
+      "trigger": "Promote when full-text baselines and task scores are read."
+    },
+    {
+      "rank": 4,
+      "name": "Fleet re-read audit",
+      "effort": "15 min",
+      "evidence": "measured study",
+      "trigger": "Promote when post-change savings are measured, not replayed."
+    }
+  ],
+  "skips_count": 4,
+  "score": {
+    "final": 78,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-30",
+    "resolved_via_alias": "load-tools-early-cache-history",
+    "scores_csv_line": 215,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "dfb3dbf049b4402367db8a5865e609ba4fc2dbba643746a3bbf3a34d24957509"
+}

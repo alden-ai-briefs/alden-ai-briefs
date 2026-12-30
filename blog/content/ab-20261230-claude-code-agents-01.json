@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "ab-20261230-claude-code-agents-01",
+  "slug": "corrections-should-refuse-not-remind",
+  "source_file": "2026-12-30-claude-code-agents.md",
+  "title": "Corrections should refuse, not remind",
+  "date": "2026-12-30",
+  "lane": "claude-code-agents",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "agents",
+    "orchestration",
+    "coding-agents",
+    "open-source"
+  ],
+  "aliases": [
+    "2026-12-30-claude-code-agents",
+    "2026-12-30/claude-code-agents",
+    "corrections-should-refuse-not-remind"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 4,
+    "skip": 5
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "oncebitten",
+      "effort": "15 min",
+      "evidence": "repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "OpenCode 2.7.0",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "Promote on an independent long-run report."
+    },
+    {
+      "rank": 3,
+      "name": "Qwen Code 0.34.0",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "Promote on an independent Managed Git report."
+    },
+    {
+      "rank": 4,
+      "name": "AgentRun",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote on a non-vendor recovery report."
+    },
+    {
+      "rank": 5,
+      "name": "MyAgentRoam",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote when scheduling controls tighten."
+    }
+  ],
+  "skips_count": 5,
+  "score": {
+    "final": 72.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-30",
+    "resolved_via_alias": "corrections-should-refuse-not-remind",
+    "scores_csv_line": 214,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "cced9cee627b0c190a4cbd9c7c0c13b0c3b7da46b4a7982bc33553f5796562f4"
+}

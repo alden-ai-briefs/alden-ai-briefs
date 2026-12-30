@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "ab-20261230-skills-plugins-mcp-01",
+  "slug": "pin-tool-descriptions-not-just-package",
+  "source_file": "2026-12-30-skills-plugins-mcp.md",
+  "title": "Pin tool descriptions, not only the package",
+  "date": "2026-12-30",
+  "lane": "skills-plugins-mcp",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "mcp-tools",
+    "mcp",
+    "security",
+    "plugins"
+  ],
+  "aliases": [
+    "2026-12-30-skills-plugins-mcp",
+    "2026-12-30/skills-plugins-mcp",
+    "pin-tool-descriptions-not-just-package"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 4,
+    "skip": 3
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "PinMCP",
+      "effort": "15 min",
+      "evidence": "repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "repo-ready",
+      "effort": "5 min",
+      "evidence": "repo",
+      "trigger": "Promote when Tag payload detection ships."
+    },
+    {
+      "rank": 3,
+      "name": "MCP Eval",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "MCP Eval scores a server with a deterministic, read-only battery and promotes recurring session failures."
+    },
+    {
+      "rank": 4,
+      "name": "BreakMyApp",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote when a real local app run beats current browser checks."
+    },
+    {
+      "rank": 5,
+      "name": "vercel-labs/skills v1.13",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote when the settings are documented."
+    }
+  ],
+  "skips_count": 3,
+  "score": {
+    "final": 73,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-30",
+    "resolved_via_alias": "pin-tool-descriptions-not-just-package",
+    "scores_csv_line": 216,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "cbf6f407f22d04340af25a3c0b4ffb789e9286fbfe5be94aef510471bed018fd"
+}
