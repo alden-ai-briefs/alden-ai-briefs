@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ab-20261231-design-ui-agents-01",
+  "slug": "direction-first-proof-pending-dec-31",
+  "source_file": "2026-12-31-design-ui-agents.md",
+  "title": "Direction first, proof still pending",
+  "date": "2026-12-31",
+  "lane": "design-ui-agents",
+  "cadence": "daily",
+  "scale": "watch-only",
+  "tags": [
+    "ui-craft",
+    "design-ui",
+    "agent-skills"
+  ],
+  "aliases": [
+    "2026-12-31-design-ui-agents",
+    "2026-12-31/design-ui-agents",
+    "direction-first-proof-pending-dec-31"
+  ],
+  "verdicts": {
+    "try": 0,
+    "watch": 4,
+    "skip": 8
+  },
+  "tries": [],
+  "watches": [
+    {
+      "rank": 1,
+      "name": "Unparalleled",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote after a planted-fault run."
+    },
+    {
+      "rank": 2,
+      "name": "OpenDesign MCP",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote after a registry comparison."
+    },
+    {
+      "rank": 3,
+      "name": "unslop",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote when a checker ships."
+    },
+    {
+      "rank": 4,
+      "name": "Kokonut UI",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote after a throwaway install."
+    }
+  ],
+  "skips_count": 8,
+  "score": {
+    "final": 64.25,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-31",
+    "resolved_via_alias": "direction-first-proof-pending-dec-31",
+    "scores_csv_line": 218,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "15e5700c8eaa49b784b53d50f4a0ed5ce27aee97314401bdbf2f513b787a41cb"
+}

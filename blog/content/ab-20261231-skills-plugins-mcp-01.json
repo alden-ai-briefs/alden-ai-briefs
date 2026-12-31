@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "ab-20261231-skills-plugins-mcp-01",
+  "slug": "audit-mcp-access-before-granting-more",
+  "source_file": "2026-12-31-skills-plugins-mcp.md",
+  "title": "Audit MCP access before granting more",
+  "date": "2026-12-31",
+  "lane": "skills-plugins-mcp",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "mcp-tools",
+    "mcp",
+    "security",
+    "plugins"
+  ],
+  "aliases": [
+    "2026-12-31-skills-plugins-mcp",
+    "2026-12-31/skills-plugins-mcp",
+    "audit-mcp-access-before-granting-more"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 3,
+    "skip": 3
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "agent-access-review",
+      "effort": "15 min",
+      "evidence": "repo"
+    },
+    {
+      "rank": 2,
+      "name": "agent-stack-deploy",
+      "effort": "5 min",
+      "evidence": "repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "Sessionist",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote when pinned installs or stats-off defaults ship."
+    },
+    {
+      "rank": 4,
+      "name": "ffmpeg-skill",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote when a real video task lands in your setup."
+    },
+    {
+      "rank": 5,
+      "name": "Durmem",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote when self-hosting with user-held keys is documented."
+    }
+  ],
+  "skips_count": 3,
+  "score": {
+    "final": 72.75,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind",
+    "scored_on": "2026-12-31",
+    "resolved_via_alias": "audit-mcp-access-before-granting-more",
+    "scores_csv_line": 221,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": false
+  },
+  "content_sha256": "90a07982deeabd6039585229960e3cacad009b18933447a838371cb064280247"
+}

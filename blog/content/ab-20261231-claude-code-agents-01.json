@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "ab-20261231-claude-code-agents-01",
+  "slug": "claim-the-file-before-editing-it",
+  "source_file": "2026-12-31-claude-code-agents.md",
+  "title": "Claim the file before editing it",
+  "date": "2026-12-31",
+  "lane": "claude-code-agents",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "agents",
+    "orchestration",
+    "coding-agents",
+    "open-source"
+  ],
+  "aliases": [
+    "2026-12-31-claude-code-agents",
+    "2026-12-31/claude-code-agents",
+    "claim-the-file-before-editing-it"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 3,
+    "skip": 4
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "mx",
+      "effort": "15 min",
+      "evidence": "repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "Trail-code",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Shared sessions route through a relay that stores the key encrypted, so promote on an independent solo-use report."
+    },
+    {
+      "rank": 3,
+      "name": "Qwen Code 0.35.0",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "Promote when Swarm leaves experimental."
+    },
+    {
+      "rank": 4,
+      "name": "OpenCode native preview.11",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "Promote when the client leaves preview."
+    }
+  ],
+  "skips_count": 4,
+  "score": {
+    "final": 70,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-31",
+    "resolved_via_alias": "claim-the-file-before-editing-it",
+    "scores_csv_line": 220,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "7c75c3a0992349c0ef1212ea2091029dbfff90af431bbb99766e649804241d56"
+}

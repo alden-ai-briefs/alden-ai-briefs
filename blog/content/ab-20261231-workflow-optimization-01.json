@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "ab-20261231-workflow-optimization-01",
+  "slug": "five-minute-pause-rewrites-subagent",
+  "source_file": "2026-12-31-workflow-optimization.md",
+  "title": "A five-minute pause rewrites the subagent",
+  "date": "2026-12-31",
+  "lane": "workflow-optimization",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "token-cost",
+    "context",
+    "claude-code"
+  ],
+  "aliases": [
+    "2026-12-31-workflow-optimization",
+    "2026-12-31/workflow-optimization",
+    "five-minute-pause-rewrites-subagent"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 1,
+    "skip": 4
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Chunk waits under four minutes",
+      "effort": "15 min",
+      "evidence": "measured study"
+    },
+    {
+      "rank": 2,
+      "name": "Count switches, cap output",
+      "effort": "15 min",
+      "evidence": "measured study"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "subagent_tokens correction",
+      "effort": "5 min",
+      "evidence": "measured study",
+      "trigger": "Promote when vendor docs confirm the semantics."
+    }
+  ],
+  "skips_count": 4,
+  "score": {
+    "final": 79.25,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2026-12-31",
+    "resolved_via_alias": "five-minute-pause-rewrites-subagent",
+    "scores_csv_line": 219,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "a3b4c520688e0f93242c0489d4b6d76a4f75d94601eee343de31a1cc00e8538e"
+}
