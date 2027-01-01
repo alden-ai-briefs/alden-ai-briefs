@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "id": "ab-20270101-skills-plugins-mcp-02",
+  "slug": "extensions-december-vetting-beat-installs",
+  "source_file": "2027-01-01-monthly-skills-plugins-mcp.md",
+  "title": "Extensions in December: vetting beat new installs",
+  "date": "2027-01-01",
+  "lane": "skills-plugins-mcp",
+  "cadence": "monthly",
+  "scale": "monthly",
+  "tags": [
+    "mcp",
+    "agent-skills",
+    "security",
+    "plugins"
+  ],
+  "aliases": [
+    "2027-01-01-monthly-skills-plugins-mcp",
+    "extensions-december-vetting-beat-installs"
+  ],
+  "verdicts": {
+    "try": 6,
+    "watch": 4,
+    "skip": 5
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "PinMCP",
+      "effort": "15 min",
+      "evidence": "repo"
+    },
+    {
+      "rank": 2,
+      "name": "triago",
+      "effort": "15 min",
+      "evidence": "repo"
+    },
+    {
+      "rank": 3,
+      "name": "agent-access-review",
+      "effort": "5 min",
+      "evidence": "repo"
+    },
+    {
+      "rank": 4,
+      "name": "SkillTotal",
+      "effort": "1 hour",
+      "evidence": "repo"
+    },
+    {
+      "rank": 5,
+      "name": "Wake",
+      "effort": "15 min",
+      "evidence": "repo"
+    },
+    {
+      "rank": 6,
+      "name": "codesurface",
+      "effort": "15 min",
+      "evidence": "repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 7,
+      "name": "openai/mcpfs",
+      "effort": "half-day",
+      "evidence": "repo",
+      "trigger": "Promote when release binaries ship or a production-ready statement replaces the developer-demo warning."
+    },
+    {
+      "rank": 8,
+      "name": "Haltwing",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote after an independent review or adoption beyond 0 stars, then test scan-only first."
+    },
+    {
+      "rank": 9,
+      "name": "OSV-Scanner-MCP",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote after a sandboxed scan of a synthetic lockfile with a known advisory checks coverage claims."
+    },
+    {
+      "rank": 10,
+      "name": "Local Skills MCP",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote when a client without native skills enters the setup, or its check mode runs over existing folders."
+    }
+  ],
+  "skips_count": 5,
+  "score": {
+    "final": 69,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2027-01-01",
+    "resolved_via_alias": "extensions-december-vetting-beat-installs",
+    "scores_csv_line": 227,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "3866fc320743549bf41ee67feaa7653888db9e4bf3fede14250b0be29120dc53"
+}

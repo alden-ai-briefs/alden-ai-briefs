@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "id": "ab-20270101-design-ui-agents-02",
+  "slug": "checkers-beat-taste-skills-december",
+  "source_file": "2027-01-01-monthly-design-ui-agents.md",
+  "title": "Checkers beat taste skills in December",
+  "date": "2027-01-01",
+  "lane": "design-ui-agents",
+  "cadence": "monthly",
+  "scale": "monthly",
+  "tags": [
+    "ui-craft",
+    "design-ui",
+    "agent-skills"
+  ],
+  "aliases": [
+    "2027-01-01-monthly-design-ui-agents",
+    "checkers-beat-taste-skills-december"
+  ],
+  "verdicts": {
+    "try": 4,
+    "watch": 6,
+    "skip": 8
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Impeccable",
+      "effort": "15 min",
+      "evidence": "repo, detector tested in sandbox"
+    },
+    {
+      "rank": 2,
+      "name": "Design Skill checker",
+      "effort": "15 min",
+      "evidence": "repo, checker tested in sandbox"
+    },
+    {
+      "rank": 3,
+      "name": "UX/UI Studio inspector",
+      "effort": "15 min",
+      "evidence": "repo, inspector tested in sandbox"
+    },
+    {
+      "rank": 4,
+      "name": "Ordinary Interfaces",
+      "effort": "15 min",
+      "evidence": "repo, scripts tested in sandbox"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 5,
+      "name": "Ralpberry scripts",
+      "effort": "15 min",
+      "evidence": "repo, scripts tested in sandbox",
+      "trigger": "Promote when a setup needs standalone contrast math without a reviewer."
+    },
+    {
+      "rank": 6,
+      "name": "nicohodt audit.py",
+      "effort": "15 min",
+      "evidence": "repo, script tested in sandbox",
+      "trigger": "Promote when exception clauses matter more than rendered checks."
+    },
+    {
+      "rank": 7,
+      "name": "UI Craft detect",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote when a sandbox run on planted faults is cleared."
+    },
+    {
+      "rank": 8,
+      "name": "ai-design-check",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote when its scanner runs on planted faults."
+    },
+    {
+      "rank": 9,
+      "name": "Meta Astryx",
+      "effort": "commitment",
+      "evidence": "repo",
+      "trigger": "Promote at stable release, or when a React 19 product needs a system."
+    },
+    {
+      "rank": 10,
+      "name": "Taste Skill",
+      "effort": "15 min",
+      "evidence": "social, metadata only",
+      "trigger": "Primary evidence missing beyond metadata, so promote after a run on a real page."
+    }
+  ],
+  "skips_count": 8,
+  "score": {
+    "final": 74.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2027-01-01",
+    "resolved_via_alias": "checkers-beat-taste-skills-december",
+    "scores_csv_line": 226,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "64172f75eeb0abc902bbcfc132e2b5f3290547cbfb62564300be4c05aca8bd29"
+}

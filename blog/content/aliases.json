@@ -485,12 +485,26 @@
       "lane": "claude-code-agents",
       "cadence": "daily"
     },
+    "ab-20270101-claude-code-agents-02": {
+      "slug": "december-moved-the-gate",
+      "source": "2027-01-01-monthly-claude-code-agents.md",
+      "date": "2027-01-01",
+      "lane": "claude-code-agents",
+      "cadence": "monthly"
+    },
     "ab-20270101-design-ui-agents-01": {
       "slug": "diff-scoped-gates-unproven-jan-1",
       "source": "2027-01-01-design-ui-agents.md",
       "date": "2027-01-01",
       "lane": "design-ui-agents",
       "cadence": "daily"
+    },
+    "ab-20270101-design-ui-agents-02": {
+      "slug": "checkers-beat-taste-skills-december",
+      "source": "2027-01-01-monthly-design-ui-agents.md",
+      "date": "2027-01-01",
+      "lane": "design-ui-agents",
+      "cadence": "monthly"
     },
     "ab-20270101-skills-plugins-mcp-01": {
       "slug": "audit-agent-access-govern-sql",
@@ -499,12 +513,26 @@
       "lane": "skills-plugins-mcp",
       "cadence": "daily"
     },
+    "ab-20270101-skills-plugins-mcp-02": {
+      "slug": "extensions-december-vetting-beat-installs",
+      "source": "2027-01-01-monthly-skills-plugins-mcp.md",
+      "date": "2027-01-01",
+      "lane": "skills-plugins-mcp",
+      "cadence": "monthly"
+    },
     "ab-20270101-workflow-optimization-01": {
       "slug": "compact-line-nearly-doubles-bill",
       "source": "2027-01-01-workflow-optimization.md",
       "date": "2027-01-01",
       "lane": "workflow-optimization",
       "cadence": "daily"
+    },
+    "ab-20270101-workflow-optimization-02": {
+      "slug": "december-priced-the-cache",
+      "source": "2027-01-01-monthly-workflow-optimization.md",
+      "date": "2027-01-01",
+      "lane": "workflow-optimization",
+      "cadence": "monthly"
     }
   },
   "aliases": {
@@ -630,12 +658,12 @@
     "2026-12-31/workflow-optimization": "ab-20261231-workflow-optimization-01",
     "2027-01-01-claude-code-agents": "ab-20270101-claude-code-agents-01",
     "2027-01-01-design-ui-agents": "ab-20270101-design-ui-agents-01",
+    "2027-01-01-monthly-claude-code-agents": "ab-20270101-claude-code-agents-02",
+    "2027-01-01-monthly-design-ui-agents": "ab-20270101-design-ui-agents-02",
+    "2027-01-01-monthly-skills-plugins-mcp": "ab-20270101-skills-plugins-mcp-02",
+    "2027-01-01-monthly-workflow-optimization": "ab-20270101-workflow-optimization-02",
     "2027-01-01-skills-plugins-mcp": "ab-20270101-skills-plugins-mcp-01",
     "2027-01-01-workflow-optimization": "ab-20270101-workflow-optimization-01",
-    "2027-01-01/claude-code-agents": "ab-20270101-claude-code-agents-01",
-    "2027-01-01/design-ui-agents": "ab-20270101-design-ui-agents-01",
-    "2027-01-01/skills-plugins-mcp": "ab-20270101-skills-plugins-mcp-01",
-    "2027-01-01/workflow-optimization": "ab-20270101-workflow-optimization-01",
     "agent-css-another-decade": "ab-20261219-design-ui-agents-01",
     "agents-learn-to-name-their-senders": "ab-20261225-claude-code-agents-01",
     "audit-agent-access-govern-sql": "ab-20270101-skills-plugins-mcp-01",
@@ -644,6 +672,7 @@
     "checker-caught-gradient-missed-text": "ab-20261224-design-ui-agents-01",
     "checker-that-opens-the-page": "ab-20261223-design-ui-agents-01",
     "checkers-beat-taste-prompts-weekly": "ab-20261220-design-ui-agents-02",
+    "checkers-beat-taste-skills-december": "ab-20270101-design-ui-agents-02",
     "claim-the-file-before-editing-it": "ab-20261231-claude-code-agents-01",
     "claude-code-test-its-own-review-rules": "ab-20261217-claude-code-agents-01",
     "code-decides-done-guard-misses-named": "ab-20261226-claude-code-agents-01",
@@ -653,6 +682,8 @@
     "corrections-should-refuse-not-remind": "ab-20261230-claude-code-agents-01",
     "cost-meter-misses-subagents": "ab-20261225-workflow-optimization-01",
     "dashboard-skill-says-escalate": "ab-20261221-design-ui-agents-01",
+    "december-moved-the-gate": "ab-20270101-claude-code-agents-02",
+    "december-priced-the-cache": "ab-20270101-workflow-optimization-02",
     "decide-each-finding-not-whole-batch": "ab-20261229-skills-plugins-mcp-01",
     "default-model-changed": "ab-20261222-claude-code-agents-01",
     "defaults-moved-gates-held": "ab-20261227-claude-code-agents-02",
@@ -663,6 +694,7 @@
     "discount-dies-on-lost-cache-reads": "ab-20261224-workflow-optimization-01",
     "evidence-grades-beat-taste-rules": "ab-20261218-design-ui-agents-01",
     "exact-version-checks-miss-dependency-tree": "ab-20261227-skills-plugins-mcp-01",
+    "extensions-december-vetting-beat-installs": "ab-20270101-skills-plugins-mcp-02",
     "fewer-tokens-almost-the-same-bill": "ab-20261221-workflow-optimization-01",
     "five-minute-pause-rewrites-subagent": "ab-20261231-workflow-optimization-01",
     "fresh-sessions-save-37": "ab-20261228-workflow-optimization-01",

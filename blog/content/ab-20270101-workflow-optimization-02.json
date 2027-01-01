@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "id": "ab-20270101-workflow-optimization-02",
+  "slug": "december-priced-the-cache",
+  "source_file": "2027-01-01-monthly-workflow-optimization.md",
+  "title": "December priced the cache, not the model",
+  "date": "2027-01-01",
+  "lane": "workflow-optimization",
+  "cadence": "monthly",
+  "scale": "monthly",
+  "tags": [
+    "token-cost",
+    "context",
+    "papers",
+    "evals"
+  ],
+  "aliases": [
+    "2027-01-01-monthly-workflow-optimization",
+    "december-priced-the-cache"
+  ],
+  "verdicts": {
+    "try": 6,
+    "watch": 6,
+    "skip": 6
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Audit the cost meter",
+      "effort": "15 min",
+      "evidence": "measured study, sandbox-tested"
+    },
+    {
+      "rank": 2,
+      "name": "Protect the cached prefix",
+      "effort": "15 min",
+      "evidence": "measured study"
+    },
+    {
+      "rank": 3,
+      "name": "Set effort on purpose",
+      "effort": "5 min",
+      "evidence": "measured study, sandbox-tested"
+    },
+    {
+      "rank": 4,
+      "name": "Fresh session, compact before breaks",
+      "effort": "5 min",
+      "evidence": "measured study, sandbox-tested"
+    },
+    {
+      "rank": 5,
+      "name": "Make routers beat a lottery",
+      "effort": "15 min",
+      "evidence": "measured study, sandbox-tested"
+    },
+    {
+      "rank": 6,
+      "name": "Price merged work, with rework",
+      "effort": "1 hour",
+      "evidence": "measured study, sandbox-tested"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 7,
+      "name": "Advisor shutoff decision",
+      "effort": "5 min",
+      "evidence": "primary docs",
+      "trigger": "Promote to a decision before that date if advisor routing is in use."
+    },
+    {
+      "rank": 8,
+      "name": "Code Mode for counts",
+      "effort": "15 min",
+      "evidence": "measured study",
+      "trigger": "Promote when edit tasks save at count-task rates."
+    },
+    {
+      "rank": 9,
+      "name": "Frames cache-write share",
+      "effort": "15 min",
+      "evidence": "measured study",
+      "trigger": "Promote when a second workspace replicates write-share dominance."
+    },
+    {
+      "rank": 10,
+      "name": "Air Router saving claim",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "Promote when an independent whole-task test appears."
+    },
+    {
+      "rank": 11,
+      "name": "TokenPilot eviction paper",
+      "effort": "unknown until docs checked",
+      "evidence": "measured study",
+      "trigger": "Promote when full-text baselines and quality beside cost publish."
+    },
+    {
+      "rank": 12,
+      "name": "Agentic-Grep ranking",
+      "effort": "unknown until docs checked",
+      "evidence": "measured study",
+      "trigger": "Promote when per-benchmark counts and models publish."
+    }
+  ],
+  "skips_count": 6,
+  "score": {
+    "final": 75.25,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2027-01-01",
+    "resolved_via_alias": "december-priced-the-cache",
+    "scores_csv_line": 228,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "95c9291900af683464e5a054589f5846aad30de05249813517496b206b7d1846"
+}

@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "id": "ab-20270101-claude-code-agents-02",
+  "slug": "december-moved-the-gate",
+  "source_file": "2027-01-01-monthly-claude-code-agents.md",
+  "title": "December moved the gate, not the model",
+  "date": "2027-01-01",
+  "lane": "claude-code-agents",
+  "cadence": "monthly",
+  "scale": "monthly",
+  "tags": [
+    "coding-agents",
+    "claude-code",
+    "models",
+    "orchestration"
+  ],
+  "aliases": [
+    "2027-01-01-monthly-claude-code-agents",
+    "december-moved-the-gate"
+  ],
+  "verdicts": {
+    "try": 4,
+    "watch": 4,
+    "skip": 8
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Claude Code auto mode audit",
+      "effort": "5 min",
+      "evidence": "vendor"
+    },
+    {
+      "rank": 2,
+      "name": "Opus 5.6 and Sonnet 5.6 defaults",
+      "effort": "15 min",
+      "evidence": "vendor"
+    },
+    {
+      "rank": 3,
+      "name": "Software-factory code gate",
+      "effort": "1 hour",
+      "evidence": "repo"
+    },
+    {
+      "rank": 4,
+      "name": "mx file claims",
+      "effort": "15 min",
+      "evidence": "repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 5,
+      "name": "Fit",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote when a real-agent run on a real test suite is published."
+    },
+    {
+      "rank": 6,
+      "name": "Harness2",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote when an independent coding-task result appears."
+    },
+    {
+      "rank": 7,
+      "name": "Kimi K3.2 Flash",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "Promote when API pricing and rate limits publish."
+    },
+    {
+      "rank": 8,
+      "name": "Qwen Code",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote when a solo-terminal capability beats the current Claude Code and Codex pairing."
+    }
+  ],
+  "skips_count": 8,
+  "score": {
+    "final": 79.25,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2027-01-01",
+    "resolved_via_alias": "2027-01-01-monthly-claude-code-agents",
+    "scores_csv_line": 229,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "4016e0e35f0c303e5b24d806b45ba04427849d6d331371a96ffbdea0578f8cdd"
+}
