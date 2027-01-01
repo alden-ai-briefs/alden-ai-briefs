@@ -4806,6 +4806,94 @@ def robots_txt():
     return f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n"
 
 
+def llms_txt(articles):
+    """Agent-discovery index (llms.txt convention): what this site
+    is, where the machine-readable surfaces live, latest briefs."""
+    lines = [f"# {SITE}", "", f"> {TAGLINE}", "",
+             "Verdicts are try, watch, or skip. Each pick carries an "
+             "effort estimate and an evidence basis; sandbox-tested "
+             "tries are labelled as such and desk checks never pose "
+             "as tests.", "", "## Machine-readable", "",
+             f"- [Full RSS feed]({BASE}/rss.xml): every brief, full text",
+             f"- [Verdict ledger (JSON)]({BASE}/data/ledger.json): "
+             "every pick with verdict, effort and evidence",
+             f"- [Tries (JSON)]({BASE}/data/tries.json)",
+             f"- [Watches (JSON)]({BASE}/data/watches.json)",
+             f"- [Dataset schema]({BASE}/data/schema)",
+             f"- [MCP server]({BASE}/mcp): read-only local stdio "
+             "server over the ledger (repo checkout; not a hosted "
+             "endpoint)",
+             f"- [Sitemap]({BASE}/sitemap.xml)", "",
+             "## Lanes", ""]
+    for lane, (_e, name, _a, _b) in LANES.items():
+        lines.append(f"- [{name}]({BASE}/lanes/{lane}): "
+                     f"{LANE_DESC[lane]} "
+                     f"Feed: {BASE}/feeds/{lane}.xml")
+    lines += ["", "## Latest briefs", ""]
+    for a in articles[:12]:
+        lines.append(f"- [{a['title']}]({article_url(a)})")
+    lines += ["", "## Optional", "",
+              f"- [Archive]({BASE}/archive)",
+              f"- [Best scored]({BASE}/best)",
+              f"- [Compare]({BASE}/compare)",
+              f"- [Cheatsheets]({BASE}/cheatsheets)", ""]
+    return "\n".join(lines)
+
+
+def agents_md():
+    """Guidance for agents reading this site (AGENTS.md convention)."""
+    return f"""# {SITE} — for agents
+
+{TAGLINE}
+
+## Reading this site
+- Prefer the machine-readable surfaces over scraping HTML:
+  {BASE}/rss.xml, {BASE}/data/ledger.json, {BASE}/llms.txt
+- Per-lane feeds: {BASE}/feeds/<lane>.xml for lanes
+  {", ".join(LANES)}.
+- The MCP server described at {BASE}/mcp is read-only and runs
+  locally over stdio from a repo checkout; there is no hosted
+  MCP endpoint.
+
+## Citing verdicts
+- Quote the verdict (try / watch / skip) with its evidence basis.
+  A watch is not a recommendation; it carries a promotion trigger.
+- Sandbox-tested tries are labelled as such. Do not upgrade a
+  desk check into a test result.
+
+## Access
+- Public and read-only. No accounts, no forms, no write API.
+- robots.txt allows crawling; please cache feeds rather than
+  polling pages.
+"""
+
+
+def well_known_agent_json():
+    """Discovery manifest. Honest scope: public read-only content
+    and datasets, no hosted agent or MCP endpoint."""
+    return {
+        "name": SITE,
+        "description": TAGLINE,
+        "url": f"{BASE}/",
+        "version": "1.0",
+        "capabilities": {"read_only": True, "hosted_agent": False,
+                         "hosted_mcp_endpoint": False},
+        "feeds": {"rss": f"{BASE}/rss.xml",
+                  "lanes": {lane: f"{BASE}/feeds/{lane}.xml"
+                            for lane in LANES}},
+        "datasets": {"ledger": f"{BASE}/data/ledger.json",
+                     "tries": f"{BASE}/data/tries.json",
+                     "watches": f"{BASE}/data/watches.json",
+                     "schema": f"{BASE}/data/schema"},
+        "discovery": {"llms_txt": f"{BASE}/llms.txt",
+                      "agents_md": f"{BASE}/AGENTS.md",
+                      "sitemap": f"{BASE}/sitemap.xml",
+                      "robots": f"{BASE}/robots.txt"},
+        "mcp": {"page": f"{BASE}/mcp", "transport": "stdio (local)",
+                "hosted_endpoint": None},
+    }
+
+
 OG_WIDTH, OG_HEIGHT = 1200, 630
 
 
@@ -12724,6 +12812,13 @@ def build_into(out, articles, source_hashes=None):
     (out / "sitemap.xml").write_text(sitemap_xml(articles),
                                      encoding="utf-8")
     (out / "robots.txt").write_text(robots_txt(), encoding="utf-8")
+    (out / "llms.txt").write_text(llms_txt(articles),
+                                  encoding="utf-8")
+    (out / "AGENTS.md").write_text(agents_md(), encoding="utf-8")
+    (out / ".well-known").mkdir(exist_ok=True)
+    (out / ".well-known" / "agent.json").write_text(
+        json.dumps(well_known_agent_json(), indent=2) + "\n",
+        encoding="utf-8")
     # IndexNow key file at the root (item 7): body is exactly the
     # key, no newline. Publish first, verify live, only then ping.
     (out / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY,
@@ -12791,7 +12886,9 @@ def verify(out, articles):
                  "apple-touch-icon.png", "icon-512.png",
                  "manifest.webmanifest",
                  "sitemap.xml",
-                 "robots.txt", "og.png", f"{INDEXNOW_KEY}.txt",
+                 "robots.txt", "llms.txt", "AGENTS.md",
+                 ".well-known/agent.json",
+                 "og.png", f"{INDEXNOW_KEY}.txt",
                  MANIFEST_NAME):
         if not (out / name).exists():
             problems.append(f"missing {name}")
