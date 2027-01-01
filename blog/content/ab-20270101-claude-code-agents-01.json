@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "ab-20270101-claude-code-agents-01",
+  "slug": "score-the-diff-before-merging-it",
+  "source_file": "2027-01-01-claude-code-agents.md",
+  "title": "Score the diff before merging it",
+  "date": "2027-01-01",
+  "lane": "claude-code-agents",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "agents",
+    "coding-agents",
+    "orchestration",
+    "security"
+  ],
+  "aliases": [
+    "2027-01-01-claude-code-agents",
+    "2027-01-01/claude-code-agents",
+    "score-the-diff-before-merging-it"
+  ],
+  "verdicts": {
+    "try": 1,
+    "watch": 3,
+    "skip": 2
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "SilentDiff",
+      "effort": "5 min",
+      "evidence": "repo, sandbox-tested"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 2,
+      "name": "Arcee Taskling",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote when deny rules are fixed and retested."
+    },
+    {
+      "rank": 3,
+      "name": "Codex Desktop diff report",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Rotate real secrets from uncommitted diffs; promote when the audit appears."
+    },
+    {
+      "rank": 4,
+      "name": "Qwen Code 0.35.1",
+      "effort": "1 hour",
+      "evidence": "primary changelog",
+      "trigger": "Promote on an independent delegation report or Swarm leaving experimental status."
+    }
+  ],
+  "skips_count": 2,
+  "score": {
+    "final": 79.25,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2027-01-01",
+    "resolved_via_alias": "score-the-diff-before-merging-it",
+    "scores_csv_line": 222,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "039d6bc4f3b25c802c67a4a9c5d444e9ebb0cf19deae717c0161dbd821bca417"
+}

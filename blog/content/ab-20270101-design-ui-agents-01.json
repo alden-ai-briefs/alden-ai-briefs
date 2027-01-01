@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ab-20270101-design-ui-agents-01",
+  "slug": "diff-scoped-gates-unproven-jan-1",
+  "source_file": "2027-01-01-design-ui-agents.md",
+  "title": "Diff-scoped gates, still unproven",
+  "date": "2027-01-01",
+  "lane": "design-ui-agents",
+  "cadence": "daily",
+  "scale": "watch-only",
+  "tags": [
+    "ui-craft",
+    "design-ui",
+    "agent-skills"
+  ],
+  "aliases": [
+    "2027-01-01-design-ui-agents",
+    "2027-01-01/design-ui-agents",
+    "diff-scoped-gates-unproven-jan-1"
+  ],
+  "verdicts": {
+    "try": 0,
+    "watch": 4,
+    "skip": 7
+  },
+  "tries": [],
+  "watches": [
+    {
+      "rank": 1,
+      "name": "UI Craft detect",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote after planted-fault run."
+    },
+    {
+      "rank": 2,
+      "name": "Raven MCP",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote after grab-to-fix comparison."
+    },
+    {
+      "rank": 3,
+      "name": "anti-slop",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote when checker ships."
+    },
+    {
+      "rank": 4,
+      "name": "coss Composer",
+      "effort": "15 min",
+      "evidence": "vendor",
+      "trigger": "Promote after licence comparison."
+    }
+  ],
+  "skips_count": 7,
+  "score": {
+    "final": 62,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2027-01-01",
+    "resolved_via_alias": "diff-scoped-gates-unproven-jan-1",
+    "scores_csv_line": 224,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "bbce950f47abd7c4d2c4161e5fa44c415dc265f6f215269607e367ab2c6e0f53"
+}

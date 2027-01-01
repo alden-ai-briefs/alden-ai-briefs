@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "ab-20270101-workflow-optimization-01",
+  "slug": "compact-line-nearly-doubles-bill",
+  "source_file": "2027-01-01-workflow-optimization.md",
+  "title": "A 1M compact line nearly doubles the bill",
+  "date": "2027-01-01",
+  "lane": "workflow-optimization",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "token-cost",
+    "context",
+    "claude-code"
+  ],
+  "aliases": [
+    "2027-01-01-workflow-optimization",
+    "2027-01-01/workflow-optimization",
+    "compact-line-nearly-doubles-bill"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 2,
+    "skip": 3
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Compact near 200K",
+      "effort": "15 min",
+      "evidence": "measured study"
+    },
+    {
+      "rank": 2,
+      "name": "Split chat from automated cost",
+      "effort": "15 min",
+      "evidence": "measured study"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "Three-stage agent routing",
+      "effort": "1 hour",
+      "evidence": "measured study",
+      "trigger": "Promote when full-text stage costs are read."
+    },
+    {
+      "rank": 4,
+      "name": "Two heavy days, half-rate window",
+      "effort": "5 min",
+      "evidence": "measured study",
+      "trigger": "Promote when a January month lands."
+    }
+  ],
+  "skips_count": 3,
+  "score": {
+    "final": 75.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2027-01-01",
+    "resolved_via_alias": "compact-line-nearly-doubles-bill",
+    "scores_csv_line": 223,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "21a1097e4d892a805bb9d7ef9cc63e2cc66f94cd006edfc351964be6d665ba2c"
+}

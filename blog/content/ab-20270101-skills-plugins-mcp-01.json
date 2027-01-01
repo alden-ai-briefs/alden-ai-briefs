@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "ab-20270101-skills-plugins-mcp-01",
+  "slug": "audit-agent-access-govern-sql",
+  "source_file": "2027-01-01-skills-plugins-mcp.md",
+  "title": "Audit agent access, govern the SQL",
+  "date": "2027-01-01",
+  "lane": "skills-plugins-mcp",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "skills-plugins",
+    "agent-skills",
+    "plugins",
+    "mcp"
+  ],
+  "aliases": [
+    "2027-01-01-skills-plugins-mcp",
+    "2027-01-01/skills-plugins-mcp",
+    "audit-agent-access-govern-sql"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 3,
+    "skip": 3
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "agent-web-ranker",
+      "effort": "15 min",
+      "evidence": "repo"
+    },
+    {
+      "rank": 2,
+      "name": "Agami agami-core",
+      "effort": "15 min",
+      "evidence": "repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "Gespann",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote when a local path or accuracy data ships."
+    },
+    {
+      "rank": 4,
+      "name": "oreille-mcp",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote when an audio task recurs or a pinned release lands."
+    },
+    {
+      "rank": 5,
+      "name": "SourceVault",
+      "effort": "1 hour",
+      "evidence": "vendor",
+      "trigger": "Promote when a free local tier keeps policy on."
+    }
+  ],
+  "skips_count": 3,
+  "score": {
+    "final": 77,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2027-01-01",
+    "resolved_via_alias": "audit-agent-access-govern-sql",
+    "scores_csv_line": 225,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "589eb4ee1fd169c7222587f21294ae0a9ace386ae44e6d015cea72df38b1bda5"
+}
