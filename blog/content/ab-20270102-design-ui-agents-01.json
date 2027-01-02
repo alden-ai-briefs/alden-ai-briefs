@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ab-20270102-design-ui-agents-01",
+  "slug": "token-discipline-no-score-gain-jan-2",
+  "source_file": "2027-01-02-design-ui-agents.md",
+  "title": "Token discipline, no score gain",
+  "date": "2027-01-02",
+  "lane": "design-ui-agents",
+  "cadence": "daily",
+  "scale": "watch-only",
+  "tags": [
+    "design-systems",
+    "design-ui",
+    "agent-skills"
+  ],
+  "aliases": [
+    "2027-01-02-design-ui-agents",
+    "2027-01-02/design-ui-agents",
+    "token-discipline-no-score-gain-jan-2"
+  ],
+  "verdicts": {
+    "try": 0,
+    "watch": 4,
+    "skip": 5
+  },
+  "tries": [],
+  "watches": [
+    {
+      "rank": 1,
+      "name": "Werewolf UI",
+      "effort": "1 hour",
+      "evidence": "vendor",
+      "trigger": "Promote after independent run."
+    },
+    {
+      "rank": 2,
+      "name": "Unalike",
+      "effort": "15 min",
+      "evidence": "repo",
+      "trigger": "Promote after planted-fault script run."
+    },
+    {
+      "rank": 3,
+      "name": "MotionSites",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote after throwaway build."
+    },
+    {
+      "rank": 4,
+      "name": "Superdesign",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote when free path appears."
+    }
+  ],
+  "skips_count": 5,
+  "score": {
+    "final": 63.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2027-01-02",
+    "resolved_via_alias": "token-discipline-no-score-gain-jan-2",
+    "scores_csv_line": 230,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "6c95c19df03f12d9eec9a5adf8dd70db50c2925c07cdac04cc9b3897bd6af6f0"
+}

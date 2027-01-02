@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ab-20270102-skills-plugins-mcp-01",
+  "slug": "upgrade-reference-servers-decide-on-page",
+  "source_file": "2027-01-02-skills-plugins-mcp.md",
+  "title": "Upgrade the reference servers, decide on a page",
+  "date": "2027-01-02",
+  "lane": "skills-plugins-mcp",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "mcp-tools",
+    "mcp",
+    "plugins",
+    "security"
+  ],
+  "aliases": [
+    "2027-01-02-skills-plugins-mcp",
+    "2027-01-02/skills-plugins-mcp",
+    "upgrade-reference-servers-decide-on-page"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 2,
+    "skip": 4
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "MCP reference servers v2.11.0",
+      "effort": "5 min",
+      "evidence": "primary docs/changelog"
+    },
+    {
+      "rank": 2,
+      "name": "reasonBoard",
+      "effort": "15 min",
+      "evidence": "repo"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "ClickHouse Loom",
+      "effort": "half-day",
+      "evidence": "repo",
+      "trigger": "Promote when a pinned Lite release defaults telemetry off."
+    },
+    {
+      "rank": 4,
+      "name": "Malloy Publisher",
+      "effort": "commitment",
+      "evidence": "repo",
+      "trigger": "Promote when that trial ends or an analytics surface recurs."
+    }
+  ],
+  "skips_count": 4,
+  "score": {
+    "final": 73.25,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2027-01-02",
+    "resolved_via_alias": "upgrade-reference-servers-decide-on-page",
+    "scores_csv_line": 231,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "2b77ce8db7e9bd80ce45c2ca1a445db6423625abff8653eb2bf7c66706d12288"
+}

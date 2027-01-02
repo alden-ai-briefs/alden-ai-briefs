@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "ab-20270102-claude-code-agents-01",
+  "slug": "quiet-day-defaults-still-move",
+  "source_file": "2027-01-02-claude-code-agents.md",
+  "title": "Quiet day, defaults still move",
+  "date": "2027-01-02",
+  "lane": "claude-code-agents",
+  "cadence": "daily",
+  "scale": "watch-only",
+  "tags": [
+    "agents",
+    "coding-agents",
+    "orchestration",
+    "security"
+  ],
+  "aliases": [
+    "2027-01-02-claude-code-agents",
+    "2027-01-02/claude-code-agents",
+    "quiet-day-defaults-still-move"
+  ],
+  "verdicts": {
+    "try": 0,
+    "watch": 4,
+    "skip": 3
+  },
+  "tries": [],
+  "watches": [
+    {
+      "rank": 1,
+      "name": "OpenFactory",
+      "effort": "1 hour",
+      "evidence": "repo",
+      "trigger": "Promote on independent audit."
+    },
+    {
+      "rank": 2,
+      "name": "Umber Finch removal",
+      "effort": "5 min",
+      "evidence": "vendor",
+      "trigger": "Promote when deletion completion is stated."
+    },
+    {
+      "rank": 3,
+      "name": "Qwen Code 0.36.0",
+      "effort": "15 min",
+      "evidence": "primary changelog",
+      "trigger": "Promote on independent unattended report."
+    },
+    {
+      "rank": 4,
+      "name": "Hermes Agent 1.1.3",
+      "effort": "15 min",
+      "evidence": "primary changelog",
+      "trigger": "Promote when v1.2.0 notes land."
+    }
+  ],
+  "skips_count": 3,
+  "score": {
+    "final": 64.75,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2027-01-02",
+    "resolved_via_alias": "quiet-day-defaults-still-move",
+    "scores_csv_line": 233,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "4995dc93658f4e5bd4017d45867f67ccf9769fff2d2bafca0fdea12b1a33c774"
+}

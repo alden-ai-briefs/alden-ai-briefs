@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "ab-20270102-workflow-optimization-01",
+  "slug": "one-reuse-pays-five-minute-cache",
+  "source_file": "2027-01-02-workflow-optimization.md",
+  "title": "One reuse pays for the five-minute cache",
+  "date": "2027-01-02",
+  "lane": "workflow-optimization",
+  "cadence": "daily",
+  "scale": "normal",
+  "tags": [
+    "token-cost",
+    "context",
+    "claude-code"
+  ],
+  "aliases": [
+    "2027-01-02-workflow-optimization",
+    "2027-01-02/workflow-optimization",
+    "one-reuse-pays-five-minute-cache"
+  ],
+  "verdicts": {
+    "try": 2,
+    "watch": 1,
+    "skip": 6
+  },
+  "tries": [
+    {
+      "rank": 1,
+      "name": "Cache break-even check",
+      "effort": "15 min",
+      "evidence": "measured study"
+    },
+    {
+      "rank": 2,
+      "name": "Single-model router baseline",
+      "effort": "1 hour",
+      "evidence": "aggregator/synthesis"
+    }
+  ],
+  "watches": [
+    {
+      "rank": 3,
+      "name": "Gateway cache share",
+      "effort": "15 min",
+      "evidence": "measured study",
+      "trigger": "Promote when an independent gateway log agrees."
+    }
+  ],
+  "skips_count": 6,
+  "score": {
+    "final": 74.5,
+    "status": "scored",
+    "rubric": "v3",
+    "scorer_type": "blind x2",
+    "scored_on": "2027-01-02",
+    "resolved_via_alias": "one-reuse-pays-five-minute-cache",
+    "scores_csv_line": 232,
+    "rows_considered": 1,
+    "contaminated_excluded": 0,
+    "hash_match_current": true
+  },
+  "content_sha256": "0eb97444a1e29a8240218aa3704168a56108e76b9679a6bf669dc770f9e3771c"
+}
